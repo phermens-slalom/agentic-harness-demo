@@ -652,7 +652,7 @@ agent repo
       <div class="ms st-later"><b>M4</b><span>Observability and audit</span><small>Planned</small></div>
       <div class="ms st-now"><b>M5</b><span>Evals that measure agents</span><small>E3 in progress · E1 blocked</small></div>
       <div class="ms st-later"><b>M6</b><span>Golden-workflow coverage</span><small>Planned · W2 blocked</small></div>
-      <div class="ms st-now"><b>M7</b><span>Hygiene</span><small>H1 in progress</small></div>
+      <div class="ms st-now"><b>M7</b><span>Hygiene</span><small>H1 in progress, H3 done</small></div>
       <div class="ms st-now"><b>M8</b><span>Agent ready for pilot</span><small>A2 done · H2 next · E3 open</small></div>
       <div class="ms st-next"><b>M9</b><span>Agent intake and authoring</span><small>I1 done · I2 next · I7 blocked</small></div>
       <div class="ms st-blocked"><b>M10</b><span>Delivery process</span><small>DP1 done · rest wait on Q19–Q23</small></div>
@@ -771,7 +771,8 @@ $ python scripts/e2e.py --keep   <span class="c"># leave the generated agent in 
         <div class="table-scroll"><table class="mini" style="margin-top:12px">
           <tbody>
             <tr><td><code>HARNESS_ENV=local</code></td><td>Allows an AI Studio key for development; anything else needs Vertex AI</td></tr>
-            <tr><td><code>GOOGLE_GENAI_USE_VERTEXAI=TRUE</code></td><td>Use Vertex AI for the models</td></tr>
+            <tr><td><code>GOOGLE_GENAI_USE_ENTERPRISE=TRUE</code></td><td>Use Vertex AI for the models; the old name <code>GOOGLE_GENAI_USE_VERTEXAI</code> is still accepted</td></tr>
+            <tr><td><code>AGENTS_CLI_TELEMETRY=0</code></td><td>Turns off agents-cli usage telemetry (on by default since v1.9.0), for egress and residency</td></tr>
             <tr><td><code>GOOGLE_CLOUD_LOCATION</code></td><td>Must be an allowed Australian region, never <code>global</code></td></tr>
             <tr><td><code>HARNESS_MODEL_DEFAULT</code></td><td>Model name; override per role with <code>_TRIAGE</code>, <code>_PLANNER</code>, <code>_REVIEWER</code></td></tr>
             <tr><td><code>GHAS_ENABLED=true</code></td><td>Turns on CodeQL and dependency review for private repos, once GitHub Code Security is enabled</td></tr>

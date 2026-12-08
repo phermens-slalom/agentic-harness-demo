@@ -327,6 +327,24 @@ class AdkStructuredLLMTests(unittest.TestCase):
                     self.ask(AdkStructuredLLM(env))
         self.assertEqual(made.runners, [])
 
+    def test_backend_variable_names_new_old_both_and_conflicting(self):
+        loc = {"GOOGLE_CLOUD_LOCATION": "australia-southeast2", **ARMOR}
+        new = {**loc, "GOOGLE_GENAI_USE_ENTERPRISE": "TRUE"}
+        old = {**loc, "GOOGLE_GENAI_USE_VERTEXAI": "TRUE"}
+        both = {**new, "GOOGLE_GENAI_USE_VERTEXAI": "TRUE"}
+        for env in (new, old, both):
+            made, patch = fake_adk([[final(REPLY)]])
+            with patch:
+                self.assertEqual(self.ask(AdkStructuredLLM(env)).summary, "ok")
+        for conflict in (
+            {**new, "GOOGLE_GENAI_USE_VERTEXAI": "FALSE"},
+            {**old, "GOOGLE_GENAI_USE_ENTERPRISE": "FALSE"},
+        ):
+            made, patch = fake_adk([[final(REPLY)]])
+            with patch, self.assertRaisesRegex(ResidencyError, "disagree"):
+                self.ask(AdkStructuredLLM(conflict))
+            self.assertEqual(made.runners, [])
+
     def test_ai_studio_is_allowed_only_in_local(self):
         _, patch = fake_adk([[final(REPLY)]])
         with patch:

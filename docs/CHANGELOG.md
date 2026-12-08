@@ -6,6 +6,13 @@ The roadmap work log has the detail and wins if they disagree.
 The package version in `pyproject.toml` is `0.2.0`. TODO: UNCONFIRMED release and tagging practice. Tagged,
 attested releases are planned (S5).
 
+## 2026-12-08
+
+- **Follows agents-cli v1.9.0.** The harness accepts `GOOGLE_GENAI_USE_ENTERPRISE` (new ADK projects set it) as
+  well as the deprecated `GOOGLE_GENAI_USE_VERTEXAI`, and refuses if the two disagree. The template workflows
+  set `AGENTS_CLI_TELEMETRY=0`, because usage telemetry is now on by default and we keep egress and residency
+  under our control. Roadmap item H3.
+
 ## 2026-11-27
 
 - **Harness and delivery process separated (docs and site only).** Feedback from a stakeholder feedback session
