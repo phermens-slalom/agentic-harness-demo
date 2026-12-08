@@ -8,6 +8,9 @@ on:
   pull_request:
     paths: [.github/workflows/copilot-setup-steps.yml]
 permissions: {}
+env:
+  # agents-cli v1.9.0 turned usage telemetry on by default; keep egress and residency under our control.
+  AGENTS_CLI_TELEMETRY: "0"
 jobs:
   copilot-setup-steps:
     runs-on: ubuntu-24.04

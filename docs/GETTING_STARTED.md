@@ -98,7 +98,8 @@ agents-cli install && agents-cli lint && uv run pytest
 | Setting | Meaning |
 |---|---|
 | `HARNESS_ENV=local` | Allows an AI Studio key for development. Anything else needs Vertex AI. |
-| `GOOGLE_GENAI_USE_VERTEXAI=TRUE` | Use Vertex AI for the models |
+| `GOOGLE_GENAI_USE_ENTERPRISE=TRUE` | Use Vertex AI for the models. The old name `GOOGLE_GENAI_USE_VERTEXAI` is still accepted. If both are set and disagree, the harness refuses. |
+| `AGENTS_CLI_TELEMETRY=0` | Turns off agents-cli usage telemetry, which is on by default since v1.9.0. Set in the template workflows. It keeps egress and residency under our control. |
 | `GOOGLE_CLOUD_LOCATION` | Must be an allowed Australian region. Never `global`. |
 | `HARNESS_MODEL_DEFAULT` | The model name. Override per role with `HARNESS_MODEL_TRIAGE`, `_PLANNER`, `_REVIEWER`. |
 | `HARNESS_MODEL_ARMOR_PROMPT_TEMPLATE` / `HARNESS_MODEL_ARMOR_RESPONSE_TEMPLATE` | Full Model Armor template names (`projects/.../locations/australia-southeast2/templates/...`). Required outside `HARNESS_ENV=local`. Needs `pip install -e ".[armor]"`. See [Input guard](tech/INPUT_GUARD.md). |

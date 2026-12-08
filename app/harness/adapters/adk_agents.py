@@ -1,7 +1,8 @@
 """ADK + Gemini implementations of the LLM ports (triage, plan, review).
 
 Requires: pip install -e ".[adk]" and, for the model backend, Vertex AI in an allowed location
-(GOOGLE_GENAI_USE_VERTEXAI=TRUE, GOOGLE_CLOUD_PROJECT, GOOGLE_CLOUD_LOCATION). An AI Studio key
+(GOOGLE_GENAI_USE_ENTERPRISE=TRUE, GOOGLE_CLOUD_PROJECT, GOOGLE_CLOUD_LOCATION; the deprecated
+GOOGLE_GENAI_USE_VERTEXAI=TRUE is still accepted, and the two must not disagree). An AI Studio key
 (GOOGLE_API_KEY) is accepted only when HARNESS_ENV=local; anywhere else residency fails closed.
 
 Each agent returns a Pydantic model through the LlmAgent's `output_schema`; the reply is parsed with

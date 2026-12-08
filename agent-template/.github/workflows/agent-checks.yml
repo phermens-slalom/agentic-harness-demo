@@ -3,6 +3,9 @@
 name: agent-checks
 on: pull_request
 permissions: {}
+env:
+  # agents-cli v1.9.0 turned usage telemetry on by default; keep egress and residency under our control.
+  AGENTS_CLI_TELEMETRY: "0"
 jobs:
   preflight:
     runs-on: ubuntu-24.04

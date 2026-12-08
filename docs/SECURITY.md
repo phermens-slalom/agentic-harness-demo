@@ -35,7 +35,7 @@ more widely.
 | A model call is steered or leaks | `ModelArmorPlugin` on the harness's ADK app screens model input and replies. Outside local use both templates are required. | `adapters/adk_agents.py` |
 | A model-chosen file name reads a secret | Repo context refuses absolute paths, `..` and a deny list. Caps the size. | `nodes/repo_context.py`, `policy/routing.yaml` |
 | An LLM reply is malformed or hostile | Output is parsed against a schema. One retry, then escalate. | `adapters/adk_agents.py` |
-| Data leaves Australia | Allowed regions only. Model backend must be Vertex AI outside local use. | `residency.py`, `policy/residency.yaml` |
+| Data leaves Australia | Allowed regions only. Model backend must be Vertex AI outside local use. Conflicting backend variables are refused. agents-cli usage telemetry is switched off (`AGENTS_CLI_TELEMETRY=0`) so no usage data leaves through an unmanaged egress path. | `residency.py`, `policy/residency.yaml` |
 | A changed skill alters behaviour | A skill loads only if pinned by version and file fingerprint | `skills.py`, `policy/skills.lock.yaml` |
 | Path case or renames dodge a rule | Matching ignores case and slashes. Both old and new paths count. | `policy.py` |
 | A typo in a policy file changes behaviour | Strict schemas reject unknown keys. Cross-file checks. | `policy_validation.py` |

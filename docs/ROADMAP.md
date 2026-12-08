@@ -92,7 +92,7 @@ rules on it.
 | **M4** | Observability, audit, learning loop | O1, O2, O3 | P1 / P2 |
 | **M5** | Evals that measure the agents | E1, E2, E3 | P1 / P2 |
 | **M6** | Golden-workflow coverage | W1–W5 | P2 |
-| **M7** | Hygiene | H1 | Any time |
+| **M7** | Hygiene | H1, H3 | Any time |
 | **M8** | Generated agent ready for the pilot | E3, H2, A1–A3 | P1 |
 | **M9** | Agent intake and authoring | I1–I7 | P1 (offline prototype first; hosted trigger after R2–R4) |
 | **M10** | Delivery process | DP1, DP2, DP3, DP6, DP7, DP8, DP10 | P1 (DP1 done; the rest wait on owner answers Q19 to Q23) |
@@ -1052,6 +1052,18 @@ the item status and the work log.
 
 ---
 
+### H3 · Follow agents-cli v1.9.0: backend variable name and telemetry
+- **Status:** done · **Priority:** P2 · **Size:** S · **Depends on:** none
+- **Model / effort:** Sonnet 5.5 · medium
+- **Done when:**
+  - [x] `assert_model_backend` accepts `GOOGLE_GENAI_USE_ENTERPRISE` (preferred) or the deprecated
+        `GOOGLE_GENAI_USE_VERTEXAI`, refuses when both are set and disagree, and keeps every existing refusal.
+  - [x] Tests cover the new name only, the old name only, both true, and both set but disagreeing.
+  - [x] `AGENTS_CLI_TELEMETRY=0` is set at workflow level in each template workflow that runs `agents-cli`.
+  - [x] Docs, site and the adapter docstring name the new variable and say the old one still works.
+- **Not done:** no adversarial eval. `evals/golden_tasks/adversarial_tasks.yaml` holds merge-gate scenarios only and
+  has none for residency; `residency.py` is outside `policy/` and `nodes/`. The unit tests cover the bypass.
+
 ## M8 · Generated agent ready for the pilot
 
 The generated agent is a standalone ADK example, not a second copy of the harness. Start with
@@ -1675,6 +1687,15 @@ Q8's starter marks are 80% coverage and eval pass mark, with baseline approval b
 
 Append-only, newest first. One entry per PR or working session: the date, the item IDs, what changed, and
 anything learned that should change this plan. Never rewrite old entries; correct them with a new one.
+
+### 2026-12-08 · H3 agents-cli v1.9.0 variable rename and telemetry
+- **Changed:** `assert_model_backend` accepts `GOOGLE_GENAI_USE_ENTERPRISE` or the deprecated
+  `GOOGLE_GENAI_USE_VERTEXAI`. Both set and disagreeing is refused, even under `HARNESS_ENV=local`, so a stale
+  value cannot override the new one. Error text names the new variable first. Added
+  `AGENTS_CLI_TELEMETRY=0` as workflow-level env in `agent-checks.yml` and `copilot-setup-steps.yml`. Updated
+  README, Getting started, Security, the site and the adapter docstring.
+- **Not changed:** no gate, threshold or baseline. Harness `ci.yml` does not run `agents-cli`. The template has
+  no `.env` example, so none was edited. No residency adversarial eval exists to extend; unit tests cover it.
 
 ### 2026-11-27 · DP1 delivery lanes, personas and platform scope
 - **Session:** a stakeholder feedback session on the harness demo. It was well received but called "small in
