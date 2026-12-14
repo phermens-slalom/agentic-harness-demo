@@ -20,7 +20,7 @@ import asyncio
 from collections.abc import Sequence
 
 from .golden import GoldenWorkflow
-from .models import AdapterError, AgentProblem, Decision, Issue, TaskOutcome, TraceEvent
+from .models import AdapterError, AgentProblem, Decision, Issue, RunArtefacts, TaskOutcome, TraceEvent
 from .nodes import merge_gate
 from .nodes.input_guard import InputGuard
 from .nodes.repo_context import build_repo_context
@@ -59,6 +59,8 @@ class IssueToMerge:
 
     async def run(self, issue: Issue) -> TaskOutcome:
         out = TaskOutcome(issue=issue, decision=Decision.IGNORED)
+        # Kept for advisory scorers only (O4, D-19). Nothing below reads it back, and it is never traced.
+        art = out.artefacts = RunArtefacts(issue)
 
         def trace(node: str, **detail):
             out.trace.append(TraceEvent(node, detail, self.golden.stage_for_node(node)))
@@ -77,6 +79,13 @@ class IssueToMerge:
         planner_model = getattr(self.planner, "model_id", None)
         if planner_model and planner_model == getattr(self.reviewer, "model_id", None):
             trace("config", warning="reviewer model matches planner model", model=planner_model)
+        for role, agent in (
+            ("triage", self.triager),
+            ("planner", self.planner),
+            ("reviewer", self.reviewer),
+        ):
+            if model_id := getattr(agent, "model_id", None):
+                art.role_models[role] = model_id
         for role, agent in (("planner", self.planner), ("reviewer", self.reviewer)):
             skills = getattr(agent, "provenance", None)
             if skills:
@@ -87,6 +96,7 @@ class IssueToMerge:
             triage = await self.triager.triage(issue)
         except (AdapterError, ResidencyError) as e:
             return await self._escalate(out, trace, f"triage failed: {e}")
+        art.triage = triage
         trace("triage", summary=triage.summary, size=triage.estimated_size)
         if triage.problem:
             return await self._escalate_problem(out, trace, "triage", triage.problem)
@@ -101,6 +111,7 @@ class IssueToMerge:
             plan = await self.planner.plan(issue, triage, context)
         except (AdapterError, ResidencyError) as e:
             return await self._escalate(out, trace, f"planning failed: {e}")
+        art.plan = plan
         if plan.problem:
             return await self._escalate_problem(out, trace, "planner", plan.problem)
         plan_tier = self.policy.tier_for_change(plan.files, 0)
@@ -128,6 +139,7 @@ class IssueToMerge:
             build = await self.builder.build(issue, plan, feedback)
             out.tokens_used += build.tokens_used
             out.pr_number = build.pr_number
+            art.changed_files = list(build.changed_files)
             trace("build", iteration=i, passed=build.passed, lines=build.lines_changed)
             # PR comments are attacker-influenceable and the builder reads them: scan before anything else.
             if build.comments and (
@@ -153,6 +165,7 @@ class IssueToMerge:
                 review = await self.reviewer.review(issue, plan, build, review_context)
             except (AdapterError, ResidencyError) as e:
                 return await self._escalate(out, trace, f"review failed: {e}")
+            art.review_findings = list(review.blocking_findings)
             trace("review", approved=review.approved, findings=len(review.blocking_findings))
             if review.problem:
                 # Recorded, never escalated on its own: until R7 the reviewer sees file names only, so

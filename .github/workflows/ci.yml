@@ -21,7 +21,7 @@ jobs:
       - run: codespell
       - run: ty check
       - run: pytest -q
-      - run: python evals/run_evals.py --mode dry-run --out eval_report.json
+      - run: python evals/run_evals.py --mode dry-run --scorers scripted --out eval_report.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with: {name: "eval-report-py${{ matrix.python-version }}", path: eval_report.json}
   secret_scan:

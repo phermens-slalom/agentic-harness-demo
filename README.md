@@ -29,6 +29,7 @@ A visual overview lives in [`site/`](site) and deploys to GitHub Pages; see [Pro
 | `app/harness/workflow.py` | Build/Verify graph; trace events carry the stage id | Working, tested |
 | `app/harness/nodes/merge_gate.py` | Deterministic; phase-flagged auto-merge, path-derived approvers, required checks | Working, tested |
 | `app/harness/automations.py`, `policy/automations.yaml`, `policy/automations/`, `.github/workflows/automations.yml` | Automations: a schedule or an alert opens one GitHub issue with an `agent:*` label and an `automation:<name>` label, and nothing more; the rest of the loop is unchanged ([Automations](docs/tech/AUTOMATIONS.md)) | Working with fakes; dry-run only until R2; two disabled examples |
+| `app/harness/scorers.py`, `evals/scorers/` | Advisory scorers: sampled, rubric-based LLM graders of finished runs. A score never changes a decision or the gate ([Scorers](docs/tech/SCORERS.md)) | Working with a fake model; no live run |
 | `app/harness/nodes/capability_check.py` | Deterministic detectors for new models, hosts, regions, data stores, dependencies and tool/protocol integrations; they add approvers, never approve or block | Working, tested |
 | `app/harness/adapters/model_armor_scanner.py`, `composite_scanner.py` | Model Armor (primary) and Sunglasses scanners behind the input guard; blocked if either blocks | Tested with a fixture; not run live |
 | `app/harness/residency.py` | Fails closed on `global` or non-Australian locations | Working, tested |

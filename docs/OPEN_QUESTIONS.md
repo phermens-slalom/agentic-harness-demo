@@ -36,6 +36,8 @@ From the [Roadmap](ROADMAP.md). "Suggested owner" shows a generic role where one
 | Q26 | Are the `repo_context` caps (5 files, 20,000 bytes each, 60,000 in total) too small? It is to be measured, not changed now. | E1, R6 | AI governance team |
 | Q27 | Who owns the automation definitions, and who approves enabling one? The starting values (at most one open issue per automation, a schedule no more often than hourly, the size limits) are not agreed. | R8 | AI governance team |
 | Q28 | Which alert source feeds alert automations (for example Cloud Monitoring), and how does it reach the webhook ingress with authentication? | R8, R4 | platform team |
+| Q29 | Who owns the scorer rubrics in `evals/scorers/`, and who writes them? They are tier 3, so AI governance and security approve a change. | O4 | AI governance team |
+| Q30 | How should a scorer be calibrated against human outcomes, and how much agreement is enough before a score is used for anything? No threshold is set. | O4, O3 | AI governance team |
 
 Resolved: Q6's access contact is the AI governance team, though access is still needed. Q13's requester
 eligibility is any person with repository access; the separate sponsorship decision is tracked as Q17.
@@ -72,6 +74,8 @@ Each `TODO(owner)` means "ask the appropriate role or owner; do not invent the a
 | `policy/automations.yaml`, `app/harness/policy_validation.py` | Confirm the automation size limits and the "at most hourly" schedule rule; decide who owns and enables automations (Q27) | AI governance team |
 | `app/harness/ports.py` | `create_issue` and `find_open_issues` on the real GitHub client; count only issues the GitHub App opened | R2 |
 | `docs/ROADMAP.md` (R4) | Route an authenticated alert to an automation; choose the alert source (Q28) | platform team |
+| `app/harness/scorers.py` | Attach scores to the audit row (O1); turn low scores into golden-harvest candidates (O3); add the diff once the reviewer sees it (R7) | O1, O3, R7 |
+| `app/harness/scorers.py` | Add a calibration step comparing scores with human outcomes before any threshold is set (Q30) | AI governance team |
 | `policy/routing.yaml`, `policy/skills.lock.yaml` | Name the real skills, their source and the approved revision | AI governance team (Q7) |
 | `app/harness/workflow.py` | Read the spec's `egress_hosts` at run time once the GitHub client can read repo files | AI governance team |
 | `app/harness/adapters/copilot_builder.py` | Confirm the exact `custom_agent` identifier the API expects | verify when R2 is built |
@@ -97,5 +101,6 @@ These are things the repo does not say. They are marked **TODO: UNCONFIRMED** in
 | The repo licence, code of conduct and a security contact | [Index](README.md), [Contributing](CONTRIBUTING.md), [Security](SECURITY.md) |
 | How to run the ADK adapters live | [Getting started](GETTING_STARTED.md) |
 | Whether the booking-refusal eval passes live | [Examples](EXAMPLES.md) |
+| The exact shape of `workers` and any other optional scorer fields in the Open Factory Spec (its JSON Schemas could not be read) | [Open Factory Spec](tech/OPEN_FACTORY_SPEC.md) |
 | Release and tagging practice (S5 is planned) | [Changelog](CHANGELOG.md) |
 | Regional availability of memory services, beyond the known gaps in `policy/residency.yaml` | [Security](SECURITY.md) |

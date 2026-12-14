@@ -31,6 +31,7 @@ rules:
       - ".github/agents/**"
       - "evals/thresholds*"
       - "evals/baseline/**"
+      - "evals/scorers/**"  # rubrics change what we measure (O4, D-19)
       - "policy/**"
       - "**/SKILL.md"
       - "**/skills/**"

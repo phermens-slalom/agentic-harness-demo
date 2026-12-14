@@ -183,6 +183,8 @@
 <section class="gl-sec" id="safety-words"><h2>Safety words</h2>
 <div class="table-scroll"><table class="gl" data-cols="2"><thead><tr><th>Term</th><th>Plain English</th></tr></thead><tbody>
 <tr><td><strong>Automation</strong></td><td>A schedule or an alert that opens one GitHub issue and does nothing else. The issue has an existing <code>agent:*</code> label and an <code>automation:&lt;name&gt;</code> label, and then goes through the same checks and approvals as any issue. It cannot set a model, skills, budgets, phase, tier or approvers. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/AUTOMATIONS.md">Automations</a> (R8, D-18).</td></tr>
+<tr><td><strong>Scorer</strong></td><td>A written rubric that an LLM applies to one finished run, returning a label, its score and a short rationale. It is advisory and sampled: a score never changes a decision, approval, tier or approver, and the merge gate never calls an LLM (D-19). See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/SCORERS.md">Scorers</a> (O4).</td></tr>
+<tr><td><strong>Sampling rate</strong></td><td>The percentage of runs a scorer grades, from 0 to 100 (default 100; 0 turns it off). Which runs are picked comes from a hash of the task id and the scorer name, so the same run is always in or out.</td></tr>
 <tr><td><strong>Provenance label</strong></td><td>The <code>automation:&lt;name&gt;</code> label that says which automation opened an issue. It gives no extra trust and does not route on its own.</td></tr>
 <tr><td><strong>Alert payload</strong></td><td>The data an alert carries. It is untrusted: only allowlisted, size-capped fields reach an issue, after an input-guard scan (surface <code>alert</code>).</td></tr>
 <tr><td><strong>Input guard</strong></td><td>A scan of untrusted text before an LLM reads it. Ships in <code>shadow</code> mode.</td></tr>
@@ -252,15 +254,15 @@
 <section class="gl-sec" id="roadmap-codes"><h2>Roadmap codes</h2>
 <p>The roadmap (<a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/ROADMAP.md"><code>ROADMAP.md</code></a>) numbers its work. Each code is stable.</p>
 <div class="table-scroll"><table class="gl" data-cols="2"><thead><tr><th>Code</th><th>Plain English</th></tr></thead><tbody>
-<tr><td><strong>D-01 … D-18</strong></td><td>Decisions. Short design choices with a reason and an owner. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/DECISIONS.md"><code>DECISIONS.md</code></a>.</td></tr>
-<tr><td><strong>Q1 … Q28</strong></td><td>Open questions for this project. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/OPEN_QUESTIONS.md"><code>OPEN_QUESTIONS.md</code></a>.</td></tr>
+<tr><td><strong>D-01 … D-19</strong></td><td>Decisions. Short design choices with a reason and an owner. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/DECISIONS.md"><code>DECISIONS.md</code></a>.</td></tr>
+<tr><td><strong>Q1 … Q30</strong></td><td>Open questions for this project. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/OPEN_QUESTIONS.md"><code>OPEN_QUESTIONS.md</code></a>.</td></tr>
 <tr><td><strong>M0 … M12</strong></td><td>Milestones (groups of work). M0 makes the gate trustworthy; M8 gets a generated agent ready for the pilot; M9 lets a person request an agent and get a governed PR; M10 builds the delivery process, M11 the platform scope, and M12 pilots them on real work.</td></tr>
 <tr><td><strong>H0 to H2</strong></td><td>Hygiene items: the repo guide (H0), CI and repo tidy-up (H1), and the generated-project preflight and acceptance test (H2).</td></tr>
 <tr><td><strong>G1 … G7</strong></td><td>Gate items: fail closed, control files in tier 3, tamper detection, plan approval, path matching, least-privilege CI, policy validation.</td></tr>
 <tr><td><strong>R1 … R8</strong></td><td>Runtime items: GitHub checks and CODEOWNERS, real GitHub client, durable workflow, ingress queue, controls, hardened ADK adapters, reviewer sees the diff, automations.</td></tr>
 <tr><td><strong>S1 … S5</strong></td><td>Security items: scanners, Model Armor, new-capability detectors, Copilot environment, supply chain.</td></tr>
 <tr><td><strong>D1</strong></td><td>Builder residency (not the same as the <code>D-</code> decisions).</td></tr>
-<tr><td><strong>O1 … O3</strong></td><td>Observability: traces and audit, metrics, shadow gate and phase promotion.</td></tr>
+<tr><td><strong>O1 … O4</strong></td><td>Observability: traces and audit, metrics, shadow gate and phase promotion, advisory scorers.</td></tr>
 <tr><td><strong>E1 … E3</strong></td><td>Evals: live replay, reviewer defects, real template evals.</td></tr>
 <tr><td><strong>W1 … W5</strong></td><td>Workflow coverage: workload PR checks, template from existing reference agent template, release pack, registration, GitHub-native human gate.</td></tr>
 <tr><td><strong>A1 … A3</strong></td><td>Generated-agent items: authorisation boundary, telemetry, governed skill.</td></tr>

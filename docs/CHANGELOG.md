@@ -8,6 +8,15 @@ attested releases are planned (S5).
 
 ## 2026-12-14
 
+- **Advisory scorers (O4, D-19).** A scorer is a written rubric that an LLM applies to a finished run, to show where
+  runs go wrong and to feed the learning loop. It is advisory: a score never changes a decision, an approval, a tier,
+  an approver or whether CI passes, and the merge gate still never calls an LLM. Rubrics live in
+  `evals/scorers/<slug>/scorer.md` and are checked against the Open Factory Spec's scorer rules; they are tier 3 files.
+  Which runs are scored is a repeatable hash of the task and the scorer, not chance. `run_evals.py --scorers
+  off|scripted|live` adds a report section (sampled, label spread, pass rate, errors); scores never fail the run. Two
+  examples ship: `plan-quality` and `review-grounding`. CI runs the scripted mode. No live scoring has been run, and
+  nothing is stored or calibrated yet (O1, O3, Q30). See [Scorers](tech/SCORERS.md).
+
 - **Automations (R8, D-18).** Work can now start from a schedule or an alert, not only from a labelled issue. An
   automation can do one thing: open a GitHub issue with an existing `agent:*` label and an `automation:<name>` label.
   The issue then goes through the same checks and approvals as one a person raised, with no extra trust. An automation

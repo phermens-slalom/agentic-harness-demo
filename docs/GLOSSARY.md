@@ -162,6 +162,8 @@ The **merge gate** ([`merge_gate.py`](../app/harness/nodes/merge_gate.py)) is pl
 |---|---|
 | **Automation** | A schedule or an alert that opens one GitHub issue and does nothing else. The issue has an existing `agent:*` label and an `automation:<name>` label, and then goes through the same checks and approvals as any issue. It cannot set a model, skills, budgets, phase, tier or approvers. See [Automations](tech/AUTOMATIONS.md) (R8, D-18). |
 | **Provenance label** | The `automation:<name>` label that says which automation opened an issue. It gives no extra trust and does not route on its own. |
+| **Scorer** | A written rubric that an LLM applies to one finished run, returning a label, its score and a short rationale. It is advisory and sampled: a score never changes a decision, approval, tier or approver, and the merge gate never calls an LLM (D-19). See [Scorers](tech/SCORERS.md) (O4). |
+| **Sampling rate** | The percentage of runs a scorer grades, from 0 to 100 (default 100; 0 turns it off). Which runs are picked comes from a hash of the task id and the scorer name, so the same run is always in or out. |
 | **Alert payload** | The data an alert carries. It is untrusted: only allowlisted, size-capped fields reach an issue, after an input-guard scan (surface `alert`). |
 | **Input guard** | A scan of untrusted text before an LLM reads it. Ships in `shadow` mode. |
 | **Shadow mode** | Record what would have been blocked, but let the task continue. Used while we learn about false alarms. |
@@ -240,15 +242,15 @@ The roadmap ([`ROADMAP.md`](ROADMAP.md)) numbers its work. Each code is stable.
 
 | Code | Plain English |
 |---|---|
-| **D-01 … D-18** | Decisions. Short design choices with a reason and an owner. See [`DECISIONS.md`](DECISIONS.md). |
-| **Q1 … Q28** | Open questions for this project. See [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md). |
+| **D-01 … D-19** | Decisions. Short design choices with a reason and an owner. See [`DECISIONS.md`](DECISIONS.md). |
+| **Q1 … Q30** | Open questions for this project. See [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md). |
 | **M0 … M12** | Milestones (groups of work). M0 makes the gate trustworthy; M8 gets a generated agent ready for the pilot; M9 lets a person request an agent and get a governed PR; M10 builds the delivery process, M11 the platform scope, and M12 pilots them on real work. |
 | **H0 to H2** | Hygiene items: the repo guide (H0), CI and repo tidy-up (H1), and the generated-project preflight and acceptance test (H2). |
 | **G1 … G7** | Gate items: fail closed, control files in tier 3, tamper detection, plan approval, path matching, least-privilege CI, policy validation. |
 | **R1 … R8** | Runtime items: GitHub checks and CODEOWNERS, real GitHub client, durable workflow, ingress queue, controls, hardened ADK adapters, reviewer sees the diff, automations. |
 | **S1 … S5** | Security items: scanners, Model Armor, new-capability detectors, Copilot environment, supply chain. |
 | **D1** | Builder residency (not the same as the `D-` decisions). |
-| **O1 … O3** | Observability: traces and audit, metrics, shadow gate and phase promotion. |
+| **O1 … O4** | Observability: traces and audit, metrics, shadow gate and phase promotion, advisory scorers. |
 | **E1 … E3** | Evals: live replay, reviewer defects, real template evals. |
 | **W1 … W5** | Workflow coverage: workload PR checks, template from existing reference agent template, release pack, registration, GitHub-native human gate. |
 | **A1 … A3** | Generated-agent items: authorisation boundary, telemetry, governed skill. |

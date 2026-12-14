@@ -8,7 +8,7 @@
 - Format check: `uv run ruff format --check .` (apply with `uv run ruff format .`)
 - Tests: `uv run pytest -q` (this also checks that every docs link and heading anchor resolves)
 - Spelling: `uv run codespell` (settings are in `pyproject.toml`)
-- Offline policy/evaluation scenarios: `uv run python evals/run_evals.py --out .m0-eval-report.json`
+- Offline policy/evaluation scenarios: `uv run python evals/run_evals.py --out .m0-eval-report.json` (add `--scorers scripted` to exercise the advisory scorers)
 - End-to-end bootstrap (Windows PowerShell): `$env:PYTHONIOENCODING = "utf-8"; uv run python scripts/e2e.py`
 
 ## Layout

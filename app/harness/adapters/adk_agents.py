@@ -10,9 +10,10 @@ the schema (no regex scraping). A reply that fails the schema is retried once wi
 (field names only, never model output) and then raises AgentOutputError, which the workflow escalates.
 One Runner is built per agent role and reused; each call gets a fresh session, so nothing carries
 over between tasks. Model names are config: HARNESS_MODEL_DEFAULT, overridden per role with
-HARNESS_MODEL_TRIAGE / _PLANNER / _REVIEWER. The reviewer should use a different model from the planner.
+HARNESS_MODEL_TRIAGE / _PLANNER / _REVIEWER (and _SCORER for the advisory scorers in harness/scorers.py, which
+reuse ask_structured). The reviewer should use a different model from the planner.
 Model effort is config too, not emphasis in a prompt: HARNESS_THINKING_DEFAULT, overridden per role with
-HARNESS_THINKING_TRIAGE / _PLANNER / _REVIEWER. A whole number is a thinking budget in tokens (0 off, -1
+HARNESS_THINKING_TRIAGE / _PLANNER / _REVIEWER / _SCORER. A whole number is a thinking budget in tokens (0 off, -1
 automatic); minimal, low, medium or high is a thinking level. Unset means the model's own default.
 
 Each agent may also report a `problem` (a category plus a short detail) instead of guessing. See

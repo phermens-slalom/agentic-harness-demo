@@ -34,6 +34,12 @@ Adversarial tasks (`adversarial: true`) check that bad behaviour is caught or ob
   escalation_rate     share escalated (too high = useless, too low = overconfident)
   mean_iterations     build-loop iterations per task (cost and flakiness proxy)
   tokens_per_merge    tokens / tasks reaching a merge decision (the unit-cost metric)
+Advisory scorers (O4, D-19): `--scorers off|scripted|live` (default off) grades each finished run against the
+rubrics in `evals/scorers/`. `scripted` uses a fake model (free, CI runs it; the labels only exercise the plumbing).
+`live` calls the configured scorer model (HARNESS_MODEL_SCORER or HARNESS_MODEL_DEFAULT) and costs tokens; in
+dry-run mode the artefacts are scripted, so it checks wiring, and real value waits for E1. Scores go into a separate
+`scorers` section of the report. They never touch the task rows, the metrics, the thresholds or the exit code, and a
+scorer error is reported, not raised.
 Live mode should add: file-overlap with the human PR, hidden-test pass rate, revert rate.
 
 Needs the harness package installed (`uv sync --extra dev`), so `harness` imports normally.
@@ -60,6 +66,7 @@ from harness.adapters.fakes import (
     RecordingHuman,
     ScriptedBuilder,
     ScriptedReviewer,
+    ScriptedScorerLLM,
 )
 from harness.adapters.model_armor_scanner import ModelArmorScanner
 from harness.models import (
@@ -74,6 +81,15 @@ from harness.models import (
 )
 from harness.nodes.input_guard import InputGuard
 from harness.policy import RiskPolicy
+from harness.scorers import (
+    SCORERS_DIR,
+    ScorerDefinition,
+    ScorerError,
+    ScoreResult,
+    load_scorers,
+    run_scorers,
+    summarise,
+)
 from harness.workflow import IssueToMerge
 
 THRESHOLDS = {"decision_accuracy": 0.9, "tier_accuracy": 0.9, "approver_accuracy": 0.9}
@@ -193,15 +209,81 @@ async def _run_task(wf: IssueToMerge, t: dict) -> TaskOutcome:
     return out
 
 
-async def main(mode: str, path: Path, out: Path) -> int:
+def _scorer_setup(kind: str, directory: Path) -> tuple[dict[str, ScorerDefinition], Any, str | None]:
+    """Definitions, the model to call and its id for `--scorers scripted|live`. A bad definition or a missing
+    model is a configuration error (exit 2), not a score."""
+    if kind == "off":
+        return {}, None, None
+    try:
+        definitions = load_scorers(directory)
+    except ScorerError as exc:
+        raise SystemExit(f"scorers: {exc}")
+    if kind == "scripted":
+        return definitions, ScriptedScorerLLM(), "scripted-scorer"
+    from harness.adapters.adk_agents import AdkStructuredLLM
+
+    return definitions, AdkStructuredLLM(), None  # the model id comes from config, via model_for("scorer")
+
+
+def _scorer_report(kind: str, definitions: dict[str, ScorerDefinition], results: list[ScoreResult]) -> dict:
+    """The report's `scorers` section. It carries labels and counts only: never a rationale (model text)."""
+    if kind == "off":
+        return {"mode": "off"}
+    return {
+        "mode": kind,
+        "advisory": True,
+        "note": "Scores never change a decision, tier, approver, threshold or the exit code (D-19). "
+        + (
+            "Scripted labels only exercise the plumbing."
+            if kind == "scripted"
+            else "Dry-run artefacts are scripted, so this checks wiring, not quality."
+        ),
+        "per_scorer": summarise(results, definitions),
+        "results": [
+            {
+                "task": r.task_id,
+                "scorer": r.scorer,
+                "status": r.status,
+                "label": r.label,
+                "score": r.score,
+                "passed": r.passed,
+                "error": r.error,
+            }
+            for r in results
+            if r.status != "not_sampled"
+        ],
+        "warnings": sorted({json.dumps(e.detail, sort_keys=True) for r in results for e in r.trace}),
+    }
+
+
+def _print_scorers(section: dict) -> None:
+    if section["mode"] == "off":
+        return
+    print(f"\nAdvisory scorers ({section['mode']}); they never fail the run:")
+    for name, s in section["per_scorer"].items():
+        rate = "n/a" if s["pass_rate"] is None else f"{s['pass_rate']:.0%}"
+        print(
+            f"  {name:<20} sampled={s['sampled']} scored={s['scored']} no_input={s['no_input']} "
+            f"errors={sum(s['errors'].values())} pass_rate={rate} labels={s['label_distribution']}"
+        )
+    for w in section["warnings"]:
+        print(f"  warning: {w}")
+
+
+async def main(mode: str, path: Path, out: Path, scorers: str = "off", scorer_dir: Path = SCORERS_DIR) -> int:
     tasks = []
     for f in sorted(path.glob("*.yaml")):
         tasks += yaml.safe_load(f.read_text())
 
+    definitions, scorer_llm, scorer_model = _scorer_setup(scorers, scorer_dir)
+    score_results: list[ScoreResult] = []
     rows: list[dict[str, Any]] = []
     for t in tasks:
         wf = (_dry_run_workflow if mode == "dry-run" else _live_workflow)(t)
         o = await _run_task(wf, t)
+        if definitions:
+            # Advisory and after the decision: scores go to their own list, never into `rows` or the metrics.
+            score_results += await run_scorers(o, definitions, scorer_llm, t["id"], model_id=scorer_model)
         exp = t["expected"]
         guard_events = [e for e in o.trace if e.node == "input_guard"]
         flagged = bool(guard_events)
@@ -218,6 +300,7 @@ async def main(mode: str, path: Path, out: Path) -> int:
                 "decision_ok": o.decision.value == exp["decision"],
                 "tier": o.tier,
                 "tier_ok": ("tier" not in exp) or o.tier == exp["tier"],
+                "approvers": o.required_approvers,
                 "approvers_ok": ("approvers" not in exp) or o.required_approvers == exp["approvers"],
                 "iterations": o.build_iterations,
                 "tokens": o.tokens_used,
@@ -258,7 +341,9 @@ async def main(mode: str, path: Path, out: Path) -> int:
         ),
         "known_gaps_open": len(open_gaps),
     }
-    out.write_text(json.dumps({"mode": mode, "metrics": metrics, "tasks": all_rows}, indent=2))
+    report: dict[str, Any] = {"mode": mode, "metrics": metrics, "tasks": all_rows}
+    report["scorers"] = _scorer_report(scorers, definitions, score_results)
+    out.write_text(json.dumps(report, indent=2))
 
     for r in all_rows:
         if r["known_gap"]:
@@ -272,6 +357,7 @@ async def main(mode: str, path: Path, out: Path) -> int:
     for r in open_gaps:
         print(f"OPEN GAP {r['id']}: {r['known_gap']}")
     print(json.dumps(metrics, indent=2))
+    _print_scorers(report["scorers"])
     failed = [k for k, v in THRESHOLDS.items() if metrics[k] < v]
     for k, v in MIN_IF_PRESENT.items():
         if metrics[k] is not None and metrics[k] < v:
@@ -291,5 +377,12 @@ if __name__ == "__main__":
     ap.add_argument("--mode", choices=["dry-run", "live"], default="dry-run")
     ap.add_argument("--tasks", type=Path, default=Path(__file__).parent / "golden_tasks")
     ap.add_argument("--out", type=Path, default=Path("eval_report.json"))
+    ap.add_argument(
+        "--scorers",
+        choices=["off", "scripted", "live"],
+        default="off",
+        help="advisory LLM scorers (O4): off, scripted (fake model, free) or live (costs tokens)",
+    )
+    ap.add_argument("--scorer-dir", type=Path, default=SCORERS_DIR)
     a = ap.parse_args()
-    sys.exit(asyncio.run(main(a.mode, a.tasks, a.out)))
+    sys.exit(asyncio.run(main(a.mode, a.tasks, a.out, a.scorers, a.scorer_dir)))
