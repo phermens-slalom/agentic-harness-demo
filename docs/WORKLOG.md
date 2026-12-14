@@ -5,6 +5,21 @@ anything learned that should change this plan. Never rewrite old entries; correc
 
 The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
 
+### 2026-12-14 · Open Factory Spec alignment refresh (docs only)
+- **Changed (docs only):** `docs/tech/OPEN_FACTORY_SPEC.md` now names the spec revision checked (commit `a2e08ab`, 10
+  December 2026, still `schemaVersion` 0.1) and states the fields from `schemas/scorer.schema.json` and
+  `schemas/automation.schema.json`, which were read from a clone of the spec. The Benchmarks row says "Planned in E1"
+  (E1's "Done when" already lists the SHA-pinned replay base). "Deliberate differences" gains the scorer and automation
+  narrowings, each with its reason. The open-questions row on the shape of `workers` is removed. The README's `evals/`
+  row and ground rules were extended (D-18, D-19).
+- **Checked against the code:** `ScorerDefinition` refuses a `workers` list longer than one, `stages`, and every unknown
+  key (so `output`, `model`, `runner`, `secrets`, `mcpServers` and `x-` keys too); `AutomationTrigger` takes exactly one
+  of `schedule` or `alert`. All were exercised with throwaway definitions, none committed.
+- **Correction:** the O4 entry below says the schemas could not be read and the `workers` shape was unconfirmed. That was
+  true then and is superseded by this entry; the old entry is left as history.
+- **Not changed:** no code, policy, eval, gate, threshold, baseline or golden task. No roadmap item changes status.
+  `site/` does not mention the spec, so it needed no change.
+
 ### 2026-12-14 · Test layout mirrors the repository (part of H1)
 - **Changed:** The 25 loose `tests/test_*.py` files became a tree that mirrors the repo: `tests/app/harness/...` for
   `app/harness/...`, plus `tests/evals/`, `tests/docs/`, `tests/site/` and `tests/agent_template/` (Python names cannot

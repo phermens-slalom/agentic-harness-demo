@@ -101,6 +101,5 @@ These are things the repo does not say. They are marked **TODO: UNCONFIRMED** in
 | The repo licence, code of conduct and a security contact | [Index](README.md), [Contributing](CONTRIBUTING.md), [Security](SECURITY.md) |
 | How to run the ADK adapters live | [Getting started](GETTING_STARTED.md) |
 | Whether the booking-refusal eval passes live | [Examples](EXAMPLES.md) |
-| The exact shape of `workers` and any other optional scorer fields in the Open Factory Spec (its JSON Schemas could not be read) | [Open Factory Spec](tech/OPEN_FACTORY_SPEC.md) |
 | Release and tagging practice (S5 is planned) | [Changelog](CHANGELOG.md) |
 | Regional availability of memory services, beyond the known gaps in `policy/residency.yaml` | [Security](SECURITY.md) |
