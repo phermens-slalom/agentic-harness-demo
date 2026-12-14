@@ -19,7 +19,7 @@
 - `agent-template/`: generated agent repository.
 - `deployment/terraform/`: cloud platform provisioning notes and platform contracts.
 - `docs/`: project docs (vision, architecture, decisions, roadmap). `docs/tech/`: how individual parts are built and operated.
-- `docs/ROADMAP.md`: backlog, decisions, acceptance criteria, and work log.
+- `docs/ROADMAP.md`: backlog, decisions and acceptance criteria. `docs/WORKLOG.md`: the append-only work log (newest first).
 - `site/`: static GitHub Pages project site; see `docs/tech/SITE.md`. Keep it consistent with `docs/`, keep it free of third-party requests, and update the gate replay in `site/assets/js/main.js` if gate outputs change.
 
 ## Invariants

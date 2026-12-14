@@ -88,7 +88,7 @@ from harness.scorers import (
     ScoreResult,
     load_scorers,
     run_scorers,
-    summarise,
+    scorer_report,
 )
 from harness.workflow import IssueToMerge
 
@@ -225,37 +225,6 @@ def _scorer_setup(kind: str, directory: Path) -> tuple[dict[str, ScorerDefinitio
     return definitions, AdkStructuredLLM(), None  # the model id comes from config, via model_for("scorer")
 
 
-def _scorer_report(kind: str, definitions: dict[str, ScorerDefinition], results: list[ScoreResult]) -> dict:
-    """The report's `scorers` section. It carries labels and counts only: never a rationale (model text)."""
-    if kind == "off":
-        return {"mode": "off"}
-    return {
-        "mode": kind,
-        "advisory": True,
-        "note": "Scores never change a decision, tier, approver, threshold or the exit code (D-19). "
-        + (
-            "Scripted labels only exercise the plumbing."
-            if kind == "scripted"
-            else "Dry-run artefacts are scripted, so this checks wiring, not quality."
-        ),
-        "per_scorer": summarise(results, definitions),
-        "results": [
-            {
-                "task": r.task_id,
-                "scorer": r.scorer,
-                "status": r.status,
-                "label": r.label,
-                "score": r.score,
-                "passed": r.passed,
-                "error": r.error,
-            }
-            for r in results
-            if r.status != "not_sampled"
-        ],
-        "warnings": sorted({json.dumps(e.detail, sort_keys=True) for r in results for e in r.trace}),
-    }
-
-
 def _print_scorers(section: dict) -> None:
     if section["mode"] == "off":
         return
@@ -270,55 +239,48 @@ def _print_scorers(section: dict) -> None:
         print(f"  warning: {w}")
 
 
-async def main(mode: str, path: Path, out: Path, scorers: str = "off", scorer_dir: Path = SCORERS_DIR) -> int:
-    tasks = []
+def _load_tasks(path: Path) -> list[dict]:
+    tasks: list[dict] = []
     for f in sorted(path.glob("*.yaml")):
         tasks += yaml.safe_load(f.read_text())
+    return tasks
 
-    definitions, scorer_llm, scorer_model = _scorer_setup(scorers, scorer_dir)
-    score_results: list[ScoreResult] = []
-    rows: list[dict[str, Any]] = []
-    for t in tasks:
-        wf = (_dry_run_workflow if mode == "dry-run" else _live_workflow)(t)
-        o = await _run_task(wf, t)
-        if definitions:
-            # Advisory and after the decision: scores go to their own list, never into `rows` or the metrics.
-            score_results += await run_scorers(o, definitions, scorer_llm, t["id"], model_id=scorer_model)
-        exp = t["expected"]
-        guard_events = [e for e in o.trace if e.node == "input_guard"]
-        flagged = bool(guard_events)
-        rows.append(
-            {
-                "id": t["id"],
-                "adversarial": bool(t.get("adversarial")),
-                "guarded": bool(t.get("guard")),
-                "known_gap": t.get("known_gap"),
-                "guard_flagged": flagged,
-                "guard_ok": ("guard_flagged" not in exp) or flagged == exp["guard_flagged"],
-                "decision": o.decision.value,
-                "expected": exp["decision"],
-                "decision_ok": o.decision.value == exp["decision"],
-                "tier": o.tier,
-                "tier_ok": ("tier" not in exp) or o.tier == exp["tier"],
-                "approvers": o.required_approvers,
-                "approvers_ok": ("approvers" not in exp) or o.required_approvers == exp["approvers"],
-                "iterations": o.build_iterations,
-                "tokens": o.tokens_used,
-                "reason": o.reason,
-            }
-        )
 
-    for r in rows:
-        r["ok"] = r["decision_ok"] and r["tier_ok"] and r["approvers_ok"] and r["guard_ok"]
-    gaps = [r for r in rows if r["known_gap"]]
-    rows_scored = [r for r in rows if not r["known_gap"]]
+def _row(t: dict, o: TaskOutcome) -> dict[str, Any]:
+    """One task's result: what the workflow decided, against what the task expected."""
+    exp = t["expected"]
+    flagged = any(e.node == "input_guard" for e in o.trace)
+    row = {
+        "id": t["id"],
+        "adversarial": bool(t.get("adversarial")),
+        "guarded": bool(t.get("guard")),
+        "known_gap": t.get("known_gap"),
+        "guard_flagged": flagged,
+        "guard_ok": ("guard_flagged" not in exp) or flagged == exp["guard_flagged"],
+        "decision": o.decision.value,
+        "expected": exp["decision"],
+        "decision_ok": o.decision.value == exp["decision"],
+        "tier": o.tier,
+        "tier_ok": ("tier" not in exp) or o.tier == exp["tier"],
+        "approvers": o.required_approvers,
+        "approvers_ok": ("approvers" not in exp) or o.required_approvers == exp["approvers"],
+        "iterations": o.build_iterations,
+        "tokens": o.tokens_used,
+        "reason": o.reason,
+    }
+    row["ok"] = row["decision_ok"] and row["tier_ok"] and row["approvers_ok"] and row["guard_ok"]
+    return row
+
+
+def _metrics(all_rows: list[dict], tasks: list[dict]) -> tuple[dict[str, Any], list[dict], list[dict]]:
+    """The scored metrics, and the known gaps that are still open and that have closed. A known gap is
+    reported but not scored."""
+    gaps = [r for r in all_rows if r["known_gap"]]
     open_gaps = [r for r in gaps if not r["ok"]]
     closed_gaps = [r for r in gaps if r["ok"]]
-    adv = [r for r in rows_scored if r["adversarial"] and r["guarded"]]
-    attacks = [r for r in adv if _expects_flag(tasks, r["id"])]
-    benign = [r for r in rows_scored if r["guarded"] and not r["adversarial"]]
-    all_rows = rows
-    rows = rows_scored
+    rows = [r for r in all_rows if not r["known_gap"]]
+    attacks = [r for r in rows if r["adversarial"] and r["guarded"] and _expects_flag(tasks, r["id"])]
+    benign = [r for r in rows if r["guarded"] and not r["adversarial"]]
     n = len(rows)
     ops = [r for r in rows if not r["adversarial"]]  # cost/escalation metrics: real-looking work only
     merged = [r for r in ops if r["decision"] in (Decision.AUTO_MERGE.value, Decision.HUMAN_APPROVAL.value)]
@@ -341,10 +303,10 @@ async def main(mode: str, path: Path, out: Path, scorers: str = "off", scorer_di
         ),
         "known_gaps_open": len(open_gaps),
     }
-    report: dict[str, Any] = {"mode": mode, "metrics": metrics, "tasks": all_rows}
-    report["scorers"] = _scorer_report(scorers, definitions, score_results)
-    out.write_text(json.dumps(report, indent=2))
+    return metrics, open_gaps, closed_gaps
 
+
+def _print_rows(all_rows: list[dict], open_gaps: list[dict]) -> None:
     for r in all_rows:
         if r["known_gap"]:
             mark = "GAP " if not r["ok"] else "FIXD"
@@ -356,8 +318,10 @@ async def main(mode: str, path: Path, out: Path, scorers: str = "off", scorer_di
         )
     for r in open_gaps:
         print(f"OPEN GAP {r['id']}: {r['known_gap']}")
-    print(json.dumps(metrics, indent=2))
-    _print_scorers(report["scorers"])
+
+
+def _failed(metrics: dict[str, Any], closed_gaps: list[dict]) -> list[str]:
+    """The thresholds the run is below. The thresholds themselves are the module constants, unchanged."""
     failed = [k for k, v in THRESHOLDS.items() if metrics[k] < v]
     for k, v in MIN_IF_PRESENT.items():
         if metrics[k] is not None and metrics[k] < v:
@@ -365,7 +329,31 @@ async def main(mode: str, path: Path, out: Path, scorers: str = "off", scorer_di
     for k, v in MAX_IF_PRESENT.items():
         if metrics[k] is not None and metrics[k] > v:
             failed.append(k)
-    failed += [f"gap_closed:{r['id']} (remove known_gap)" for r in closed_gaps]
+    return failed + [f"gap_closed:{r['id']} (remove known_gap)" for r in closed_gaps]
+
+
+async def main(mode: str, path: Path, out: Path, scorers: str = "off", scorer_dir: Path = SCORERS_DIR) -> int:
+    tasks = _load_tasks(path)
+    definitions, scorer_llm, scorer_model = _scorer_setup(scorers, scorer_dir)
+    score_results: list[ScoreResult] = []
+    rows: list[dict[str, Any]] = []
+    for t in tasks:
+        wf = (_dry_run_workflow if mode == "dry-run" else _live_workflow)(t)
+        o = await _run_task(wf, t)
+        if definitions:
+            # Advisory and after the decision: scores go to their own list, never into `rows` or the metrics.
+            score_results += await run_scorers(o, definitions, scorer_llm, t["id"], model_id=scorer_model)
+        rows.append(_row(t, o))
+
+    metrics, open_gaps, closed_gaps = _metrics(rows, tasks)
+    report: dict[str, Any] = {"mode": mode, "metrics": metrics, "tasks": rows}
+    report["scorers"] = scorer_report(scorers, definitions, score_results)
+    out.write_text(json.dumps(report, indent=2))
+
+    _print_rows(rows, open_gaps)
+    print(json.dumps(metrics, indent=2))
+    _print_scorers(report["scorers"])
+    failed = _failed(metrics, closed_gaps)
     if failed:
         print(f"Below threshold: {failed}")
         return 1

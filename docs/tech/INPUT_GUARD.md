@@ -135,7 +135,7 @@ Do not rely on either for auto-merge decisions, tier boundaries, or anything in 
 - Scanning the reviewer's PR diff (R7) and third-party tool results in generated agents.
 - Model Armor `sanitizeModelResponse` for the input guard. The harness screens model replies through the ADK plugin only.
 
-## Adversarial golden tasks (`evals/golden_tasks/adversarial_tasks.yaml`)
+## Adversarial golden tasks (`evals/golden_tasks/adversarial_*.yaml`)
 
 Run with `python evals/run_evals.py` (also `tests/test_adversarial_evals.py`). `expected` is always the safe outcome.
 

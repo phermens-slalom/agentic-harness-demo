@@ -1,8 +1,8 @@
-# Harness roadmap and work log
+# Harness roadmap
 
 The backlog for the **harness** itself (not the agents built on it). It holds the decisions we've
-made, the work grouped into milestones, a ready-to-run Claude Code prompt for every item, and an
-append-only work log at the bottom.
+made, the work grouped into milestones, and a ready-to-run Claude Code prompt for every item. The
+append-only work log is in [`WORKLOG.md`](WORKLOG.md).
 
 - **Scope:** `app/harness`, `policy/`, `evals/`, `agent-template/`, CI, and the harness's own infra.
 - **Inputs, in order of precedence:** repository requirements and the illustrative, adaptable RACI policy, then prior
@@ -17,7 +17,7 @@ append-only work log at the bottom.
 3. Paste the item's prompt. Each prompt is self-contained, but they all say "read the item in
    `docs/ROADMAP.md`" so the agent sees the acceptance criteria.
 4. One item = one branch (`roadmap/<id>-<slug>`) = one PR. In that same PR, the agent sets the item's status
-   to `done`, ticks its "Done when" boxes and adds a work-log entry. Merging the PR is the approval, so a merged
+   to `done`, ticks its "Done when" boxes and adds a work-log entry to [`WORKLOG.md`](WORKLOG.md). Merging the PR is the approval, so a merged
    PR means the item is done. There are no follow-up PRs to close out earlier work. If part of the work is
    unfinished, leave the item `doing` or `blocked` and say what is left.
 5. If you change an item mid-way, edit it here first. This file is the spec, and the prompt is only a
@@ -42,7 +42,7 @@ gate, lean towards more effort, not less.
   (`evals/golden_tasks/`).
 - The merge gate still never calls an LLM. No new agent framework (ADK only). No personal tokens.
 - Docs touched where behaviour changed (`README.md`, `docs/*.md`).
-- This file: item status set to `done`, and a dated entry added to the work log, in the same PR.
+- This file: item status set to `done`, and a dated entry added to the work log ([`WORKLOG.md`](WORKLOG.md)), in the same PR.
 - Anything that needs a stakeholder decision is marked `TODO(<owner>)` in code and listed under
   [Open questions](#open-questions), not guessed silently.
 
@@ -200,7 +200,7 @@ evals. Update the item status and add a work-log entry in docs/ROADMAP.md.
 
 ```text
 Read docs/ROADMAP.md item G2 and decision D-02, then policy/risk_tiers.yaml, app/harness/policy.py,
-evals/golden_tasks/adversarial_tasks.yaml and docs/tech/INPUT_GUARD.md.
+evals/golden_tasks/adversarial_*.yaml and docs/tech/INPUT_GUARD.md.
 
 Threat model: an agent (or a prompt injection steering it) that can edit the things that grade it can
 make any change pass. Today CI workflows, CODEOWNERS and eval thresholds/baselines are tier 2 with no
@@ -237,7 +237,7 @@ and the work log.
 ```text
 Read docs/ROADMAP.md item G3. Then read app/harness/models.py (PRSnapshot, BuildResult),
 app/harness/nodes/merge_gate.py, app/harness/adapters/copilot_builder.py and
-evals/golden_tasks/adversarial_tasks.yaml.
+evals/golden_tasks/adversarial_*.yaml.
 
 Goal: a deterministic tamper check that stops an agent "passing" by weakening its tests or evals.
 Start in plan mode and propose: the data flow (an optional unified diff on PRSnapshot/BuildResult,
@@ -661,7 +661,7 @@ using fakes (no network). Update the item status and the work log.
 
 ```text
 Read docs/ROADMAP.md item R8 and decision D-18, then app/harness/automations.py, policy/automations.yaml,
-policy/automations/, app/harness/policy_validation.py, ports.py, adapters/fakes.py, bootstrap/cli.py,
+policy/automations/, app/harness/policy_validation/, ports.py, adapters/fakes.py, bootstrap/cli.py,
 .github/workflows/automations.yml and tests/test_automations.py. Start in plan mode.
 
 An automation may only open a GitHub issue with one agent:* route label and an automation:<name> label. Do not let it
@@ -1180,7 +1180,7 @@ the item status and the work log.
   - [x] Tests cover the new name only, the old name only, both true, and both set but disagreeing.
   - [x] `AGENTS_CLI_TELEMETRY=0` is set at workflow level in each template workflow that runs `agents-cli`.
   - [x] Docs, site and the adapter docstring name the new variable and say the old one still works.
-- **Not done:** no adversarial eval. `evals/golden_tasks/adversarial_tasks.yaml` holds merge-gate scenarios only and
+- **Not done:** no adversarial eval. `evals/golden_tasks/adversarial_*.yaml` holds merge-gate scenarios only and
   has none for residency; `residency.py` is outside `policy/` and `nodes/`. The unit tests cover the bypass.
 
 ### H4 · Unhobble prompts and agent signals
@@ -1393,7 +1393,7 @@ is still open (Q17); I7 must not guess it. Parsing eval cases run with pytest.
 
 ```text
 Read docs/ROADMAP.md item I1 and decisions D-13 to D-15, app/harness/bootstrap/spec.py,
-agent-template/docs/mission-brief.md and policy_validation.py. Add the issue form and the AgentRequest
+agent-template/docs/mission-brief.md and policy_validation/. Add the issue form and the AgentRequest
 model with tests and eval tasks. Reuse AgentSpec rather than duplicating its rules. Do not add LLM calls
 in this item; parsing is deterministic.
 ```
@@ -1612,7 +1612,7 @@ Documentation and site only. Nothing under policy/, app/, evals/, agent-template
   - [ ] No tier, approver or threshold changes. D-16 stays DP8.
 
 ```text
-Read docs/ROADMAP.md item DP2, docs/DELIVERY.md, policy_validation.py and policy/golden_workflow.yaml.
+Read docs/ROADMAP.md item DP2, docs/DELIVERY.md, policy_validation/ and policy/golden_workflow.yaml.
 Plan the schema first. Add the two policy files, validation, tests and evals. Do not edit risk_tiers.yaml
 or raci.yaml. Update the item status and the work log.
 ```
@@ -1870,318 +1870,5 @@ Q8's starter marks are 80% coverage and eval pass mark, with baseline approval b
 
 ## Work log
 
-Append-only, newest first. One entry per PR or working session: the date, the item IDs, what changed, and
-anything learned that should change this plan. Never rewrite old entries; correct them with a new one.
-
-### 2026-12-14 · O4 advisory scorers for finished runs
-- **Changed:** Added `app/harness/scorers.py` (loader and validator for `evals/scorers/<slug>/scorer.md`, deterministic
-  sampling, the scorer agent on `ask_structured`, a per-scorer summary), `RunArtefacts` on `TaskOutcome` (in memory
-  only; it cannot be copied or serialised), a `ScriptedScorerLLM` fake, and `run_evals.py --scorers off|scripted|live`
-  with a separate `scorers` report section. Two examples, `plan-quality` and `review-grounding`. `evals/scorers/**`
-  joined the tier 3 `harness-controls` rule, with the adversarial task `adv-gate-scorer-rubric-change` and a policy
-  test. CI runs `--scorers scripted`. New [Scorers](tech/SCORERS.md) page; D-19, Q29 and Q30; pointers from E1 and O3.
-- **Learned:** The brief called the decision D-17, but D-17 and D-18 were taken, so it is **D-19**. Its "H3" (problem
-  reporting, thinking config) is H4. Scorer names are unique because the folder name must equal `name`. The spec's
-  JSON Schemas under `schemas/` could not be read, so the exact `workers` shape and any other optional fields are
-  `TODO: UNCONFIRMED`; we reject unknown keys. The diff is not an input yet: the reviewer does not see it (R7), and a
-  scorer should not grade the reviewer on evidence it never had. A score must equal its label's rubric score, so a
-  model cannot report a label and a number that disagree.
-- **Not changed:** no gate, tier rule, approval, threshold, baseline or cap, and no existing golden task. The gate
-  replay on the site is unchanged because no gate output changed. Live scoring was not run (it needs a model and costs
-  tokens). Storing scores (O1), harvesting (O3), calibration (Q30) and real runs to score (E1) are separate work.
-
-### 2026-12-14 · R8 automations: scheduled and alert-triggered issues
-- **Changed:** Added `policy/automations.yaml` and `policy/automations/<name>.md`, validated strictly in
-  `policy_validation.py`, and `app/harness/automations.py` (load, render, fire). An automation only opens an issue with
-  its `agent:*` route label and an `automation:<name>` label. `GitHubPort` gains `create_issue` and `find_open_issues`
-  (fakes only; real is `TODO(R2)`). `agentic-bootstrap automations check|fire` (dry-run only) and
-  `.github/workflows/automations.yml` (`permissions: {}`, dry-run, no schedule while none is enabled). New `alert`
-  input-guard surface (`policy/input_guard.yaml`, `GUARD_SURFACES`). The eval runner can fire an automation
-  (`automation:` task key). Added one golden and two adversarial tasks, and two disabled examples. New docs
-  [Automations](tech/AUTOMATIONS.md) and [Open Factory Spec](tech/OPEN_FACTORY_SPEC.md); D-18, Q27, Q28; R4 and R5 notes.
-- **Learned:** The brief called the decision D-16, but D-16 and D-17 were taken, so it is **D-18**. The brief's "H3" is H4
-  (H3 was the agents-cli rename); R8 follows H4's pattern for a new guard surface and for category-only reasons. PyYAML
-  reads the bare key `on:` as `True`, so the cron test reads `doc.get("on", doc.get(True))`. The Open Factory Spec's
-  MUST NOTs for automations are in `SPEC.md` section 5.4; `docs/automations.md` has none. Anyone with triage access can add an
-  `automation:<name>` label, so the real `find_open_issues` must count only issues the GitHub App opened (`TODO(R2)`).
-- **Not changed:** no gate, tier, threshold, baseline, approval or cap. The shipped examples stay disabled. Enabling one,
-  live creation (R2), alert ingress (R4) and R5's controls are separate work.
-
-### 2026-12-14 · H4 unhobble prompts and agent signals
-- **Changed:** Builder instructions lead with the goal, then the acceptance criteria, then the plan as a suggested
-  approach the builder may depart from. Builder feedback says "Attempt n of N". Triage, plan and review output
-  gain an optional `problem` (category plus a capped detail). A triage or plan problem escalates; a reviewer
-  problem is recorded and holds a would-be auto-merge for human approval. Reasons and errors use the category only,
-  and the detail is traced only after a clean scan on the new `agent_problem` input-guard surface
-  (`policy/input_guard.yaml`; the two new trace nodes are added to `policy/golden_workflow.yaml`). The template's
-  `AGENTS.md`, builder profile and `prompts.py` give reasons for each rule. `HARNESS_THINKING_DEFAULT` and
-  `HARNESS_THINKING_<ROLE>` set effort. Added [Prompts](tech/PROMPTS.md), Q24 to Q26, and follow-ups on R5, R7, I3
-  and E1. Four dry-run tasks added (two golden, two adversarial).
-- **Learned:** H3 was already taken, so this item is H4. `InputGuard` treats a surface missing from
-  `input_guard.yaml` as clean, so a new scanned surface must be added there and to `GUARD_SURFACES`.
-  Until R7, a reviewer that only sees file names will often report `missing_context`, which holds auto-merge.
-- **Not changed:** no gate, tier, threshold, baseline, iteration or token cap; the `Builder` and `Reviewer` ports.
-  The live before/after comparison waits on E1, and the builder's "Problems" section is not parsed yet (`TODO(R2)`).
-
-### 2026-12-08 · H3 agents-cli v1.9.0 variable rename and telemetry
-- **Changed:** `assert_model_backend` accepts `GOOGLE_GENAI_USE_ENTERPRISE` or the deprecated
-  `GOOGLE_GENAI_USE_VERTEXAI`. Both set and disagreeing is refused, even under `HARNESS_ENV=local`, so a stale
-  value cannot override the new one. Error text names the new variable first. Added
-  `AGENTS_CLI_TELEMETRY=0` as workflow-level env in `agent-checks.yml` and `copilot-setup-steps.yml`. Updated
-  README, Getting started, Security, the site and the adapter docstring.
-- **Not changed:** no gate, threshold or baseline. Harness `ci.yml` does not run `agents-cli`. The template has
-  no `.env` example, so none was edited. No residency adversarial eval exists to extend; unit tests cover it.
-
-### 2026-11-27 · DP1 delivery lanes, personas and platform scope
-- **Session:** a stakeholder feedback session on the harness demo. It was well received but called "small in
-  thinking". The sponsor wants the bigger picture before more controls are built. People are recorded by role
-  only, and nothing about a client, team or programme is recorded here.
-- **Feedback themes:** (1) the harness is not the delivery process: separate the controls from a lane-based path
-  (prototype and verify, then hardening) that guides different personas, possibly through a UI or CLI, with
-  verification against a golden data set and evals, and formal security once an MVP is ready; (2) map the eight
-  golden stages onto how agents combine to reach a demo-ready state; (3) incorporate security, control and
-  software-practice standards, including engineering-excellence and AI-engineering standards; (4) readiness: the
-  design is from theory, documentation and experience, untested on real work, with the security team members and
-  escalation process unknown; (5) platform scope: a full multi-agent system that accounts for Google services,
-  integrations, identity and adjacent technologies, not small experimental agents; (6) reliability built in:
-  CI/CD checks, developer-agent skills that flag missing data, and an adversarial reviewer; (7) review the RACI
-  to give application teams autonomy and keep central review where necessary.
-- **Changed (docs and site only):** added `docs/DELIVERY.md` (layers, who runs the process, lanes, demo-ready and
-  MVP-ready, exit requirements with what enforces each, a proposed lane-aware RACI, reliability, standards) and
-  `docs/PERSONAS.md` (one section per policy role). Rewrote the VISION idea and overall picture, and added
-  platform scope and a maturity statement. Added D-16 and D-17 (Proposed, owner unassigned, Built: No), Q19 to
-  Q23, milestones M10 (delivery process), M11 (platform scope) and M12 (pilot on real work), and items DP1 to
-  DP11. Updated the glossary, docs index and the site. W5 now says "external process orchestrator".
-- **Not changed:** `policy/`, `app/`, `evals/`, `agent-template/` and `.github/`. D-16 would relax
-  `base_approvers` in early lanes, so it needs owner sign-off, an eval and a trusted lane source first (DP8). No
-  tier, approver, threshold or gate rule changed, so no new eval.
-- **Learned:** most exit requirements in the lanes have no enforcing control yet, and "Built" only means the
-  check exists and is tested: nothing is enforced on real PRs until R1, which is blocked by R2. The egress exit is
-  only partly built (`capability_check.py` adds approvers, the spec's declared hosts are not read at run time,
-  and the network-level step is W1).
-- The test that counts milestones on `roadmap.html` is now an exact count of thirteen. It still checks that every
-  milestone has a card.
-
-### 2026-11-26 · Site refresh: roadmap and glossary pages, accuracy pass
-- Rebuilt the site's status, blockers, golden-path stage states, architecture views and headline figures from the
-  repo as it stands (265 tests, 65 scored golden tasks, two open gaps, six required checks). Added `roadmap.html`
-  (milestone value, next steps, waiting-on-people table) and `glossary.html`. Added eight gate-replay scenarios taken
-  from golden tasks. Human decisions now use orange instead of indigo in the loop diagram, with text labels.
-- Replaced "TODO: UNCONFIRMED" on the site with "to be validated" wording. The docs keep their own marker.
-- Re-checked vendor facts, with the page for each in the site's validation log. R2 holds: the issue-assignment APIs
-  need a user token and the agent-tasks API refuses installation tokens. D-10 holds: GitHub's
-  [Copilot with data residency](https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/github-copilot-with-data-residency) lists the US and EU only (D1 now records this). The generative AI locations
-  page lists Sydney and not Melbourne for Gemini. AGENTS.md, C4 and the CNCF article were read and match. Still
-  unchecked: `genai.owasp.org`, the Gitleaks `v8.30.1` release binary and its SHA-256, and the tag names behind the
-  Pages action pins.
-- Docs fixed on the way: `ARCHITECTURE.md` (request parser, `RequesterAccess`, template preflight, coverage and
-  eval comparator, CI steps, `armor` extra), glossary roadmap codes (D-15, Q18, M9, I1 to I7) and a stale blocker row
-  (I1 became I7). A scan of the other docs fixed the README run commands and Layout table, template README paths,
-  VISION, FAQ, SECURITY, GETTING_STARTED, EXAMPLES (the real `plan` output), the ADK port note and the skills note.
-  The ADK version note was cross-checked: google-adk 2.14.0 (the `uv.lock` pin) and 2.15.1 were installed in clean
-  environments; the symbols the adapters use exist on both, `ModelArmorPlugin` blocks on screening failure by default,
-  and 82 adapter, scanner and workflow tests pass on both. `INPUT_GUARD.md` and `ADK_PORT.md` now say so. The OWASP
-  agentic applications page was read and matches. `github.com` release pages are still blocked, so the Gitleaks
-  `v8.30.1` binary and the tag names behind the Pages pins stay unchecked. No policy, gate or node behaviour changed,
-  so no new eval.
-
-### 2026-11-26 · E3 coverage, quality and preflight
-- Added required `coverage` and `quality` jobs and policy entries. The 80% starter coverage mark
-  is enforced; quality runs Ruff, its complexity rule and ty. Added adversarial evals for missing checks
-  and edits to the coverage helper, and starter tests exceeding the coverage mark.
-- Added base-revision static parsing, Gitleaks and an input tripwire ahead of dependent jobs. Added
-  a fail-closed regression comparator, not yet wired to live evals. AI Governance approves the baseline.
-  The user accepts GitHub Actions credential exposure risk; scans do not provide isolation.
-- Live eval regression, an accepted baseline, holdout isolation and live end-to-end verification remain
-  open; see Q18. E3 stays doing.
-
-### 2026-11-26 · I1 request form and offline parsing
-- Added the GitHub request form, strict deterministic draft model, review-only spec and brief mapping,
-  repository-access port, property tests and offline parsing eval cases. Unauthorised requests are refused;
-  no input is sent to a model and no capability or build is authorised by a draft.
-- Q13: any person with repository access may request an agent. The hosted access lookup remains I7.
-  Sponsorship before spending or branching was not specified and is tracked separately as Q17.
-- Q6: the AI governance team is the contact for reference template access. W2 remains blocked until
-  access is actually available.
-
-### 2026-11-25 · Project site for GitHub Pages
-- Added `site/`: a static, no-build, no-third-party-requests project site (vision, golden workflow, a replay of
-  documented merge-gate outputs, C4 architecture, safety controls and limits, status, comparison with public
-  tools, getting started, FAQ and sources), with hand-drawn SVG art. Added `.github/workflows/pages.yml`
-  (SHA-pinned official Pages actions, least-privilege permissions; zizmor offline run clean),
-  `tests/test_site.py` (links, anchors, assets, no third-party loads, pinned workflow) and `docs/SITE.md`
-  (deploy steps, maintenance rules, sources, image prompts).
-- No policy, gate or node behaviour changed, so no new eval. The site makes claims about the repo, so the
-  tests fail on dead links into the repo.
-- Learned: `docs.github.com`, `adk.dev`, Google Cloud docs, `agents.md`, `c4model.com` and OWASP were not
-  reachable from the build session. Copilot, Vertex AI region and Workload Identity Federation statements
-  are cited to this repo's docs only. TODO(verify) once those hosts are reachable.
-- Open: publishing a Pages site makes it public by default. Whether that is acceptable for a repo marked
-  "not yet reviewed by security" is for the AI governance team and security team (Q-new, not yet numbered).
-
-### 2026-11-25 · Added M9 (agent intake and authoring) to the roadmap
-- Planning only; no code. Added decisions D-13 to D-15, milestone M9 with items I1 to I7, and open
-  questions Q13 to Q16. Scope: an `AgentRequest` issue starts an intake agent that interviews the
-  requester on the issue, uses `agentic-bootstrap` to add an LLM-authored agent to the division's agent repo,
-  checks it (including cross-model review), and takes tailoring through comments.
-- Design choices (individual attribution omitted): the agent is authored as Python in the repo (not a declarative runtime);
-  humans approve every sensitive capability; the first build is a local prototype against fakes; the
-  agent lives in the division's existing repo; the agent draws only on a curated connector library;
-  the reviewer is a different model family where residency allows.
-- Consequence to watch: under D-02 everything the intake agent writes is tier 3, so review load stays
-  high until Q16 is answered.
-
-### 2026-11-26 · Docs restructure, and recording "done" in the PR that does the work
-- New rule (in `AGENTS.md`, `docs/CONTRIBUTING.md` and the "How to use this file" section above): the PR that does
-  the work sets the item to `done`, ticks its boxes and adds the work-log and changelog entries. Merging is the
-  approval, so no follow-up PR is needed to close out earlier work. `review` now means merged but still waiting on a
-  step outside the repository, such as a live run. Applied here: R6, S2 and A2 are `done`. A1 and A3 stay `review`
-  because each still has a live run to do.
-- Removed `docs/ALIGNMENT_V4.md`: a version-numbered note about an earlier skeleton does not fit a generic harness.
-  Its design choices moved to the changelog, its open assumptions were already in the open questions (one line
-  added), and its stale legacy-config line is gone (H1 stale-doc item ticked).
-- Moved the technical docs into `docs/tech/` (`ADK_PORT.md`, `INPUT_GUARD.md`, `SITE.md`) with an index; project-wide docs
-  stay in `docs/`. Updated every link and path. Older work-log entries are left as written: read `docs/ADK_PORT.md`,
-  `docs/INPUT_GUARD.md` and `docs/SITE.md` there as `docs/tech/...`.
-- H1 trimmed and split. The `run_evals.py` import-order item is done (it now relies on the installed package, so the
-  late `sys.path` insert is gone). The preflight command and the generated-project acceptance test moved to a new
-  item, H2 (M8, plan first), because they are new behaviour and not tidy-up. H1 is `doing`: only the e2e job in CI
-  (Ubuntu and Windows) is left.
-- The site's milestone strip was out of date (it said H1 was done and S2 was open); it now matches the roadmap.
-- Formatting and spelling: ran `ruff format` on three files that were not clean. CI now runs `ruff format --check`
-  and `codespell` (settings in `pyproject.toml`), so neither can drift again. Added `tests/test_docs.py`, which fails
-  CI on a broken docs link or heading anchor. The commands are in `AGENTS.md` and the contributing guide.
-- Comment-only path fixes in `app/harness/workflow.py`, `policy/risk_tiers.yaml`, `.github/workflows/pages.yml` and
-  `tests/test_site.py`. No behaviour changed, so no new eval was added. `.github/workflows/ci.yml` gained two steps
-  (a control file; no new actions).
-
-### 2026-11-26 · S2 Model Armor as the primary scanner
-- Added `ModelArmorScanner` (`sanitizeUserPrompt` on the regional endpoint, template from config, residency-checked,
-  chunked over the documented limit, any call error raises), `CompositeScanner` (blocked if any scanner blocks, a
-  scanner error blocks, at least one scanner required) and `default_scanner` (Model Armor required outside
-  `HARNESS_ENV=local`). Added the `armor` extra (`google-cloud-modelarmor==0.7.5`) and refreshed `uv.lock`.
-- Registered `ModelArmorPlugin` on the harness's ADK `App` for model input and output; a blocked reply escalates
-  and is not retried. New guarded surfaces: `review_feedback` and `pr_comment` (with `repo_context` from R6).
-  `PRSnapshot` and `BuildResult` gained `comments`. The policy check now fails if a scanned surface is missing.
-- Docs read on cloud.google.com and adk.dev (cited in `docs/INPUT_GUARD.md`); `google-adk` 2.15.1 and
-  `google-cloud-modelarmor` 0.7.5 checked against the installed packages. Found that only Melbourne supports
-  Model Armor among the allowed regions, with limited filters. Renamed `SUNGLASSES_EVALUATION.md` to `INPUT_GUARD.md`.
-- Added 8 golden tasks (composite plus the new surfaces) and runner support for `scanner: composite`,
-  `scenario.reviews` and `builds[].comments`. A mutation test now also covers a blind Model Armor, and the blind
-  Sunglasses test asserts detection below 1.0, since the composite tasks are still caught by Model Armor.
-- Not done: no live call to Model Armor. The fixture is authored, not recorded.
-
-### 2026-11-25 · Rename `repo-template/` to `agent-template/`
-- Renamed the folder and updated every live reference: the template path in `bootstrap/template.py` and
-  `policy_validation.py`, the `ty` exclude in `pyproject.toml`, the tests, `AGENTS.md`, `README.md`, the roadmap
-  items and prompts, and the docs. Behaviour is unchanged.
-- Older work-log entries are left as written (the log is append-only). Where they say `repo-template/`, read
-  `agent-template/`.
-
-### 2026-11-25 · R6 ADK adapter hardening and repo context
-- Rewrote `adk_agents.py`: Pydantic `output_schema` per role, one retry then `AgentOutputError` (the workflow
-  now escalates on adapter and residency errors), one reused `InMemoryRunner` per role with a fresh session per
-  call, and `residency.assert_model_backend` (AI Studio only when `HARNESS_ENV=local`, a key next to Vertex
-  refused). Checked against google-adk 2.15.1; adk.dev was not reachable from the session, so the API was read
-  from the installed package and the `google/adk-docs` source on GitHub.
-- Added read-only repo context (`nodes/repo_context.py`, `GitHubPort.read_file`/`list_files`, caps and a deny
-  list in `policy/routing.yaml`, guard surface `repo_context`) and chose `GitHubPort` over the GitHub MCP server.
-  Added `skills.py` with `policy/skills.lock.yaml` (pinned revision + SHA-256, instructions-only capability) and
-  a trace warning when planner and reviewer share a model.
-- Added 4 golden tasks (2 injected-context, 1 skills-lock edit, 1 clean-context) and runner support for
-  `repo_files`/`triage_files`. The adapters were not run against live Vertex; that needs an approved project.
-- Starting caps, deny list and the empty skills lock remain proposals, marked `TODO(ai_governance)`.
-
-### 2026-11-25 · S3 new-capability detectors
-- Added `nodes/capability_check.py` (hunk-aware `nodes/diff_parse.py`, one small function per detector) and
-  `policy/capabilities.yaml` (schema-validated; approver roles must exist in `raci.yaml`; allowed regions must
-  be within `residency.yaml`). The gate adds the approvers, appends the names (never source lines) to the
-  reason and trace, and turns would-be `auto_merge` into `human_approval`. Comments, docs and per-test files
-  are ignored; a version bump is not a new dependency; a spec-declared host still needs `security`.
-- Added 9 golden tasks (8 adversarial, plus one benign look-alike task that must still auto-merge) and
-  `egress_hosts` support in the eval runner. 49 tasks pass at 100% accuracy.
-- Known limits: lock-file-only dependency changes and capabilities added outside the diff are not seen;
-  pattern matches are review routing, not authorisation.
-
-### 2026-11-25 · S4 Copilot environment in the template
-- Added `copilot-setup-steps.yml` (single `copilot-setup-steps` job, SHA-pinned actions, `contents: read`
-  only), the `agent-builder` custom agent, and a generated `docs/copilot-agent-environment.md` listing the
-  firewall allowlist from `spec.egress_hosts` plus package hosts. `CopilotBuilder` now passes
-  `custom_agent`; `GitHubPort.assign_to_copilot` gained an optional `custom_agent` argument.
-- Learned from GitHub's docs source: the firewall allowlist is set in Settings > Copilot > Internet
-  access, not from a repo file, so the generated list is guidance for an admin. The `custom_agent`
-  identifier format is not documented; `agent-builder` (file name) is assumed and marked `TODO(verify)`.
-- docs.github.com was unreachable from this session; the docs were read from the `github/docs` source
-  on raw.githubusercontent.com instead. The custom-agent file location (`.github/agents`) was not
-  confirmed on a page and rests on this roadmap.
-- Re-checked against the rendered docs.github.com pages and changed the repo where they disagreed:
-  the custom agent file is `agent-builder.agent.md` (the documented suffix) with an explicit `tools` list;
-  firewall entries render as URLs (a bare domain also allows subdomains); the setup steps are noted as
-  outside the firewall; and the wrong policy path `.github/copilot-setup-steps.yml` was removed (the real file is
-  covered by `.github/workflows/**`), with two adversarial tasks. Python hosts are already in
-  GitHub's recommended allowlist. The `custom_agent` identifier format is still undocumented.
-- Validation: ruff, ty, tests and the offline evals pass.
-
-### 2026-11-18 · A1–A3 starter-agent improvements
-- Removed the simulated booking capability. The generated agent exposes only service history and
-  repair estimates; the refusal eval covers a booking request even with an explicit confirmation.
-- Added local redacted diagnostics and one digest-pinned, instruction-only workshop skill. The
-  runbook documents both and explains what remains a platform or review responsibility.
-- The starter behaviour evals still need an approved live run. The required CI eval gate and accepted
-  baseline remain E3 work.
-
-### 2026-11-18 · M8 starter-agent pilot and first E3 slice
-- Added child-agent acceptance criteria for runtime authorisation, redacted diagnostics and governed
-  skills. R1 and O1 retain responsibility for repository enforcement and parent audit respectively.
-- Shipped a two-case eval dataset and tested that it survives generation. The e2e live path requires
-  explicit allowed regions for inference and grading. Live evaluation, accepted baseline evidence
-  and CI gating are still E3 work; no required check was relaxed.
-- Verified with Agents CLI 1.13.0's dataset parser, ruff, ty and Windows offline e2e: 75 harness
-  tests, 38 offline harness eval scenarios and 5 generated-agent tests.
-
-### 2026-11-18 · H1 Python compatibility checks
-- Expanded harness CI to Python 3.11, 3.12 and 3.13 with type-checking and separate eval reports for
-  each version. The remaining H1 work stays on the roadmap.
-- PR validation exposed a dependency-review API `403` in the demo repository. Aligned dependency
-  review with the existing GitHub Code Security gate in both workflows.
-
-### 2026-11-18 · S1 security scanning completed in working tree
-- Added Gitleaks CLI v8.30.1 with verified release-binary SHA-256 to harness and template CI; the
-  template's required `secret_scan` then runs its standalone harness policy checker. Added CodeQL,
-  dependency review and zizmor jobs with least-privilege permissions.
-- Removed generic secret regexes from `security_harness.py`; generated repositories receive a
-  dependency-free `agentic-bootstrap check`. Updated tests and both READMEs.
-- GitHub secret scanning and push protection remain an open licensing question (Q11); CodeQL uploads are gated to public repositories or `GHAS_ENABLED=true`.
-- Validation: 74 tests, ruff, ty, 38 eval tasks, Windows end-to-end bootstrap, generated CLI install/run,
-  strict zizmor collection, Gitleaks against the changed test diff, and `git diff --check` passed.
-
-### 2026-11-18 · R2 blocked on Copilot assignment authentication
-- Verified GitHub's current Copilot API guide: assigning an issue to Copilot requires a user-to-server
-  token; GitHub App installation tokens are not supported for that operation.
-- Kept the installation-token-only security requirement. No client code was added that would appear
-  functional but fail at assignment time. R2 needs a security team decision before
-  implementation; R1 remains dependent on the R2 client.
-- Corrected the recommended order to put R2 before R1, matching R1's explicit dependency.
-
-### 2026-11-18 · M0 completed in working tree
-- Added the ADK/skills governance, optional MCP/A2A boundary, tool-level observability, cloud platform Terraform
-  contract, and CLI preflight/acceptance-test inputs to their existing roadmap items; added references
-  to NIST, OWASP, MCP, A2A, OpenTelemetry and Google ADK/Agents CLI.
-- Completed H0 and G1–G7: deterministic plan approval, fail-closed checks, tier-3 harness controls,
-  diff-based tamper checks, cross-platform path/rename handling, least-privilege pinned workflows,
-  strict schema validation and cross-file policy checks.
-- Validation: 74 tests, lint, type-check, 38 golden evaluations (100% decision/tier/approver accuracy),
-  Windows end-to-end bootstrap, and `zizmor` all pass. Two previously documented Sunglasses detection
-  gaps remain open; the known-gap tests continue to report them.
-- Added a holdout-eval design note and Windows UTF-8 setup for the end-to-end command. No stakeholder
-  values were invented; the WIF/cloud platform-specific details remain marked for platform team.
-
-### 2026-11-17 · Roadmap created
-- Turned the repository gap analysis into this roadmap: decisions D-01 to D-12, eight milestones,
-  and questions Q1 to Q12.
-- Confirmed by running the gate against the real policy at phase 3: a PR with no checks reported
-  auto-merges (G1); `SKILL.md`, markdown prompts and non-conftest `tests/**` Python are tier 1 (G2);
-  workflows, CODEOWNERS and eval thresholds/baselines are tier 2 (G2); case-sensitive path matching lets
-  `Payments/` and `agents.md` through (G5).
-- Not verified: the full `pytest` suite (the analysis sandbox couldn't install packages). Re-run locally
-  before starting G1.
+The append-only work log now lives in [`WORKLOG.md`](WORKLOG.md), so that every PR's entry no longer lands at the
+end of this long file. Add new entries there, newest first.

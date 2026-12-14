@@ -1,12 +1,17 @@
 # Changelog
 
-What changed, newest first, in plain English. It is a summary of the work log in the [Roadmap](ROADMAP.md).
-The roadmap work log has the detail and wins if they disagree.
+What changed, newest first, in plain English. It is a summary of the [work log](WORKLOG.md).
+The work log has the detail and wins if they disagree.
 
 The package version in `pyproject.toml` is `0.2.0`. TODO: UNCONFIRMED release and tagging practice. Tagged,
 attested releases are planned (S5).
 
 ## 2026-12-14
+
+- **Repository tidy-up.** No behaviour change. The work log now has its own page ([Work log](WORKLOG.md)) instead of
+  filling the end of the roadmap. The 65 adversarial eval tasks are split by theme into six files, the eval runner's
+  main function is broken into small steps, and the policy schema code is a package of three modules. Every eval
+  result is identical to before.
 
 - **Advisory scorers (O4, D-19).** A scorer is a written rubric that an LLM applies to a finished run, to show where
   runs go wrong and to feed the learning loop. It is advisory: a score never changes a decision, an approval, a tier,

@@ -30,7 +30,7 @@ Status: **Done** (built and tested), **Partly** (built in part, or with fakes), 
 | Benchmarks | Repeatable task suites; each `startingRepoRefs` entry MUST pin a repository to an exact 40-character commit SHA (5.8), to compare configurations | `evals/golden_tasks/` (dry-run), E1 (live replay, blocked), E3 | Partly | Dry-run tasks are scripted. Live replay waits on pilot repositories. **Recommended for E1:** pin each replay task's base to a full 40-character SHA, checked on load. Not yet adopted. |
 | Secrets | Named only; values never in factory files | GitHub App and Workload Identity Federation, no personal tokens, a secret scan in CI (D-08), nothing sensitive in traces | Partly | The real GitHub App client is R2 (blocked). |
 | Network policy | `networkPolicy: {}` denies all non-platform egress | Declared egress hosts in the agent spec, the Copilot firewall allowlist, `capability_check.py` (new hosts add approvers), residency in `residency.py` | Partly | Network-level egress is not built (W1). |
-| Schemas | JSON Schemas for editor validation | Pydantic strict models in `policy_validation.py`, with cross-file checks | Different | Python models, not JSON Schema. They reject unknown keys. |
+| Schemas | JSON Schemas for editor validation | Pydantic strict models in `policy_validation/`, with cross-file checks | Different | Python models, not JSON Schema. They reject unknown keys. |
 
 ## Deliberate differences
 

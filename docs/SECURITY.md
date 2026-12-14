@@ -38,7 +38,7 @@ more widely.
 | Data leaves Australia | Allowed regions only. Model backend must be Vertex AI outside local use. Conflicting backend variables are refused. agents-cli usage telemetry is switched off (`AGENTS_CLI_TELEMETRY=0`) so no usage data leaves through an unmanaged egress path. | `residency.py`, `policy/residency.yaml` |
 | A changed skill alters behaviour | A skill loads only if pinned by version and file fingerprint | `skills.py`, `policy/skills.lock.yaml` |
 | Path case or renames dodge a rule | Matching ignores case and slashes. Both old and new paths count. | `policy.py` |
-| A typo in a policy file changes behaviour | Strict schemas reject unknown keys. Cross-file checks. | `policy_validation.py` |
+| A typo in a policy file changes behaviour | Strict schemas reject unknown keys. Cross-file checks. | `policy_validation/` |
 | Workflow files leak access | Least-privilege permissions, actions pinned by SHA, `zizmor` | `.github/workflows/`, template workflows |
 | Agent-written test code mints cloud credentials | Only the `evals_no_regression` job gets `id-token: write`, in a named environment | `agent-template/.github/workflows/agent-checks.yml` |
 | Secrets in code | Gitleaks over the PR commits. Traces hold names and sizes, never content. | CI, workflow design |
