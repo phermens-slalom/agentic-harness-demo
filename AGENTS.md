@@ -14,7 +14,7 @@
 ## Layout
 
 - `app/harness/`: workflow, adapters, deterministic policy and bootstrap CLI.
-- `policy/`: risk tiers, routing, RACI, residency, and input-guard configuration.
+- `policy/`: risk tiers, routing, RACI, residency, input-guard configuration, and automations (`automations.yaml` plus `automations/<name>.md`; an automation only opens an issue).
 - `evals/`: golden/adversarial tasks and the offline runner.
 - `agent-template/`: generated agent repository.
 - `deployment/terraform/`: cloud platform provisioning notes and platform contracts.

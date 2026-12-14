@@ -1,0 +1,37 @@
+# Automations (R8, D-18): a schedule or an alert may do one thing, open a GitHub issue with one existing
+# agent:* route label plus an automation:<name> provenance label. From there the issue is treated exactly
+# like a human issue: input guard, routing, triage, plan approval, merge gate and approvers are unchanged.
+# An automation cannot set a model, skills, budgets, phase, tier, approvers or any other label.
+#
+# This file is tier 3 (policy/**). Enabling an automation is a reviewed PR that flips `enabled`.
+# Each name needs policy/automations/<name>.md (frontmatter: name, title; body: the issue text).
+# Alert payloads are untrusted: only `alert_fields` reach the issue, each size-capped and shown in a code span,
+# and they are scanned on the input guard's `alert` surface first.
+# TODO(AI governance team): confirm the size limits, who owns and approves automations (Q27), and the alert
+# source (Q28). Live issue creation waits on R2 and alert ingress on R4, so the workflow only dry-runs today.
+limits:
+  max_title_chars: 120
+  max_body_chars: 4000
+  max_alert_field_chars: 200
+
+automations:
+  - name: weekly-dependency-check
+    description: Weekly review of outdated and vulnerable dependencies. Opens one issue; the agent proposes a normal PR.
+    enabled: false
+    trigger:
+      # 5-field cron in UTC (minute hour day-of-month month day-of-week). The minute must be one number.
+      # It must also appear in .github/workflows/automations.yml while enabled (a test checks they match).
+      schedule: "17 21 * * 0"
+    repos: [example-org/quotes]
+    route_label: agent:deps
+    max_open_issues: 1
+
+  - name: alert-bug-fix
+    description: Opens a bug-fix issue from a production alert. The alert text is untrusted and only the listed fields are used.
+    enabled: false
+    trigger:
+      alert: cloud_monitoring_example
+    repos: [example-org/quotes]
+    route_label: agent:bugfix
+    max_open_issues: 1
+    alert_fields: [service, severity, summary]

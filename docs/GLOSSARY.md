@@ -160,6 +160,9 @@ The **merge gate** ([`merge_gate.py`](../app/harness/nodes/merge_gate.py)) is pl
 
 | Term | Plain English |
 |---|---|
+| **Automation** | A schedule or an alert that opens one GitHub issue and does nothing else. The issue has an existing `agent:*` label and an `automation:<name>` label, and then goes through the same checks and approvals as any issue. It cannot set a model, skills, budgets, phase, tier or approvers. See [Automations](tech/AUTOMATIONS.md) (R8, D-18). |
+| **Provenance label** | The `automation:<name>` label that says which automation opened an issue. It gives no extra trust and does not route on its own. |
+| **Alert payload** | The data an alert carries. It is untrusted: only allowlisted, size-capped fields reach an issue, after an input-guard scan (surface `alert`). |
 | **Input guard** | A scan of untrusted text before an LLM reads it. Ships in `shadow` mode. |
 | **Shadow mode** | Record what would have been blocked, but let the task continue. Used while we learn about false alarms. |
 | **Enforce mode** | A match, crash or incomplete scan stops the task. |
@@ -237,12 +240,12 @@ The roadmap ([`ROADMAP.md`](ROADMAP.md)) numbers its work. Each code is stable.
 
 | Code | Plain English |
 |---|---|
-| **D-01 … D-17** | Decisions. Short design choices with a reason and an owner. See [`DECISIONS.md`](DECISIONS.md). |
-| **Q1 … Q23** | Open questions for this project. See [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md). |
+| **D-01 … D-18** | Decisions. Short design choices with a reason and an owner. See [`DECISIONS.md`](DECISIONS.md). |
+| **Q1 … Q28** | Open questions for this project. See [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md). |
 | **M0 … M12** | Milestones (groups of work). M0 makes the gate trustworthy; M8 gets a generated agent ready for the pilot; M9 lets a person request an agent and get a governed PR; M10 builds the delivery process, M11 the platform scope, and M12 pilots them on real work. |
 | **H0 to H2** | Hygiene items: the repo guide (H0), CI and repo tidy-up (H1), and the generated-project preflight and acceptance test (H2). |
 | **G1 … G7** | Gate items: fail closed, control files in tier 3, tamper detection, plan approval, path matching, least-privilege CI, policy validation. |
-| **R1 … R7** | Runtime items: GitHub checks and CODEOWNERS, real GitHub client, durable workflow, ingress queue, controls, hardened ADK adapters, reviewer sees the diff. |
+| **R1 … R8** | Runtime items: GitHub checks and CODEOWNERS, real GitHub client, durable workflow, ingress queue, controls, hardened ADK adapters, reviewer sees the diff, automations. |
 | **S1 … S5** | Security items: scanners, Model Armor, new-capability detectors, Copilot environment, supply chain. |
 | **D1** | Builder residency (not the same as the `D-` decisions). |
 | **O1 … O3** | Observability: traces and audit, metrics, shadow gate and phase promotion. |

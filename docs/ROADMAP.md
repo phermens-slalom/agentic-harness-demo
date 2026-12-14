@@ -78,6 +78,7 @@ rules on it.
 | D-15 | **A different model family reviews what the intake agent generates.** Generator and reviewer are different model families, subject to residency (D-10, `policy/residency.yaml`). Until a second family is approved for use in Australia, use two roles with separate prompts and context and record the gap. The reviewer scores the agent against its Mission Brief and proposes adversarial eval cases. Its opinion is advisory: the merge gate and `agentic-bootstrap check` still decide. | One model grading its own output shares its blind spots. | Proposed (security team) |
 | D-16 | **A lane-aware RACI for the delivery process (proposed).** Prototype and Verify have the application team responsible and accountable, with central teams consulted. Harden, release and any tier-3 change keep central-team approval. The accountable role for each Harden activity stays as in `policy/raci.yaml`. See `docs/DELIVERY.md`. | Application teams get autonomy early, and central review stays where the risk is. It would relax `base_approvers` and the `verify` stage approvers in early lanes, so it needs owner sign-off, an eval and compensating controls before any change to `policy/`. The lane must come from a record held outside the agent repo that no LLM node can set (a label is not valid), and changing it is a human-approved, tier-3-equivalent action. `policy/raci.yaml` and `policy/risk_tiers.yaml` are unchanged. | Proposed (Unassigned). Built: No (DP8, blocked on Q20) |
 | D-17 | **An external process orchestrator runs the delivery process and its human steps (proposed).** It holds each idea-to-production journey as a long-running case (the delivery-process record), routes human tasks with SLAs and is the UI for non-engineers. The harness is the deterministic evidence-and-decision engine it calls and never calls an LLM. GitHub enforces merges (D-03). An orchestrator approval never replaces the merge gate or a GitHub review, must map to the same team identities, and reviewer lockout (R7) still applies. It coordinates agents and does not author them: agents built through the harness stay ADK only. | Long-running human work is a different job from the short, deterministic issue-to-merge loop. Keeping them apart keeps the gate simple and testable. | Proposed (Unassigned). Built: No (DP10, DP11; blocked on Q21, Q22) |
+| D-18 | **Automations only open issues; they never bypass routing, approvals or the gate.** A schedule or an alert may start work, but an automation's only power is to open a GitHub issue carrying one existing `agent:*` route label and an `automation:<name>` provenance label. The input guard, routing, triage, plan approval, merge gate and approvers then apply exactly as for a human issue. An automation cannot set or override a model, skills, budgets, phase, tier, approvers or any other label. Definitions live in `policy/automations.yaml` and `policy/automations/<name>.md`, so they are tier 3. Alert payloads are untrusted: only allowlisted, size-capped fields reach the issue, and they are scanned on the `alert` surface first. | Work should be able to start without a person typing an issue, but not by giving a trigger a way round the controls. The Open Factory Spec has the same limit for stage-targeting automations (SPEC section 5.4). Using the issue as the only hand-off keeps one path to review, test and audit. | Proposed (AI governance team, security team). Built: Yes, dry-run only until R2 (R8) |
 
 ---
 
@@ -87,7 +88,7 @@ rules on it.
 |---|---|---|---|
 | **M0** | Make the gate trustworthy | H0, G1–G7 | P0, this week |
 | **M1** | Real GitHub, enforced | R1, R2, R7, S4 | P1 |
-| **M2** | Durable, controllable runtime | R3, R4, R5, R6 | P1 |
+| **M2** | Durable, controllable runtime | R3, R4, R5, R6, R8 | P1 |
 | **M3** | Security: use what exists | S1, S2, S3, S5, D1 | P1 (D1 is a blocker check) |
 | **M4** | Observability, audit, learning loop | O1, O2, O3 | P1 / P2 |
 | **M5** | Evals that measure the agents | E1, E2, E3 | P1 / P2 |
@@ -545,6 +546,8 @@ and the work log.
         workflow by idempotency key.
   - [ ] Unit tests: bad signature, replay, an unknown event, a duplicate delivery.
   - [ ] `deployment/terraform/README.md` has `TODO(platform_team)` for the ingress route.
+  - [ ] `TODO(R4)`: route an authenticated alert from the chosen source (Q28) to `automations.fire` for the matching
+        alert automation (R8). R8 built the trigger schema, the payload allowlist and the render; it has no ingress.
 
 ```text
 Read docs/ROADMAP.md item R4 and decision D-06, then app/harness/workflow.py (or the R3 graph),
@@ -570,6 +573,10 @@ the deployment README, the item status and the work log.
   - [ ] Checked at task start and at every node. A breach escalates with a clear reason. A `harness:pause`
         label on a repo or issue stops new work.
   - [ ] `BuildResult` gains `premium_requests`, which the Copilot builder counts per loop.
+  - [ ] The caps apply to automation-created tasks as they do to human ones (R8). An automation only opens an issue,
+        so `max_tasks_per_day`, the concurrency cap and the repo allowlist count its issues with no special case, and
+        `harness:pause` stops them. `max_open_issues` in `policy/automations.yaml` limits one automation; R5's caps
+        limit the whole harness. Also let the kill switch stop the automations workflow from opening issues.
   - [ ] The caps are shown to the agent as well as enforced: the first assignment and every feedback message say the
         attempt number (H4 does this for feedback), the wall-clock time remaining and the premium requests
         remaining, so the builder can plan its work around them.
@@ -617,6 +624,50 @@ escalate, a reused runner, residency fail-closed outside HARNESS_ENV=local, and 
 context for planner and reviewer via GitHubPort (size-capped and passed through the input guard).
 If you consider the GitHub MCP server instead, compare both in the PR body and pick one. Add tests
 using fakes (no network). Update the item status and the work log.
+```
+
+### R8 · Automations: scheduled and alert-triggered issues
+- **Status:** done · **Priority:** P1 · **Size:** M · **Depends on:** G7 · **Decision:** D-18
+- **Model / effort:** Opus 5.5 · high · **plan first** (it adds a policy file and a guard surface, so it is tier 3)
+- **Why:** Work starts only when a person labels an issue. The [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec)
+  has *automations* that start work from a schedule or an alert. We take the idea inside our governance: an automation
+  only opens an issue, and everything after that is unchanged (D-18). See [Automations](tech/AUTOMATIONS.md) and the
+  [spec mapping](tech/OPEN_FACTORY_SPEC.md).
+- **Done when:**
+  - [x] `policy/automations.yaml` (registry) and `policy/automations/<name>.md` (title and issue body) are loaded and
+        validated strictly (G7 style, unknown keys rejected). Fields: name, description, enabled, trigger (exactly one
+        of a 5-field UTC cron or a named alert source), exact repos, route label (must be in `routing.yaml`),
+        `max_open_issues` (default 1).
+  - [x] An automation cannot set a model, skills, budgets, phase, tier, approvers or any other label. Bad definitions are
+        rejected: unknown route label, two triggers, overrides, duplicate names, orphan or missing templates, bad cron.
+  - [x] `GitHubPort` gains `create_issue` and `find_open_issues`, with fakes. Firing skips while `max_open_issues` are open,
+        keyed by the `automation:<name>` label, and skips if the lookup fails. The real client is `TODO(R2)`.
+  - [x] `agentic-bootstrap automations check` and `automations fire` (no new console script). `fire` is dry-run only.
+  - [x] `.github/workflows/automations.yml`: `permissions: {}`, dry-run, and a test that its cron set equals the enabled
+        schedules in the registry.
+  - [x] Alert payloads: only allowlisted fields, size-capped, flattened and shown in a code span, scanned on the new
+        `alert` input-guard surface; refused if no guard is configured. Real ingress is `TODO(R4)`; the source is Q28.
+  - [x] An automation-created issue gets no extra trust: a test shows the same outcome with and without the label.
+  - [x] Dry-run evals: a golden task (a rendered issue routes and decides like a human one) and two adversarial tasks (an
+        injection in an alert field is flagged and opens nothing; the same text in a field that is not allowlisted never
+        reaches the issue). Thresholds unchanged.
+  - [x] Two disabled examples: `weekly-dependency-check` (`agent:deps`) and `alert-bug-fix` (`agent:bugfix`).
+  - [x] Docs and site: AUTOMATIONS, OPEN_FACTORY_SPEC, README, ARCHITECTURE, GLOSSARY, CHANGELOG, OPEN_QUESTIONS (Q27, Q28),
+        INPUT_GUARD, and R5's note that its caps apply to automation-created tasks.
+- **Not done (waiting on others):** live issue creation and the real `find_open_issues` (R2, which must count only issues
+  the GitHub App opened); alert ingress (R4); the alert source (Q28); who owns and enables automations (Q27); the
+  hourly minimum for schedules is a starting value (`TODO(AI governance team)`); R5's caps.
+
+```text
+Read docs/ROADMAP.md item R8 and decision D-18, then app/harness/automations.py, policy/automations.yaml,
+policy/automations/, app/harness/policy_validation.py, ports.py, adapters/fakes.py, bootstrap/cli.py,
+.github/workflows/automations.yml and tests/test_automations.py. Start in plan mode.
+
+An automation may only open a GitHub issue with one agent:* route label and an automation:<name> label. Do not let it
+set a model, skills, budgets, phase, tier, approvers or any other label. Keep the alert payload allowlist, the size
+caps and the `alert` guard surface. Do not change the merge gate, tiers, thresholds or baselines. Add a golden or
+adversarial eval for any policy change, and keep the workflow's cron set equal to the enabled schedules. Update the
+item status and the work log.
 ```
 
 ---
@@ -1722,6 +1773,8 @@ These block or shape items above. Ask them in the session with the agent teams n
 | Q24 | Does running triage and planning as two model calls earn its cost? Measure plan quality and cost against one combined call. Not changed by H4. | E1 | Unassigned |
 | Q25 | Should the planner read repository files through a scanned read tool, instead of the files chosen for it in advance? Measure plan quality and the guard's findings. Not changed by H4. | E1, R6 | Unassigned |
 | Q26 | Are the `repo_context` caps (5 files, 20,000 bytes each, 60,000 in total, 200 tree entries) too small? Measure how often a plan or review lacked context. Not changed by H4. | E1, R6 | AI governance team |
+| Q27 | Who owns the automation definitions, and who approves enabling one? Starting value in `policy/automations.yaml`: at most one issue open per automation, a schedule no more often than hourly. | R8 | AI governance team |
+| Q28 | Which alert source feeds alert automations (for example Cloud Monitoring), and how does it reach the R4 ingress with authentication? | R8, R4 | platform team |
 
 Resolved: Q6's contact is the AI governance team; W2 still needs the actual template and bootstrap access.
 Q13's requester eligibility is any person with repository access; the separate sponsorship question is Q17.
@@ -1738,6 +1791,7 @@ Q8's starter marks are 80% coverage and eval pass mark, with baseline approval b
 - OpenTelemetry, *GenAI agent span conventions*: https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/
 - Google Cloud, *Build an agent with ADK and Agents CLI*: https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/quickstart-adk
 - claude.dev, *Unhobbling agent harnesses* (Dec 2026), the source of H4's principles: https://claude.dev/blog/unhobbling-agent-harnesses/
+- Warp, *Open Factory Spec* v0.1 (README, `SPEC.md` section 5.4, `docs/automations.md`), the source of R8's automations idea: https://github.com/warpdotdev/open-factory-spec
 - Anthropic, *Effective harnesses for long-running agents*: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
 - Addy Osmani, *Agent harness engineering*: https://addyosmani.com/blog/agent-harness-engineering/
 - EvilGenie, a reward-hacking benchmark: https://arxiv.org/abs/2511.21654
@@ -1756,6 +1810,23 @@ Q8's starter marks are 80% coverage and eval pass mark, with baseline approval b
 
 Append-only, newest first. One entry per PR or working session: the date, the item IDs, what changed, and
 anything learned that should change this plan. Never rewrite old entries; correct them with a new one.
+
+### 2026-12-14 · R8 automations: scheduled and alert-triggered issues
+- **Changed:** Added `policy/automations.yaml` and `policy/automations/<name>.md`, validated strictly in
+  `policy_validation.py`, and `app/harness/automations.py` (load, render, fire). An automation only opens an issue with
+  its `agent:*` route label and an `automation:<name>` label. `GitHubPort` gains `create_issue` and `find_open_issues`
+  (fakes only; real is `TODO(R2)`). `agentic-bootstrap automations check|fire` (dry-run only) and
+  `.github/workflows/automations.yml` (`permissions: {}`, dry-run, no schedule while none is enabled). New `alert`
+  input-guard surface (`policy/input_guard.yaml`, `GUARD_SURFACES`). The eval runner can fire an automation
+  (`automation:` task key). Added one golden and two adversarial tasks, and two disabled examples. New docs
+  [Automations](tech/AUTOMATIONS.md) and [Open Factory Spec](tech/OPEN_FACTORY_SPEC.md); D-18, Q27, Q28; R4 and R5 notes.
+- **Learned:** The brief called the decision D-16, but D-16 and D-17 were taken, so it is **D-18**. The brief's "H3" is H4
+  (H3 was the agents-cli rename); R8 follows H4's pattern for a new guard surface and for category-only reasons. PyYAML
+  reads the bare key `on:` as `True`, so the cron test reads `doc.get("on", doc.get(True))`. The Open Factory Spec's
+  MUST NOTs for automations are in `SPEC.md` section 5.4; `docs/automations.md` has none. Anyone with triage access can add an
+  `automation:<name>` label, so the real `find_open_issues` must count only issues the GitHub App opened (`TODO(R2)`).
+- **Not changed:** no gate, tier, threshold, baseline, approval or cap. The shipped examples stay disabled. Enabling one,
+  live creation (R2), alert ingress (R4) and R5's controls are separate work.
 
 ### 2026-12-14 · H4 unhobble prompts and agent signals
 - **Changed:** Builder instructions lead with the goal, then the acceptance criteria, then the plan as a suggested

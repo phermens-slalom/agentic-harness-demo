@@ -34,6 +34,8 @@ From the [Roadmap](ROADMAP.md). "Suggested owner" shows a generic role where one
 | Q24 | Does running triage and planning as two model calls earn its cost? It is to be measured against one combined call, not changed now. | E1 | Unassigned |
 | Q25 | Should the planner read repository files through a scanned read tool, instead of the files chosen for it in advance? It is to be measured, not changed now. | E1, R6 | Unassigned |
 | Q26 | Are the `repo_context` caps (5 files, 20,000 bytes each, 60,000 in total) too small? It is to be measured, not changed now. | E1, R6 | AI governance team |
+| Q27 | Who owns the automation definitions, and who approves enabling one? The starting values (at most one open issue per automation, a schedule no more often than hourly, the size limits) are not agreed. | R8 | AI governance team |
+| Q28 | Which alert source feeds alert automations (for example Cloud Monitoring), and how does it reach the webhook ingress with authentication? | R8, R4 | platform team |
 
 Resolved: Q6's access contact is the AI governance team, though access is still needed. Q13's requester
 eligibility is any person with repository access; the separate sponsorship decision is tracked as Q17.
@@ -67,6 +69,9 @@ Each `TODO(owner)` means "ask the appropriate role or owner; do not invent the a
 | `docs/tech/INPUT_GUARD.md` | Confirm the Private Service Connect route for the Model Armor regional endpoint | platform team |
 | `evals/fixtures/model_armor.json` | Replace the authored fixture with responses recorded from an approved non-production template | AI governance team |
 | `policy/routing.yaml` | Confirm the repo-context caps and the deny list | AI governance team |
+| `policy/automations.yaml`, `app/harness/policy_validation.py` | Confirm the automation size limits and the "at most hourly" schedule rule; decide who owns and enables automations (Q27) | AI governance team |
+| `app/harness/ports.py` | `create_issue` and `find_open_issues` on the real GitHub client; count only issues the GitHub App opened | R2 |
+| `docs/ROADMAP.md` (R4) | Route an authenticated alert to an automation; choose the alert source (Q28) | platform team |
 | `policy/routing.yaml`, `policy/skills.lock.yaml` | Name the real skills, their source and the approved revision | AI governance team (Q7) |
 | `app/harness/workflow.py` | Read the spec's `egress_hosts` at run time once the GitHub client can read repo files | AI governance team |
 | `app/harness/adapters/copilot_builder.py` | Confirm the exact `custom_agent` identifier the API expects | verify when R2 is built |

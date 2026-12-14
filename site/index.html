@@ -71,7 +71,7 @@
     <div>
       <div class="pill-row">
         <span class="pill"><i></i>Early stage · not yet security reviewed</span>
-        <span class="pill ok"><i></i>302 tests · 69 scored golden tasks passing</span>
+        <span class="pill ok"><i></i>356 tests · 72 scored golden tasks passing</span>
         <span class="pill"><i></i>2 known gaps open · 1 main blocker (R2)</span>
         <span class="pill"><i></i>Designed from theory · not yet tested on real work or deployed</span>
       </div>
@@ -292,7 +292,7 @@
 
     <div class="loop reveal">
       <h3>Inside build and verify: the issue-to-merge loop</h3>
-      <p style="color:var(--muted);margin:6px 0 0">A GitHub issue with an <code>agent:*</code> label goes in. A decision comes out. Issues without a label are ignored.</p>
+      <p style="color:var(--muted);margin:6px 0 0">A GitHub issue with an <code>agent:*</code> label goes in. A decision comes out. Issues without a label are ignored. A person raises the issue, or an automation does: a schedule or an alert can open an issue with an <code>agent:*</code> label and nothing more, and it gets no extra trust (dry-run only until the real GitHub client, R2).</p>
       <div class="flow" role="list">
         <div class="step det" role="listitem"><b>Route</b><span>Label picks the workflow</span></div>
         <div class="step det" role="listitem"><b>Input guard</b><span>Model Armor and Sunglasses scan untrusted text</span></div>
@@ -600,7 +600,7 @@ agent repo
     <div class="section-head reveal">
       <div class="eyebrow">Where things stand</div>
       <h2>What is built, what is a stub, what is blocked</h2>
-      <p class="lede">The <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/ROADMAP.md">roadmap</a> is the source of truth. This snapshot is from 14 December 2026: 302 tests and 69 scored golden tasks pass, with two documented gaps in the input guard still open.</p>
+      <p class="lede">The <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/ROADMAP.md">roadmap</a> is the source of truth. This snapshot is from 14 December 2026: 356 tests and 72 scored golden tasks pass, with two documented gaps in the input guard still open.</p>
     </div>
     <div class="note info reveal" style="margin-bottom:28px"><strong>Maturity.</strong> This design comes from theory, documentation and experience. It has not yet been tested on real work or deployed. The code runs against fakes. The security team members and the escalation process are not yet known (Q19), and the delivery lanes are a proposal that still needs an owner (Q20).</div>
     <div class="status">
@@ -647,7 +647,7 @@ agent repo
     <div class="roadmap">
       <div class="ms st-done"><b>M0</b><span>Make the gate trustworthy</span><small>Complete</small></div>
       <div class="ms st-blocked"><b>M1</b><span>Real GitHub, enforced</span><small>S4 done · R2 blocked</small></div>
-      <div class="ms st-blocked"><b>M2</b><span>Durable runtime</span><small>R6 done · R3–R5 wait on R2</small></div>
+      <div class="ms st-blocked"><b>M2</b><span>Durable runtime</span><small>R6, R8 done · R3–R5 wait on R2</small></div>
       <div class="ms st-mostly"><b>M3</b><span>Security: use what exists</span><small>S1–S3 done · S5, D1 wait</small></div>
       <div class="ms st-later"><b>M4</b><span>Observability and audit</span><small>Planned</small></div>
       <div class="ms st-now"><b>M5</b><span>Evals that measure agents</span><small>E3 in progress · E1 blocked</small></div>
@@ -660,7 +660,7 @@ agent repo
       <div class="ms st-later"><b>M12</b><span>Pilot on real work</span><small>Needs M10, M11 and E3</small></div>
     </div>
     <div class="btn-row"><a class="btn btn-primary" href="roadmap.html">See the roadmap: what each milestone is worth <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn btn-ghost" href="glossary.html">Glossary</a></div>
-    <p class="src">Source: <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/CHANGELOG.md">docs/CHANGELOG.md</a>, <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/OPEN_QUESTIONS.md">docs/OPEN_QUESTIONS.md</a>, <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/DECISIONS.md">docs/DECISIONS.md</a> (seventeen decisions, D-01 to D-17). GitHub’s statements were read on <a href="https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/use-cloud-agent-via-the-api">docs.github.com</a> on 26 November 2026.</p>
+    <p class="src">Source: <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/CHANGELOG.md">docs/CHANGELOG.md</a>, <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/OPEN_QUESTIONS.md">docs/OPEN_QUESTIONS.md</a>, <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/DECISIONS.md">docs/DECISIONS.md</a> (eighteen decisions, D-01 to D-18). GitHub’s statements were read on <a href="https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/use-cloud-agent-via-the-api">docs.github.com</a> on 26 November 2026.</p>
   </div>
 </section>
 
