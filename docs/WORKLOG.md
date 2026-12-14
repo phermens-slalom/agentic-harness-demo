@@ -5,6 +5,25 @@ anything learned that should change this plan. Never rewrite old entries; correc
 
 The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
 
+### 2026-12-14 · Test layout mirrors the repository (part of H1)
+- **Changed:** The 25 loose `tests/test_*.py` files became a tree that mirrors the repo: `tests/app/harness/...` for
+  `app/harness/...`, plus `tests/evals/`, `tests/docs/`, `tests/site/` and `tests/agent_template/` (Python names cannot
+  have a hyphen, and pytest skips `.github`, so `agent-template/.github/workflows/` is `tests/agent_template/github_workflows/`).
+  The four biggest files (`test_scorers` 573 lines, `test_automations` 594, `test_adk_agents` 516, `test_workflow` 458) are
+  folders of themed files named after their module, with shared code in `helpers.py`. `test_bootstrap`,
+  `test_capability_check`, `test_model_armor_scanner` and the glossary tests in `test_site` were split by the module each
+  test covers. Every test folder is a package, so two files may share a name. `tests/helpers.py` holds `ROOT`.
+- **Guard:** `tests/test_layout.py` fails for a test file with no matching source file, a folder without `__init__.py`,
+  a stray non-test module, or a test file over 350 lines. `AGENTS.md`, `docs/CONTRIBUTING.md` and the architecture
+  table say the same.
+- **Evidence:** The collected test names are identical before and after (404 names), and the full suite passes with
+  three more tests (the layout guard). No test body was edited except where it found the repo root.
+- **Learned:** `**/test_*.py` still matches every moved file, so the tier rules, the tamper check and the capability
+  ignore list are unchanged. `__init__.py` and `helpers.py` are not `test_*.py`, so a PR that changes them is tier 2
+  (human approval), like `conftest.py`. `AGENTS.md` is a tier 3 file; two lines changed.
+- **Not changed:** no gate, tier rule, baseline or golden task, and no test skipped or weakened. `agent-template/tests/`
+  (the generated agent's own tests) was left alone.
+
 ### 2026-12-14 · Repository hygiene: smaller files that are easier to review (part of H1)
 - **Changed:** Four behaviour-preserving splits, no new behaviour. (1) The work log moved out of `docs/ROADMAP.md`
   (now about 1,870 lines) into this file; `AGENTS.md`, `docs/README.md`, `docs/CHANGELOG.md` and

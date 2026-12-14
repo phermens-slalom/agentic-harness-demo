@@ -27,7 +27,7 @@ without JavaScript except the gate replay, the tabs and the copy buttons.
 The "merge gate" section does not reimplement the gate in the browser. Each scenario is a documented output
 of the real code, taken from [`EXAMPLES.md`](../EXAMPLES.md) (examples 2 to 7), from a task in
 `evals/golden_tasks/` run through `evals/run_evals.py`, or (reviewer lockout) from the literal reason string in
-`merge_gate.py`, which `tests/test_workflow.py` checks. If the gate's rules or outputs change, update the
+`merge_gate.py`, which `tests/app/harness/workflow/` checks. If the gate's rules or outputs change, update the
 scenarios in `site/assets/js/main.js` in the same PR.
 
 ## Preview locally
@@ -75,12 +75,12 @@ Do this only once the domain owner and the security team agree. Nothing in the r
 ## Keeping the site true
 
 1. Change the docs first. Then change the site to match.
-2. Run the checks. `tests/test_site.py` fails when a local link, anchor or asset is missing, when a link into
+2. Run the checks. `tests/site/test_pages.py` fails when a local link, anchor or asset is missing, when a link into
    the repo points at a path that no longer exists, when anything loads from a third-party host, or when the
    Pages workflow stops being SHA-pinned.
 3. Update the figures that were true on 26 November 2026: 265 tests, 65 scored golden tasks (67 in total,
    two documented open gaps), the blockers, the milestone states on `index.html` and `roadmap.html`, and the
-   `ARCHITECTURE.md` state marks. `tests/test_site.py` checks the task, gap and required-check counts, that
+   `ARCHITECTURE.md` state marks. `tests/site/test_pages.py` checks the task, gap and required-check counts, that
    `glossary.html` has every term in `GLOSSARY.md`, and that `roadmap.html` has a card for every milestone.
    The test count is not checked: run `uv run pytest -q` and copy it.
 4. Keep the honest parts: the early-stage banner, the blockers, the "what the controls do not cover" list, and the

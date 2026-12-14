@@ -117,7 +117,7 @@ The harness has no database, no web server and no queue today. It is a library a
 | `policy/` | The rules, as data | YAML | Working. Several `TODO`s need owners. |
 | `evals/` | Golden tasks, request-parsing cases and the runner | Python, YAML | Dry-run working. Live mode is a stub. |
 | `agent-template/` | The starting repo for one agent | Python, ADK, `agents-cli`, YAML, GitHub Actions | Working as a starter |
-| `tests/` | Tests for the harness | `pytest`, `unittest`, `hypothesis` | Working |
+| `tests/` | Tests for the harness. The folders mirror the repository (`tests/app/harness/nodes/test_tamper_check.py` tests `app/harness/nodes/tamper_check.py`), and `tests/test_layout.py` enforces it | `pytest`, `unittest`, `hypothesis` | Working |
 | `scripts/` | End-to-end script (`e2e.py`) with shell and PowerShell wrappers | Python standard library | Working |
 | `.github/workflows/ci.yml` | The harness's own CI | GitHub Actions | Working |
 | `.github/ISSUE_TEMPLATE/` | The `AgentRequest` issue form that asks a requester for the facts an agent needs | GitHub issue form (YAML) | Working. Nothing reads it live yet (I7). |

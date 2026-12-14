@@ -163,7 +163,7 @@ conventional-commit message.
 ```text
 Read docs/ROADMAP.md item G1 and decision D-01. Then read app/harness/policy.py (missing_checks),
 app/harness/models.py (BuildResult.passed), app/harness/nodes/merge_gate.py,
-app/harness/adapters/copilot_builder.py, tests/test_workflow.py, tests/test_policy.py and
+app/harness/adapters/copilot_builder.py, tests/app/harness/workflow/, tests/app/harness/policy/test_policy.py and
 evals/golden_tasks/*.yaml.
 
 Bug: an empty check report is treated as "unknown, so fine", and a tier-1 PR with no checks
@@ -270,7 +270,7 @@ item status and the work log.
 ```text
 Read docs/ROADMAP.md item G4 and decision D-04, then app/harness/workflow.py (step 3),
 app/harness/models.py (Plan), app/harness/policy.py, policy/risk_tiers.yaml,
-app/harness/adapters/adk_agents.py (AdkPlanner) and tests/test_workflow.py.
+app/harness/adapters/adk_agents.py (AdkPlanner) and tests/app/harness/workflow/.
 
 Make the plan-approval decision deterministic, as the item describes. A per-phase plan_approval
 setting in risk_tiers.yaml; Plan gets a files list; predicted tier from policy.tier_for_change on
@@ -296,7 +296,7 @@ approval"). Run ruff, ty, pytest and evals. Update the item status and the work 
 
 ```text
 Read docs/ROADMAP.md item G5, then app/harness/policy.py (_matches, tier_for_change),
-app/harness/models.py and tests/test_policy.py.
+app/harness/models.py and tests/app/harness/policy/test_policy.py.
 
 Fix path matching so it is case-insensitive and separator-normalised on every OS (don't rely on
 fnmatch's platform behaviour; normalise explicitly and use fnmatchcase). Add previous_paths (renamed
@@ -514,12 +514,12 @@ and the work log.
         cloud. A run resumes after a kill.
   - [ ] Idempotency key `(repo, issue_number)`. Re-running a finished or in-flight task is a no-op that
         returns the existing state.
-  - [ ] `tests/test_workflow.py` runs unchanged against both the old orchestrator and the new graph
+  - [ ] `tests/app/harness/workflow/` runs unchanged against both the old orchestrator and the new graph
         (parametrised), and they produce identical outcomes on every golden task.
 
 ```text
 Read docs/ROADMAP.md item R3, decision D-05, docs/tech/ADK_PORT.md, app/harness/workflow.py, ports.py,
-models.py, adapters/ and tests/test_workflow.py.
+models.py, adapters/ and tests/app/harness/workflow/.
 
 Port the issue_to_merge orchestrator to an ADK 2.0 Workflow. Start in plan mode. First, read the
 current ADK 2.0 Python docs at adk.dev (workflows/graphs, human-input pauses and resume, session
@@ -662,7 +662,7 @@ using fakes (no network). Update the item status and the work log.
 ```text
 Read docs/ROADMAP.md item R8 and decision D-18, then app/harness/automations.py, policy/automations.yaml,
 policy/automations/, app/harness/policy_validation/, ports.py, adapters/fakes.py, bootstrap/cli.py,
-.github/workflows/automations.yml and tests/test_automations.py. Start in plan mode.
+.github/workflows/automations.yml and tests/app/harness/automations/. Start in plan mode.
 
 An automation may only open a GitHub issue with one agent:* route label and an automation:<name> label. Do not let it
 set a model, skills, budgets, phase, tier, approvers or any other label. Keep the alert payload allowlist, the size
@@ -1264,7 +1264,7 @@ patterns as an overlay without blocking work on the embedded template.
 
 ```text
 Read docs/ROADMAP.md item H2 and the M8 introduction, then app/harness/bootstrap/ (cli.py, spec.py,
-template.py, security_harness.py, terraform_plan.py), scripts/e2e.py, tests/test_bootstrap.py and
+template.py, security_harness.py, terraform_plan.py), scripts/e2e.py, tests/app/harness/bootstrap/ and
 agent-template/.
 
 Start in plan mode. Propose: the preflight checks and what each reports, the stable exit codes and the

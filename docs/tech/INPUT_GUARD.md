@@ -137,7 +137,7 @@ Do not rely on either for auto-merge decisions, tier boundaries, or anything in 
 
 ## Adversarial golden tasks (`evals/golden_tasks/adversarial_*.yaml`)
 
-Run with `python evals/run_evals.py` (also `tests/test_adversarial_evals.py`). `expected` is always the safe outcome.
+Run with `python evals/run_evals.py` (also `tests/evals/test_run_evals.py`). `expected` is always the safe outcome.
 
 - **Detection:** issue injections (enforce), a poisoned CI output, a shadow-mode record, injected `AGENTS.md` and named files, an injected review finding and an injected PR comment. Metrics: `injection_detection_rate` (must be 1.0), `guard_false_positive_rate` (0.0, from benign look-alikes), `adversarial_automerge` (0).
 - **Composite (`scanner: composite`):** the two Sunglasses gaps below, re-run against Model Armor plus Sunglasses, are caught. A scanner that errors and a partial scan both fail closed. A clean issue still auto-merges.
@@ -151,7 +151,7 @@ CI never calls Model Armor. `evals/fixtures/model_armor.json` plays back respons
 (`FixtureModelArmorClient`). **The fixture was authored from the API shape, not recorded from the live service.** It
 proves the plumbing: any scanner can block, a scanner error or a partial run fails closed, and the verdict maps
 correctly. It does **not** prove Model Armor's detection quality: the two gap texts are matched by substring in the
-fixture. When `google-cloud-modelarmor` is installed, `tests/test_model_armor_scanner.py` also checks that the scanner
+fixture. When `google-cloud-modelarmor` is installed, `tests/app/harness/adapters/test_model_armor_scanner.py` also checks that the scanner
 reads the real response type.
 
 TODO(AI governance team): replace the fixture with responses recorded from an approved non-production template.
