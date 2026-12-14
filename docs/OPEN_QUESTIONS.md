@@ -31,6 +31,9 @@ From the [Roadmap](ROADMAP.md). "Suggested owner" shows a generic role where one
 | Q21 | For long human waits, does the harness keep its own durable runtime (D-05, R3, W5), or hand them to the external process orchestrator and keep only the short issue-to-merge loop? | R3, W5, DP10 | Unassigned |
 | Q22 | How are generated agents invoked at runtime (API, A2A, or as steps in orchestrated business processes), and what invocation contract must the template expose? | DP4, DP11 | Unassigned |
 | Q23 | Who owns the standards register, and which security, control, engineering-excellence and AI-engineering standards apply? AI governance and security are the likely contributors. | DP2 | Unassigned |
+| Q24 | Does running triage and planning as two model calls earn its cost? It is to be measured against one combined call, not changed now. | E1 | Unassigned |
+| Q25 | Should the planner read repository files through a scanned read tool, instead of the files chosen for it in advance? It is to be measured, not changed now. | E1, R6 | Unassigned |
+| Q26 | Are the `repo_context` caps (5 files, 20,000 bytes each, 60,000 in total) too small? It is to be measured, not changed now. | E1, R6 | AI governance team |
 
 Resolved: Q6's access contact is the AI governance team, though access is still needed. Q13's requester
 eligibility is any person with repository access; the separate sponsorship decision is tracked as Q17.

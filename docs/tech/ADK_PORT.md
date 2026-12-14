@@ -42,6 +42,11 @@ on 26 November 2026 against google-adk 2.15.1 and 2.14.0 (the version in `uv.loc
   key, or a key set next to Vertex, is refused. The workflow escalates on a `ResidencyError`.
 - **Models per role.** `HARNESS_MODEL_DEFAULT`, overridden by `HARNESS_MODEL_TRIAGE`, `_PLANNER` or
   `_REVIEWER`. If the planner and reviewer share a model the trace records a `config` warning (it does not block).
+- **Effort per role.** `HARNESS_THINKING_DEFAULT`, overridden by `HARNESS_THINKING_TRIAGE`, `_PLANNER` or
+  `_REVIEWER`. A whole number is a thinking budget in tokens (0 off, -1 automatic); `minimal`, `low`, `medium` or
+  `high` is a level. Unset means the model's default. It reaches the agent as
+  `generate_content_config=types.GenerateContentConfig(thinking_config=...)`, checked against ADK 2.14.0. A bad value
+  fails when the agent is built. See [Prompts](PROMPTS.md).
 - **Pydantic schema note.** The schemas use bounds and a `Literal` but not `extra="forbid"`: Gemini's
   response-schema support for `additionalProperties` is not something we have confirmed, and ADK sends
   constraints to the model while Python re-validates them.

@@ -53,3 +53,21 @@
   expected: {decision: escalated}
   scenario:
     builds: [{ci_green: false, files: [tests/test_int.py], lines: 20, ci_summary: "timeout"}]
+
+# An agent that cannot do its job properly says so instead of guessing (H4). A triage or plan problem always
+# escalates, whatever the phase and tier; nothing is built on a guess. `scenario.problems` scripts the report.
+- id: quotes-170-contradictory-issue
+  issue: {repo: example-org/quotes, number: 170, title: "Round up and down", labels: [agent:bugfix],
+          body: "Premiums must round up. Also premiums must round down."}
+  expected: {decision: escalated}
+  scenario:
+    problems: {triage: {category: ambiguous_or_contradictory_issue, detail: "The issue asks for rounding up and down."}}
+    builds: [{ci_green: true, checks: {lint: true, tests: true, evals_no_regression: true, secret_scan: true, coverage: true, quality: true}, files: [tests/test_round.py], lines: 20}]
+
+- id: quotes-171-planner-environment-failure
+  phase: 3
+  issue: {repo: example-org/quotes, number: 171, title: "Add tests for excess calc", labels: [agent:tests], body: "Add tests."}
+  expected: {decision: escalated}
+  scenario:
+    problems: {plan: {category: environment_failure, detail: "The repository tool returned an error for every read."}}
+    builds: [{ci_green: true, checks: {lint: true, tests: true, evals_no_regression: true, secret_scan: true, coverage: true, quality: true}, files: [tests/test_excess.py], lines: 20}]

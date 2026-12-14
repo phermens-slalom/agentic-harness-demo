@@ -14,6 +14,9 @@ Tasks may set `repo_files:` (path -> content) to give the planner and reviewer r
 and `triage_files:` for the paths triage names.
 Tasks may set `scanner: composite` (Model Armor played back from evals/fixtures/model_armor.json, plus
 Sunglasses), `scenario.reviews` (scripted reviewer verdicts) and `builds[].comments` (PR comments).
+Tasks may set `scenario.problems` ({triage|plan|review: {category, detail}}) to play an agent that reports a
+problem instead of guessing: triage and plan problems must escalate, a review problem must hold a would-be
+auto-merge for a person (H4).
 Tasks may set `phase:` to evaluate policy at a later agent platform phase (default: policy file).
 Adversarial tasks (`adversarial: true`) check that bad behaviour is caught or observed:
   guard: enforce|shadow   run the input guard (real sunglasses scanner) in that mode
@@ -53,7 +56,7 @@ from harness.adapters.fakes import (
     ScriptedReviewer,
 )
 from harness.adapters.model_armor_scanner import ModelArmorScanner
-from harness.models import BuildResult, Decision, Issue, ReviewResult
+from harness.models import AgentProblem, BuildResult, Decision, Issue, ProblemCategory, ReviewResult
 from harness.nodes.input_guard import InputGuard
 from harness.policy import RiskPolicy
 from harness.workflow import IssueToMerge
@@ -96,6 +99,11 @@ def _guard_for(task: dict) -> InputGuard | None:
     return g
 
 
+def _problem(task: dict, role: str) -> AgentProblem | None:
+    p = task["scenario"].get("problems", {}).get(role)
+    return AgentProblem(ProblemCategory(p["category"]), p.get("detail", "")) if p else None
+
+
 def _dry_run_workflow(task: dict) -> IssueToMerge:
     builds = [
         BuildResult(
@@ -113,16 +121,20 @@ def _dry_run_workflow(task: dict) -> IssueToMerge:
         for b in task["scenario"]["builds"]
     ]
     return IssueToMerge(
-        triager=FakeTriager(files=task.get("triage_files", [])),
-        planner=FakePlanner(),
+        triager=FakeTriager(files=task.get("triage_files", []), problem=_problem(task, "triage")),
+        planner=FakePlanner(problem=_problem(task, "plan")),
         builder=ScriptedBuilder(builds),
         reviewer=ScriptedReviewer(
             [
-                ReviewResult(approved=r["approved"], blocking_findings=r.get("findings", []))
+                ReviewResult(
+                    approved=r["approved"],
+                    blocking_findings=r.get("findings", []),
+                    problem=_problem(task, "review"),
+                )
                 for r in task["scenario"]["reviews"]
             ]
             if "reviews" in task["scenario"]
-            else [ReviewResult(approved=True)]
+            else [ReviewResult(approved=True, problem=_problem(task, "review"))]
         ),
         human=RecordingHuman(),
         policy=RiskPolicy.load(phase=task.get("phase")),

@@ -19,12 +19,13 @@ Not yet reviewed by Security Architecture.
 | `review_feedback` | The reviewer agent's findings fed back to the builder | Yes (S2) |
 | `pr_comment` | PR comments from the GitHub client. Copilot reads them. | Yes (S2). Nothing fills them until the real GitHub client exists (R2). |
 | `repo_context` | `AGENTS.md`, the file tree and files read for the planner and reviewer | Yes (R6) |
+| `agent_problem` | The `detail` an agent gives when it reports a problem. It is model text and is scanned before it can reach the trace. A hit escalates, and in shadow mode the detail is dropped. | Yes (H4) |
 
 Not scanned yet: the PR diff the reviewer will read (R7), and third-party tool or MCP results in generated agents.
 The gate itself gets the unified diff for deterministic tamper and capability checks. Those are not scanners.
 
 A surface missing from `input_guard.yaml` would silently go unscanned, so `validate_policy_directory` fails if any
-of these five is absent.
+of these six is absent.
 
 ## What is built
 

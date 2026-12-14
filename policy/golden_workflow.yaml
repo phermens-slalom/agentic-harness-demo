@@ -46,7 +46,7 @@ stages:
     raises: app_team
     approves: [app_team]
     gates: []
-    nodes: [route, input_guard, triage, plan, build]
+    nodes: [route, input_guard, triage, plan, agent_problem, build]
     harness: Bootstrap stage 1 generates the agent from the template; Copilot builds against AGENTS.md.
   - id: verify
     title: Verify
@@ -55,7 +55,7 @@ stages:
     raises: app_team
     approves: [app_team, ai_governance]
     gates: [check, person]
-    nodes: [review, merge_gate, escalate]
+    nodes: [review, reviewer_problem, problem_hold, merge_gate, escalate]
     harness: Required checks plus evals (no regression), then AI governance approves against its checklist.
   - id: release
     title: Release to production
