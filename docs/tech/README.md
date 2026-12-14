@@ -9,7 +9,10 @@ decisions, roadmap), see the [documentation index](../README.md).
 | [ADK port notes](ADK_PORT.md) | How the LLM adapters work today (structured output, runners, residency, repo context, skills), and notes for porting to an ADK 2.0 Workflow |
 | [Automations](AUTOMATIONS.md) | How a schedule or an alert opens a GitHub issue (and nothing more): the trust model, alert payload handling, the dry-run workflow and how to add one |
 | [Scorers](SCORERS.md) | Advisory, sampled LLM graders of finished runs: what they are and are not (D-19), how to write a rubric, sampling and cost, and how they differ from the gate and from seeded-defect evals |
-| [Open Factory Spec](OPEN_FACTORY_SPEC.md) | How the spec's concepts map onto the harness, with status and the deliberate differences |
+| [Comparisons](comparisons/README.md) | How outside specifications and practices map onto the harness, with status and the deliberate differences. Not claims that we follow them |
+| [Open Factory Spec](comparisons/OPEN_FACTORY_SPEC.md) | How the spec's concepts map onto the harness: automations, scorers, gates, workers and benchmarks |
+| [Symphony](comparisons/SYMPHONY.md) | How OpenAI's Symphony orchestrator maps onto the harness: the tracker as control plane, dispatch, retries, workspaces, hand-off to review and trust posture |
+| [Harness engineering](comparisons/HARNESS_ENGINEERING.md) | How OpenAI's harness-engineering practices map onto the harness: `AGENTS.md` as a map, docs as the record, architecture tests, doc-gardening, thin merge gates and autonomy |
 | [Prompts and agent signals](PROMPTS.md) | The principles behind the agents' instructions (goal, reasons, limits, problem reports, effort as config), where each lives in the code, and what a problem report can and cannot do |
 | [Project site](SITE.md) | The static GitHub Pages site: what it holds, how to deploy and update it, and its sources |
 
@@ -21,3 +24,4 @@ decisions, roadmap), see the [documentation index](../README.md).
   organised, what was decided, what is open, and how to use or contribute to it.
 - Keep the same rules as the other docs: plain English, facts only, and **TODO: UNCONFIRMED** for anything the repo
   does not confirm. Link to the roadmap rather than copying it.
+- A comparison with an outside specification or practice goes in [`comparisons/`](comparisons/README.md), not directly here.

@@ -38,6 +38,8 @@ From the [Roadmap](ROADMAP.md). "Suggested owner" shows a generic role where one
 | Q28 | Which alert source feeds alert automations (for example Cloud Monitoring), and how does it reach the webhook ingress with authentication? | R8, R4 | platform team |
 | Q29 | Who owns the scorer rubrics in `evals/scorers/`, and who writes them? They are tier 3, so AI governance and security approve a change. | O4 | AI governance team |
 | Q30 | How should a scorer be calibrated against human outcomes, and how much agreement is enough before a score is used for anything? No threshold is set. | O4, O3 | AI governance team |
+| Q31 | Who owns the doc-gardening automation, and does it get its own route label (`agent:docs`) or reuse an existing one? Adding a label is a change to `policy/routing.yaml`, so it is tier 3. | H5 | AI governance team |
+| Q32 | Should agents be allowed to file follow-up issues, as Symphony's agents do? If so, how does such an issue stay unrouted until a person labels it? Today no agent has a tool that creates an issue, and the harness ignores an issue with no `agent:*` label. | Nothing yet (see the [Symphony comparison](tech/comparisons/SYMPHONY.md)) | AI governance team, security team |
 
 Resolved: Q6's access contact is the AI governance team, though access is still needed. Q13's requester
 eligibility is any person with repository access; the separate sponsorship decision is tracked as Q17.
@@ -74,6 +76,7 @@ Each `TODO(owner)` means "ask the appropriate role or owner; do not invent the a
 | `policy/automations.yaml`, `app/harness/policy_validation/` | Confirm the automation size limits and the "at most hourly" schedule rule; decide who owns and enables automations (Q27) | AI governance team |
 | `app/harness/ports.py` | `create_issue` and `find_open_issues` on the real GitHub client; count only issues the GitHub App opened | R2 |
 | `docs/ROADMAP.md` (R4) | Route an authenticated alert to an automation; choose the alert source (Q28) | platform team |
+| `docs/ROADMAP.md` (H5) | Name the owner of the doc-gardening automation and decide its route label (Q31) | AI governance team |
 | `app/harness/scorers.py` | Attach scores to the audit row (O1); turn low scores into golden-harvest candidates (O3); add the diff once the reviewer sees it (R7) | O1, O3, R7 |
 | `app/harness/scorers.py` | Add a calibration step comparing scores with human outcomes before any threshold is set (Q30) | AI governance team |
 | `policy/routing.yaml`, `policy/skills.lock.yaml` | Name the real skills, their source and the approved revision | AI governance team (Q7) |

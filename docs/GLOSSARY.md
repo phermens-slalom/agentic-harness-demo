@@ -249,12 +249,12 @@ The roadmap ([`ROADMAP.md`](ROADMAP.md)) numbers its work. Each code is stable.
 | **DP1 … DP11** | Delivery-process items in M10 to M12: this documentation (DP1), lane and standards policy files, the `lane` CLI, a spec-gap skill, the E2 priority change, the D-16 policy change, the lane-exit contract, a multi-agent template variant, identity integration, the runtime invocation contract, and the pilot. Not the same as the `P0 / P1 / P2` priorities. |
 | **E1 … E3** | Evals: live replay, reviewer defects, real template evals. |
 | **G1 … G7** | Gate items: fail closed, control files in tier 3, tamper detection, plan approval, path matching, least-privilege CI, policy validation. |
-| **H0 to H2** | Hygiene items: the repo guide (H0), CI and repo tidy-up (H1), and the generated-project preflight and acceptance test (H2). |
+| **H0 to H7** | Hygiene items: the repo guide (H0), CI and repo tidy-up (H1), the generated-project preflight and acceptance test (H2), the agents-cli follow-up (H3), prompts and agent signals (H4), a weekly docs-drift automation (H5), architecture tests with fix messages (H6), and doc-freshness checks (H7). |
 | **I1 … I7** | Agent intake items: request form and parser, connector library, intake agent, authoring, cross-model review, tailoring through comments, hosted trigger. |
 | **M0 … M12** | Milestones (groups of work). M0 makes the gate trustworthy; M8 gets a generated agent ready for the pilot; M9 lets a person request an agent and get a governed PR; M10 builds the delivery process, M11 the platform scope, and M12 pilots them on real work. |
 | **O1 … O4** | Observability: traces and audit, metrics, shadow gate and phase promotion, advisory scorers. |
 | **P0 / P1 / P2** | Priority: before the agent discussion, before the pilot agent, after the pilot. |
-| **Q1 … Q30** | Open questions for this project. See [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md). |
+| **Q1 … Q32** | Open questions for this project. See [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md). |
 | **R1 … R8** | Runtime items: GitHub checks and CODEOWNERS, real GitHub client, durable workflow, ingress queue, controls, hardened ADK adapters, reviewer sees the diff, automations. |
 | **S / M / L** (size) | Up to half a day, up to two days, more than two days. |
 | **S1 … S5** | Security items: scanners, Model Armor, new-capability detectors, Copilot environment, supply chain. |

@@ -94,7 +94,7 @@ rules on it.
 | **M4** | Observability, audit, learning loop | O1–O4 | P1 / P2 |
 | **M5** | Evals that measure the agents | E1, E2, E3 | P1 / P2 |
 | **M6** | Golden-workflow coverage | W1–W5 | P2 |
-| **M7** | Hygiene | H1, H3, H4 | Any time |
+| **M7** | Hygiene | H1, H3–H7 | Any time |
 | **M8** | Generated agent ready for the pilot | E3, H2, A1–A3 | P1 |
 | **M9** | Agent intake and authoring | I1–I7 | P1 (offline prototype first; hosted trigger after R2–R4) |
 | **M10** | Delivery process | DP1, DP2, DP3, DP6, DP7, DP8, DP10 | P1 (DP1 done; the rest wait on owner answers Q19 to Q23) |
@@ -516,6 +516,20 @@ and the work log.
         returns the existing state.
   - [ ] `tests/app/harness/workflow/` runs unchanged against both the old orchestrator and the new graph
         (parametrised), and they produce identical outcomes on every golden task.
+- **Consider** (ideas from the [Symphony comparison](tech/comparisons/SYMPHONY.md). They are not "Done when" boxes and
+  nothing here is decided. Decide them in the plan):
+  - *Recovery from tracker state without a database.* Symphony restarts by polling its tracker and reusing its
+    workspaces, with no database. It loses its retry timers and running sessions on a restart (SPEC 14.3), and its own
+    checklist lists persisting the retry queue as a TODO. D-05 chose Cloud SQL sessions for a different reason: a
+    plan-approval pause has to survive a restart, and an approval that lives only in a process is lost. Compare the two.
+    Could the pause be recorded on the issue (the comment in W5), with the idempotency key `(repo, issue_number)` and a
+    re-read of the issue on resume, so that a restart loses nothing a person decided? If Cloud SQL is still needed, say
+    what it holds that the issue cannot, such as in-flight builder state like `CopilotBuilder._pr`.
+  - *Reconciliation on resume.* Symphony stops a run whose issue has become closed or inactive. On resume, re-read the
+    issue and stop if it is closed or its route label has gone, before any more is spent.
+  - *Exponential backoff for transient failures.* Symphony retries a failed run after a delay that doubles up to a cap.
+    Backoff might suit a transient GitHub or model error, which escalates at once today. It would never apply to a failed
+    or missing required check, which stays red (G1).
 
 ```text
 Read docs/ROADMAP.md item R3, decision D-05, docs/tech/ADK_PORT.md, app/harness/workflow.py, ports.py,
@@ -549,6 +563,15 @@ and the work log.
   - [ ] `deployment/terraform/README.md` has `TODO(platform_team)` for the ingress route.
   - [ ] `TODO(R4)`: route an authenticated alert from the chosen source (Q28) to `automations.fire` for the matching
         alert automation (R8). R8 built the trigger schema, the payload allowlist and the render; it has no ingress.
+- **Consider** (ideas from the [Symphony comparison](tech/comparisons/SYMPHONY.md). They are not "Done when" boxes and
+  nothing here is decided):
+  - *Blocked-by dependencies.* Symphony carries blockers as best-effort metadata and leaves "may this be dispatched" to its
+    tracker adapter. For us, the receiver would hold an issue back until the issues it depends on are closed. How a blocker
+    is recorded on a GitHub issue (a label, a linked issue, or a native dependency feature if the repository has one) is
+    not decided, and is `TODO(verify)`. A hold only delays work. It must never let an issue skip routing, the input guard
+    or approval.
+  - *Events that stop work.* The event list above has `issues.labeled` but not `issues.unlabeled` or `issues.closed`.
+    Consider them as the trigger for the reconciliation idea in R3.
 
 ```text
 Read docs/ROADMAP.md item R4 and decision D-06, then app/harness/workflow.py (or the R3 graph),
@@ -581,6 +604,12 @@ the deployment README, the item status and the work log.
   - [ ] The caps are shown to the agent as well as enforced: the first assignment and every feedback message say the
         attempt number (H4 does this for feedback), the wall-clock time remaining and the premium requests
         remaining, so the builder can plan its work around them.
+- **Consider** (an idea from the [Symphony comparison](tech/comparisons/SYMPHONY.md). It is not a "Done when" box and
+  nothing here is decided):
+  - *Stall detection.* Symphony kills and retries a run that shows no agent activity for five minutes by default. The
+    wall-clock cap above bounds a whole task, but not a builder that goes quiet while checks wait. Consider a no-progress
+    timeout that escalates to a person rather than retrying. Symphony has no token or spend budget, so the caps above are
+    ours, and the comparison suggests none.
 
 ```text
 Read docs/ROADMAP.md item R5, app/harness/workflow.py, policy/routing.yaml and
@@ -633,7 +662,7 @@ using fakes (no network). Update the item status and the work log.
 - **Why:** Work starts only when a person labels an issue. The [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec)
   has *automations* that start work from a schedule or an alert. We take the idea inside our governance: an automation
   only opens an issue, and everything after that is unchanged (D-18). See [Automations](tech/AUTOMATIONS.md) and the
-  [spec mapping](tech/OPEN_FACTORY_SPEC.md).
+  [spec mapping](tech/comparisons/OPEN_FACTORY_SPEC.md).
 - **Done when:**
   - [x] `policy/automations.yaml` (registry) and `policy/automations/<name>.md` (title and issue body) are loaded and
         validated strictly (G7 style, unknown keys rejected). Fields: name, description, enabled, trigger (exactly one
@@ -902,7 +931,7 @@ that evaluates the criteria from audit data. The gate's real decision must be pr
 - **Model / effort:** Opus 5.5 · high · **plan first** (rubrics are a policy file, so this is tier 3)
 - **Why:** Evals check policy and orchestration, not whether triage, plan and review are any good. A scorer grades
   one finished run against a written rubric, so people can see failure patterns and feed the learning loop (O3).
-  The scores are advisory (D-19). See [Scorers](tech/SCORERS.md) and the [spec mapping](tech/OPEN_FACTORY_SPEC.md).
+  The scores are advisory (D-19). See [Scorers](tech/SCORERS.md) and the [spec mapping](tech/comparisons/OPEN_FACTORY_SPEC.md).
   Spec rules used: SPEC.md section 5.7 (the scorer file) and `docs/scorers.md`.
 - **Done when:**
   - [x] `evals/scorers/<slug>/scorer.md` (frontmatter and a Markdown rubric) is loaded and validated by
@@ -1236,6 +1265,125 @@ with the category (never model text) in reasons and exceptions and the detail tr
 scan; a short reason on every kept template rule; model effort as config. Add unit tests with fakes and dry-run
 golden and adversarial tasks. Do not change the merge gate, tiers, thresholds, baselines or caps. Update the item
 status and the work log.
+```
+
+### H5 · Doc-gardening automation: a weekly issue for stale docs
+- **Status:** todo · **Priority:** P2 · **Size:** S · **Depends on:** R8 · **Decision:** D-18
+- **Model / effort:** Opus 5.5 · high · **plan first** (it adds a route label and automation files under `policy/`, so it is tier 3)
+- **Why:** OpenAI's [harness engineering post](tech/comparisons/HARNESS_ENGINEERING.md) describes a recurring
+  "doc-gardening" agent that looks for stale documentation and opens fix-up pull requests. We can take the idea inside
+  our governance: R8 gives an automation one power, to open an issue (D-18), so the gardener is a weekly issue asking an
+  agent to look for drift, and any fix goes through the normal gate. This item is documentation only. Code clean-up, and
+  any grade or score of the docs, are out of scope.
+- **Route label (decision):** an automation's `route_label` must already be in `policy/routing.yaml`. The three existing
+  labels (`agent:bugfix`, `agent:tests`, `agent:deps`) name other kinds of work, and reusing one would make a docs job
+  look like a bug fix in the issue history and in any later per-route measure. **Proposed:** add `agent:docs`, routed to
+  `issue_to_merge`. That is a change under `policy/`, so it is tier 3 (AI governance and security approve) and needs an
+  eval. If the owners prefer not to add a label, the fallback is to reuse `agent:bugfix` and say so in the issue text.
+  The owner of this automation and of the label is `TODO(AI governance team)` (Q31): do not merge the label until they
+  answer, and do not enable anything.
+- **Done when:**
+  - [ ] The owner has answered Q31 (who owns the doc-gardening automation and `agent:docs`, and whether to add the
+        label), and the answer is written here.
+  - [ ] `policy/routing.yaml` has the route label as decided, and the docs that list the route labels say so.
+  - [ ] `policy/automations.yaml` has `doc-gardening` with `enabled: false`, a weekly UTC schedule (the minute must be one
+        number), exact `repos` and `max_open_issues: 1`, in the pattern of `weekly-dependency-check`. The repositories
+        are placeholders, as in the two existing examples: the real ones are `TODO(AI governance team)`.
+  - [ ] `policy/automations/doc-gardening.md` asks the agent to compare the docs with the code and the roadmap, to list
+        stale items (links, anchors, status words, commands, counts), and to change only tier 1 paths: `docs/**`,
+        `README.md` and `CHANGELOG.md`, except a page that matches a tier 3 rule (for example `docs/tech/PROMPTS.md`).
+        It tells the agent to leave `AGENTS.md`, `CLAUDE.md`, `policy/**`, prompts, skills and `site/` alone. The text
+        is guidance, not authorisation: the gate enforces it, because a pull request that touches any other path gets
+        a higher tier and that tier's approvers (D-02), and nothing auto-merges at phases 1 and 2.
+  - [ ] A golden task (the rendered issue routes and decides like a human one) and an adversarial task (a doc-gardening
+        pull request that also edits `AGENTS.md` or `policy/**` is tier 3, needs security, and never auto-merges).
+        Thresholds are unchanged.
+  - [ ] Nothing is enabled, so `.github/workflows/automations.yml` keeps no `schedule` key, and the test that its cron set
+        equals the enabled schedules still passes.
+  - [ ] AUTOMATIONS, OPEN_QUESTIONS, CHANGELOG and the doc-gardening row on the
+        [harness engineering page](tech/comparisons/HARNESS_ENGINEERING.md) are updated.
+- **Not done (waiting on others):** live firing (R2), the owner and the label (Q31), enabling it (a reviewed pull request
+  that flips `enabled`, as for every automation, Q27).
+
+```text
+Read docs/ROADMAP.md item H5, decision D-18, docs/tech/AUTOMATIONS.md, policy/automations.yaml,
+policy/automations/, policy/routing.yaml, policy/risk_tiers.yaml and tests/app/harness/automations/.
+Start in plan mode.
+
+Add a disabled weekly doc-gardening automation that opens one issue asking an agent to find stale docs and to change only
+tier 1 documentation paths. Settle the route label as the item says (add agent:docs, or reuse an existing label if the
+owner prefers) and record the owner as TODO(AI governance team); do not guess the owner's answer. Do not change the merge
+gate, tiers, thresholds or baselines, and do not let the automation set anything but its two labels. Add the golden and
+adversarial eval tasks. Update the docs the item lists, the item status and the work log.
+```
+
+### H6 · Architecture tests with remediation messages
+- **Status:** todo · **Priority:** P2 · **Size:** S · **Depends on:** none
+- **Model / effort:** Sonnet 5.5 · high (the tests protect the merge gate, so lean towards more effort)
+- **Why:** The [harness engineering post](tech/comparisons/HARNESS_ENGINEERING.md) enforces its architecture with structural
+  tests and writes each lint message so it tells the agent how to fix the violation. We say the merge gate never calls an
+  LLM, and keep the nodes free of adapters, but only convention holds the second rule. The one existing import-boundary
+  test is [`test_isolation.py`](../tests/app/harness/scorers/test_isolation.py) (the workflow and the nodes do not import the
+  scorers). By inspection on 14 December 2026 no module in `app/harness/nodes/` imports an adapter or a model SDK, so the
+  new tests should pass today and keep it that way.
+- **Done when:**
+  - [ ] A test parses every module in `app/harness/nodes/`, `merge_gate.py` included, and fails if it imports
+        `harness.adapters` in any form (absolute or relative), or a model SDK: `google.adk`, `google.genai`, and any
+        other client that calls a model.
+  - [ ] A second test imports `harness.nodes.merge_gate` in a fresh interpreter, as `test_isolation.py` does, and fails if
+        `harness.adapters` or a model SDK ended up loaded by a chain of imports.
+  - [ ] Each failure message names the file and the import, and says how to fix it. For example: "`nodes/x.py` imports
+        `harness.adapters.y`. A node depends on a port in `harness/ports.py`, not an adapter: take the dependency as a
+        parameter typed by the port and build the adapter where the workflow is wired."
+  - [ ] A fixture shows the checks fail on a module that breaks the rule, so a check that scans nothing cannot pass
+        silently.
+  - [ ] The existing structural checks (`tests/test_layout.py`, `tests/docs/test_links.py`, the glossary order test) are
+        audited: a message that names a problem without a fix gets one. What they check does not change.
+  - [ ] The boundaries are written once in `docs/ARCHITECTURE.md`, next to the note that the workflow and nodes do not
+        import the scorers.
+- **Layout:** put each test where `tests/test_layout.py` expects it (for example the gate's in
+  `tests/app/harness/nodes/test_merge_gate.py`, which mirrors `nodes/merge_gate.py`). A rule with no single source file to
+  mirror needs a layout decision recorded here, not a loosened layout test.
+- **Out of scope:** more boundaries (the workflow, the adapters, the policy loader) and any change to a gate, tier, threshold
+  or baseline. Add them as a later item once these two have run for a while.
+
+```text
+Read docs/ROADMAP.md item H6, tests/app/harness/scorers/test_isolation.py, tests/test_layout.py, tests/docs/test_links.py,
+app/harness/nodes/ and docs/ARCHITECTURE.md.
+
+Add the import-boundary tests the item lists, with failure messages that say how to fix the violation, and a fixture that
+proves the check can fail. Put each test where tests/test_layout.py expects it, under 350 lines. Do not change what any
+existing check tests, and do not touch the merge gate, tiers, thresholds, baselines or golden tasks. Run the commands in
+AGENTS.md. Update the item status and the work log.
+```
+
+### H7 · Light doc-freshness checks
+- **Status:** todo · **Priority:** P2 · **Size:** S · **Depends on:** none
+- **Model / effort:** Sonnet 5.5 · medium
+- **Why:** The [harness engineering post](tech/comparisons/HARNESS_ENGINEERING.md) validates its knowledge base mechanically.
+  Here `tests/docs/test_links.py` catches a broken link or anchor, but not a page nobody links to or a finished item with no
+  record. Both exist today: the documentation index's technical table does not list the Scorers or Prompts pages, and
+  three roadmap items marked `done` (G3, G4 and G6) are not named in the work log. This item is deliberately light. It does
+  not try to tell whether prose still matches the code, which is what H5 is for.
+- **Done when:**
+  - [ ] A test fails when a page under `docs/tech/` (subfolders included, so `comparisons/`), other than a `README.md`,
+        is not linked from `docs/tech/README.md`. The message names the page and says to add a row to that table.
+  - [ ] A test fails when a roadmap item with status `done` has no entry in `docs/WORKLOG.md` that names its ID. The message
+        names the item and says to add a dated entry. It fails today for G3, G4 and G6: fix that with a new, dated entry
+        for each (the log is append-only, so a correcting entry, not an edit and not an allowlist).
+  - [ ] Decide whether the documentation index (`docs/README.md`) must also list every `docs/tech/` page. If yes, add the
+        Scorers and Prompts rows and extend the first test. If no, say why here.
+  - [ ] Both tests sit where `tests/test_layout.py` expects (under `tests/docs/`, under 350 lines), and `docs/CONTRIBUTING.md`
+        says what they check.
+- **Out of scope:** checking that prose is true, status words, or the site. Do not weaken or skip `test_links.py`.
+
+```text
+Read docs/ROADMAP.md item H7, tests/docs/test_links.py, tests/test_layout.py, docs/tech/README.md, docs/README.md and
+docs/WORKLOG.md.
+
+Add the two checks the item lists, with messages that say how to fix a failure. They will fail for G3, G4 and G6 until you
+add a dated work-log entry for each; write those entries from the git history and the item text, and say in the entry that
+it is a correction. Do not use an allowlist. Run the commands in AGENTS.md. Update the item status and the work log.
 ```
 
 ## M8 · Generated agent ready for the pilot
@@ -1837,6 +1985,8 @@ These block or shape items above. Ask them in the session with the agent teams n
 | Q28 | Which alert source feeds alert automations (for example Cloud Monitoring), and how does it reach the R4 ingress with authentication? | R8, R4 | platform team |
 | Q29 | Who owns the scorer rubrics in `evals/scorers/`, and who approves a new or changed one? They are tier 3, so AI governance and security approve a change; who writes them is open. | O4 | AI governance team |
 | Q30 | How do we calibrate a scorer against human outcomes, and what agreement is enough before a score is used for anything? No threshold is set. | O4, O3 | AI governance team |
+| Q31 | Who owns the doc-gardening automation (H5), and does it get its own route label (`agent:docs`) or reuse an existing one? Adding a label is a change to `policy/routing.yaml`, so it is tier 3. | H5 | AI governance team |
+| Q32 | Should agents be allowed to file follow-up issues, as Symphony's agents do? If so, how does such an issue stay unrouted until a person labels it? Today no agent has a tool that creates an issue, and the harness ignores an issue with no `agent:*` label. | Nothing yet (see the [Symphony comparison](tech/comparisons/SYMPHONY.md)) | AI governance team, security team |
 
 Resolved: Q6's contact is the AI governance team; W2 still needs the actual template and bootstrap access.
 Q13's requester eligibility is any person with repository access; the separate sponsorship question is Q17.
@@ -1854,6 +2004,8 @@ Q8's starter marks are 80% coverage and eval pass mark, with baseline approval b
 - Google Cloud, *Build an agent with ADK and Agents CLI*: https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/quickstart-adk
 - claude.dev, *Unhobbling agent harnesses* (Dec 2026), the source of H4's principles: https://claude.dev/blog/unhobbling-agent-harnesses/
 - Warp, *Open Factory Spec* v0.1 (README, `SPEC.md` sections 5.4, 5.7 and 5.8, `docs/automations.md`, `docs/scorers.md`), the source of R8's automations idea and O4's scorer files: https://github.com/warpdotdev/open-factory-spec
+- OpenAI, *An open-source spec for Codex orchestration: Symphony* (27 Apr 2026): https://openai.com/index/open-source-codex-orchestration-symphony/ · its `SPEC.md`: https://github.com/openai/symphony/blob/main/SPEC.md. The source of the [Symphony comparison](tech/comparisons/SYMPHONY.md) and of the "Consider" notes on R3 to R5
+- OpenAI, *Harness engineering: leveraging Codex in an agent-first world* (11 Feb 2026): https://openai.com/index/harness-engineering/. The source of the [harness engineering comparison](tech/comparisons/HARNESS_ENGINEERING.md) and of H5 to H7
 - Anthropic, *Effective harnesses for long-running agents*: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
 - Addy Osmani, *Agent harness engineering*: https://addyosmani.com/blog/agent-harness-engineering/
 - EvilGenie, a reward-hacking benchmark: https://arxiv.org/abs/2511.21654

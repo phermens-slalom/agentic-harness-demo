@@ -5,6 +5,35 @@ anything learned that should change this plan. Never rewrite old entries; correc
 
 The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
 
+### 2026-12-14 · Comparisons with OpenAI's Symphony and harness engineering (docs only)
+- **Changed (docs only):** new `docs/tech/comparisons/` folder with a README, `SYMPHONY.md` and `HARNESS_ENGINEERING.md`.
+  `OPEN_FACTORY_SPEC.md` moved there from `docs/tech/`: its own relative links were adjusted, and every link to it was
+  updated (`docs/README.md`, `docs/tech/README.md`, `AUTOMATIONS.md`, `SCORERS.md`, the roadmap and the changelog). The link
+  in the 2026-12-08 entry below was repointed so the link test passes; the old entries' text is otherwise untouched, and the
+  path in backticks in the entry after this one still names the old location, as it was true then.
+- **Read:** the posts as PDF prints and `SPEC.md` as a file, all saved by the project owner, because `openai.com` did not
+  resolve from the cloud session. The spec copy's commit is not recorded and it was not compared with GitHub. Sections of the
+  spec not read closely are listed on the Symphony page. The PDF text layer was used as well as the page images, because the
+  images clip some lines (the post's point about lint messages that carry fix instructions is only in the text layer).
+- **Checked against the code and docs:** `AGENTS.md` is 39 lines and the template's is 28; `test_links.py` covers links and
+  anchors in `docs/**/*.md`, `README.md` and `AGENTS.md` only (not `CLAUDE.md`, the site or the template);
+  `test_layout.py` fails a test file over 350 lines (`AGENTS.md` says "under 350", and exactly 350 passes); an automation can
+  only open an issue (D-18); `auto_merge_tiers` is empty at phases 1 and 2 and the repo runs at phase 1; `GitHubPort` has no
+  merge call; the triage, planner and reviewer agents are built with no tools; the nodes import only models, policy, the policy
+  schemas, ports and each other; `docs/tech/PROMPTS.md` is tier 3 by the prompt-file rule, so a docs-only gardener could not
+  touch it; and the documentation index's technical table lacks the Scorers and Prompts pages.
+- **Roadmap:** H5, H6 and H7 added to M7 as `todo`. "Consider" notes added to R3, R4 and R5. Q31 and Q32 added. The M7 row,
+  the references and the glossary's code ranges (H0 to H7, Q1 to Q32) updated, and the M7 card on the site. Item (d) in the
+  brief became notes, not a fourth item, because the brief said not to add "Done when" boxes.
+- **Found, not fixed:** G3, G4 and G6 are `done` but no work-log entry names them. H7 includes fixing that, because its check
+  would fail on them today. `docs/README.md`'s technical table omits Scorers and Prompts, which H7 asks the owner to decide.
+- **Could not verify:** the post's figures; the contents of pages the posts link to; whether the spec copy is current; what
+  credentials GitHub gives a Copilot session; how a blocker is recorded on a GitHub issue (`TODO(verify)` in R4). Neither
+  the repo nor either post gives "adopt orchestration once a single runtime is the bottleneck" as advice, so the Symphony
+  page says none was found rather than stating it. Neither post says who owns the risk, so the harness-engineering page cites
+  what the post says about throughput and does not attribute more.
+- **Not changed:** no code, policy, eval, gate, threshold, baseline or golden task, and no existing item's status.
+
 ### 2026-12-14 · Open Factory Spec alignment refresh (docs only)
 - **Changed (docs only):** `docs/tech/OPEN_FACTORY_SPEC.md` now names the spec revision checked (commit `a2e08ab`, 10
   December 2026, still `schemaVersion` 0.1) and states the fields from `schemas/scorer.schema.json` and
@@ -85,7 +114,7 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   `.github/workflows/automations.yml` (`permissions: {}`, dry-run, no schedule while none is enabled). New `alert`
   input-guard surface (`policy/input_guard.yaml`, `GUARD_SURFACES`). The eval runner can fire an automation
   (`automation:` task key). Added one golden and two adversarial tasks, and two disabled examples. New docs
-  [Automations](tech/AUTOMATIONS.md) and [Open Factory Spec](tech/OPEN_FACTORY_SPEC.md); D-18, Q27, Q28; R4 and R5 notes.
+  [Automations](tech/AUTOMATIONS.md) and [Open Factory Spec](tech/comparisons/OPEN_FACTORY_SPEC.md); D-18, Q27, Q28; R4 and R5 notes.
 - **Learned:** The brief called the decision D-16, but D-16 and D-17 were taken, so it is **D-18**. The brief's "H3" is H4
   (H3 was the agents-cli rename); R8 follows H4's pattern for a new guard surface and for category-only reasons. PyYAML
   reads the bare key `on:` as `True`, so the cron test reads `doc.get("on", doc.get(True))`. The Open Factory Spec's
