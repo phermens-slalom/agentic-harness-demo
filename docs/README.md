@@ -32,7 +32,8 @@ Broad documents about the project as a whole. They live in this folder.
 | [Open questions](OPEN_QUESTIONS.md) | What is blocked or unknown, and who owns the answer |
 | [FAQ](FAQ.md) | Common questions and fixes |
 | [Changelog](CHANGELOG.md) | What changed, by date, and the design choices behind the first version |
-| [Roadmap](ROADMAP.md) | The full backlog, decisions, acceptance criteria and work log (the source of truth) |
+| [Roadmap](ROADMAP.md) | The full backlog, decisions and acceptance criteria (the source of truth) |
+| [Work log](WORKLOG.md) | The append-only log of what each PR changed and what was learned |
 
 ## Technical docs
 

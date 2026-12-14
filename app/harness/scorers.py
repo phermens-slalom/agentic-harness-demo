@@ -25,6 +25,7 @@ decision uses them. No threshold is invented here.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -353,6 +354,37 @@ def summarise(results: list[ScoreResult], definitions: Mapping[str, ScorerDefini
     return summary
 
 
+def scorer_report(kind: str, definitions: Mapping[str, ScorerDefinition], results: list[ScoreResult]) -> dict:
+    """The eval report's `scorers` section. It carries labels and counts only: never a rationale (model text)."""
+    if kind == "off":
+        return {"mode": "off"}
+    return {
+        "mode": kind,
+        "advisory": True,
+        "note": "Scores never change a decision, tier, approver, threshold or the exit code (D-19). "
+        + (
+            "Scripted labels only exercise the plumbing."
+            if kind == "scripted"
+            else "Dry-run artefacts are scripted, so this checks wiring, not quality."
+        ),
+        "per_scorer": summarise(results, definitions),
+        "results": [
+            {
+                "task": r.task_id,
+                "scorer": r.scorer,
+                "status": r.status,
+                "label": r.label,
+                "score": r.score,
+                "passed": r.passed,
+                "error": r.error,
+            }
+            for r in results
+            if r.status != "not_sampled"
+        ],
+        "warnings": sorted({json.dumps(e.detail, sort_keys=True) for r in results for e in r.trace}),
+    }
+
+
 __all__ = [
     "ROLES",
     "SCORERS_DIR",
@@ -369,5 +401,6 @@ __all__ = [
     "run_scorers",
     "score_run",
     "score_schema",
+    "scorer_report",
     "summarise",
 ]

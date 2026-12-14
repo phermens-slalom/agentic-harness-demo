@@ -164,7 +164,7 @@ How they connect:
  │                                                                        │           │
  │  automations.py   a schedule or an alert opens one issue (R8), then stops          │
  │                                                                                    │
- │  policy.py  policy_validation.py  golden.py  residency.py  skills.py ◄─┘           │
+ │  policy.py  policy_validation/  golden.py  residency.py  skills.py ◄─┘           │
  │     (load, validate and apply the YAML policy)                                     │
  │                                                                                    │
  │  bootstrap/   cli.py  spec.py  agent_request.py  template.py  terraform_plan.py    │
@@ -280,7 +280,7 @@ until scores have been compared with human outcomes (D-19). See [Scorers](tech/S
 | Component | Does | State |
 |---|---|---|
 | `policy.py` | `RiskPolicy` (tiers, approvers, checks, phases), `CapabilityPolicy`, `RepoContextLimits`, `Routing`, the review checklist. Case-insensitive path matching. | Working |
-| `policy_validation.py` | Strict Pydantic schemas for every file in `policy/`, plus cross-file checks (roles exist, checks exist as template jobs, regions fit residency, skills are pinned) | Working |
+| `policy_validation/` | Strict Pydantic schemas for every file in `policy/`, plus cross-file checks (roles exist, checks exist as template jobs, regions fit residency, skills are pinned). Split in three: `schemas.py` (core files), `automations.py` (R8) and `loader.py` (loading and the cross-file checks). Everything is re-exported from the package. | Working |
 | `golden.py` | Loads the golden workflow and RACI. Checks that all 13 steps are covered and each row has one accountable owner. | Working |
 | `residency.py` | Allows only listed locations. Checks the model backend and fails closed. | Working |
 | `skills.py` | Loads a skill only if routing names it and the lock pins its fingerprint | Working. The lock is empty. |
@@ -331,7 +331,7 @@ until scores have been compared with human outcomes (D-19). See [Scorers](tech/S
 | Component | Does | State |
 |---|---|---|
 | `golden_tasks/example_tasks.yaml` | Ordinary cases | Working |
-| `golden_tasks/adversarial_tasks.yaml` | Attack and look-alike cases. `expected` is always the safe outcome. | Working |
+| `golden_tasks/adversarial_*.yaml` | Attack and look-alike cases, in six files by theme: `guard` (injection and known gaps), `gate` (containment by the merge gate), `tamper`, `capabilities`, `context_and_scanners`, `problems_and_automations`. `expected` is always the safe outcome. | Working |
 | `agent_request_parse.yaml` | Cases for the request parser, including a request that tries to smuggle in a host, a model or a skipped approval. Run by `pytest`. | Working |
 | `scorers/<slug>/scorer.md` | Advisory rubrics for finished runs (`plan-quality`, `review-grounding`). Tier 3 files. Run with `run_evals.py --scorers`. | Working, scripted only |
 | `run_evals.py` | Runs tasks and scores them. Mode `dry-run` works; mode `live` exits with a stub message. `--scorers off|scripted|live` adds an advisory report section. | Dry-run working |

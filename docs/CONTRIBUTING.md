@@ -52,7 +52,7 @@ A change is done when:
 - Behaviour changes have tests. Gate or policy changes also have a golden or adversarial task in `evals/golden_tasks/`.
 - The gate still never calls an LLM. No new agent framework. No personal tokens.
 - Related docs are updated (`README.md`, `docs/*.md`).
-- The roadmap item is set to `done` (or left `doing` or `blocked`, saying what is left) and a dated work-log entry is added, in this same PR. Merging is the approval: do not open a follow-up PR just to mark the work done.
+- The roadmap item is set to `done` (or left `doing` or `blocked`, saying what is left) and a dated entry is added to the [work log](WORKLOG.md), in this same PR. Merging is the approval: do not open a follow-up PR just to mark the work done.
 - Anything that needs a stakeholder is marked `TODO(<owner>)` and listed in [Open questions](OPEN_QUESTIONS.md).
 
 ## Step by step

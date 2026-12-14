@@ -19,7 +19,7 @@
 - `agent-template/`: generated agent repository.
 - `deployment/terraform/`: cloud platform provisioning notes and platform contracts.
 - `docs/`: project docs (vision, architecture, decisions, roadmap). `docs/tech/`: how individual parts are built and operated.
-- `docs/ROADMAP.md`: backlog, decisions, acceptance criteria, and work log.
+- `docs/ROADMAP.md`: backlog, decisions and acceptance criteria. `docs/WORKLOG.md`: the append-only work log (newest first).
 - `site/`: static GitHub Pages project site; see `docs/tech/SITE.md`. Keep it consistent with `docs/`, keep it free of third-party requests, and update the gate replay in `site/assets/js/main.js` if gate outputs change.
 
 ## Invariants
@@ -27,6 +27,7 @@
 - Use Australian English spelling in repository prose, comments and project-owned identifiers. Preserve externally defined names and wire formats.
 - The merge gate is deterministic and never calls an LLM. Use Google ADK only; do not add another agent framework.
 - Never weaken a gate, approval, threshold, baseline, or golden task to make a test pass.
+- Keep every table in `docs/GLOSSARY.md` and `site/glossary.html` in alphabetical order by its first column (ignoring case, bold marks, backticks and leading punctuation). Insert a new term in its sorted place, in both files. A test enforces this.
 - Changes under `policy/` or `app/harness/nodes/` require a new or updated adversarial/golden eval.
 - Prompts and skills are behaviour-changing inputs: preserve approved provenance and revisions, review changes, and add behaviour evals. Prompts are not authorisation; enforce tool permissions and side-effect checks in code/platform IAM.
 - Do not place secrets, credentials, full issue bodies, or sensitive tool payloads in source, traces, or audit records. Use the GitHub App and Workload Identity Federation, never personal tokens.

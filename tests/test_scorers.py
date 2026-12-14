@@ -6,7 +6,6 @@ import ast
 import asyncio
 import copy
 import dataclasses
-import importlib.util
 import json
 import os
 import pickle
@@ -51,6 +50,7 @@ from harness.scorers import (
     parse_scorer,
     run_scorers,
     score_schema,
+    scorer_report,
     summarise,
 )
 from harness.workflow import IssueToMerge
@@ -473,21 +473,13 @@ class Artefacts(unittest.TestCase):
         self.assertIn(markers["step"], seen)
         self.assertIn(markers["body"], seen)
         # The report built from those results carries no rationale or artefact text.
-        report = _runner()._scorer_report(
+        report = scorer_report(
             "scripted", load_scorers(), run(run_scorers(out, load_scorers(), llm, "t", model_id="m"))
         )
         text = json.dumps(report)
         for marker in markers.values():
             self.assertNotIn(marker, text)
         self.assertNotIn("plumbing check only", text)
-
-
-def _runner():
-    spec = importlib.util.spec_from_file_location("run_evals", ROOT / "evals" / "run_evals.py")
-    assert spec is not None and spec.loader is not None
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 
 def _eval(*args: str) -> tuple[int, dict]:
@@ -527,7 +519,6 @@ class Isolation(unittest.TestCase):
         self.assertNotIn("rationale", json.dumps(report["scorers"]))
 
     def test_a_scorer_error_is_reported_not_raised_and_cannot_fail_the_run(self):
-        mod = _runner()
         defs = load_scorers()
 
         class Broken:
@@ -536,7 +527,7 @@ class Isolation(unittest.TestCase):
 
         out = finished_outcome()
         results = run(run_scorers(out, defs, Broken(), "t", model_id="m"))
-        report = mod._scorer_report("scripted", defs, results)
+        report = scorer_report("scripted", defs, results)
         self.assertEqual(report["per_scorer"]["plan-quality"]["errors"], {"RuntimeError": 1})
         self.assertEqual({r["status"] for r in report["results"]}, {"error"})
         self.assertNotIn("boom", json.dumps(report))
