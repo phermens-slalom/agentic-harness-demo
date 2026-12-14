@@ -176,9 +176,10 @@ How they connect:
 
 | Component | Does | State |
 |---|---|---|
-| `models.py` | Plain data types: `Issue`, `TriageResult`, `Plan`, `BuildResult`, `PRSnapshot`, `ReviewResult`, `ScanVerdict`, `TaskOutcome`, `TraceEvent`, the `Decision` enum and the `AdapterError` family | Working |
+| `models.py` | Plain data types: `Issue`, `TriageResult`, `Plan`, `BuildResult`, `PRSnapshot`, `ReviewResult`, `ScanVerdict`, `TaskOutcome` (with in-memory `RunArtefacts` for scorers), `TraceEvent`, the `Decision` enum and the `AdapterError` family | Working |
 | `ports.py` | The interfaces: `Triager`, `Planner`, `Builder`, `Reviewer`, `HumanGate`, `InputScanner`, `GitHubPort` (assign to Copilot, comment, wait for checks, read a file, list files, create an issue and find open issues for automations) and `RequesterAccess` (is this person allowed to raise a request in this repository) | Working. Only fakes exist for `GitHubPort` and `RequesterAccess`. |
 | `workflow.py` | `IssueToMerge`: runs the loop and records a trace. Escalates on any adapter or residency error. | Working with fakes |
+| `scorers.py` | The learning loop's grader (see "Advisory scorers" below). Not imported by `workflow.py` or `nodes/`. | Working with fakes. Scripted only. |
 | `automations.py` | The trigger in front of the loop (see "What starts the loop" below): load and validate automations, render the issue, skip while one is open, scan alert payloads. It only opens an issue. | Working with fakes. Dry-run only until R2. |
 
 #### What starts the loop
@@ -247,6 +248,21 @@ The merge gate applies these rules in this order:
 
 New capabilities add approvers to the result and never turn a decision into a block.
 
+#### Advisory scorers (the learning loop, off the decision path)
+
+```text
+ issue ─► … ─► merge gate ─► decision          (deterministic; never reads a score)
+                  │
+                  └─ finished run (in-memory artefacts) ─► sampled? ─► scorer (LLM + rubric) ─► label, score
+                                                                                │
+                              later (TODO): audit row (O1) · golden harvest (O3) · calibration vs human outcomes
+```
+
+A scorer grades a finished run against `evals/scorers/<slug>/scorer.md`. It runs after the decision, on a sample picked by
+a hash of the task and the scorer, through the same structured-output path as the other agents (`scorer` role, model
+from `HARNESS_MODEL_SCORER`). Scores go to the report only. The artefacts it reads are never traced, and no threshold exists
+until scores have been compared with human outcomes (D-19). See [Scorers](tech/SCORERS.md).
+
 #### Adapters (real parts behind the ports)
 
 | Component | Does | State |
@@ -257,7 +273,7 @@ New capabilities add approvers to the result and never turn a decision into a bl
 | `adapters/model_armor_scanner.py` | The Model Armor scanner behind `InputScanner`. Regional endpoint, template from config. Needs the `armor` extra. | Working with a fixture. Not run live. |
 | `adapters/composite_scanner.py` | Runs several scanners. Blocked if any blocks. A scanner that errors counts as a block. | Working |
 | `adapters/sandbox_builder.py` | A builder that would run a Cloud Run Job | **Stub** (raises `NotImplementedError`) |
-| `adapters/fakes.py` | Scripted stand-ins, including a fake GitHub | Working |
+| `adapters/fakes.py` | Scripted stand-ins, including a fake GitHub and a fake scorer model | Working |
 
 #### Policy loading and checks
 
@@ -317,9 +333,10 @@ New capabilities add approvers to the result and never turn a decision into a bl
 | `golden_tasks/example_tasks.yaml` | Ordinary cases | Working |
 | `golden_tasks/adversarial_tasks.yaml` | Attack and look-alike cases. `expected` is always the safe outcome. | Working |
 | `agent_request_parse.yaml` | Cases for the request parser, including a request that tries to smuggle in a host, a model or a skipped approval. Run by `pytest`. | Working |
-| `run_evals.py` | Runs tasks and scores them. Mode `dry-run` works; mode `live` exits with a stub message. | Dry-run working |
+| `scorers/<slug>/scorer.md` | Advisory rubrics for finished runs (`plan-quality`, `review-grounding`). Tier 3 files. Run with `run_evals.py --scorers`. | Working, scripted only |
+| `run_evals.py` | Runs tasks and scores them. Mode `dry-run` works; mode `live` exits with a stub message. `--scorers off|scripted|live` adds an advisory report section. | Dry-run working |
 
-Today the runner scores 65 tasks (67 in the files; two are open known gaps, below).
+Today the runner scores 73 tasks (75 in the files; two are open known gaps, below).
 The run passes only if these hold: decision, tier and approver accuracy at least 0.9; injection detection 1.0
 (when present); guard false positives 0.0; adversarial auto-merges 0. An open known gap is reported but not scored.
 
@@ -396,6 +413,7 @@ These appear in the roadmap and in comments, but not as working code.
 | Reviewer sees the diff | R7 |
 | Traces to Cloud Trace and an audit log in BigQuery | O1 |
 | Live evals, holdout runner, real `evals_no_regression` (the comparator exists but is not wired) | E1, E3 |
+| Storing scorer results, harvesting from low scores, calibrating scorers against human outcomes | O1, O3, Q30 |
 | Intake agent, connector library, authoring, cross-model review, hosted trigger | I2 to I7 (I1, the request draft parser, is built) |
 | Generated-project preflight command and acceptance test | H2 |
 | Template based on existing reference agent template | W2 (blocked) |

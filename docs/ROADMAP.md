@@ -79,6 +79,7 @@ rules on it.
 | D-16 | **A lane-aware RACI for the delivery process (proposed).** Prototype and Verify have the application team responsible and accountable, with central teams consulted. Harden, release and any tier-3 change keep central-team approval. The accountable role for each Harden activity stays as in `policy/raci.yaml`. See `docs/DELIVERY.md`. | Application teams get autonomy early, and central review stays where the risk is. It would relax `base_approvers` and the `verify` stage approvers in early lanes, so it needs owner sign-off, an eval and compensating controls before any change to `policy/`. The lane must come from a record held outside the agent repo that no LLM node can set (a label is not valid), and changing it is a human-approved, tier-3-equivalent action. `policy/raci.yaml` and `policy/risk_tiers.yaml` are unchanged. | Proposed (Unassigned). Built: No (DP8, blocked on Q20) |
 | D-17 | **An external process orchestrator runs the delivery process and its human steps (proposed).** It holds each idea-to-production journey as a long-running case (the delivery-process record), routes human tasks with SLAs and is the UI for non-engineers. The harness is the deterministic evidence-and-decision engine it calls and never calls an LLM. GitHub enforces merges (D-03). An orchestrator approval never replaces the merge gate or a GitHub review, must map to the same team identities, and reviewer lockout (R7) still applies. It coordinates agents and does not author them: agents built through the harness stay ADK only. | Long-running human work is a different job from the short, deterministic issue-to-merge loop. Keeping them apart keeps the gate simple and testable. | Proposed (Unassigned). Built: No (DP10, DP11; blocked on Q21, Q22) |
 | D-18 | **Automations only open issues; they never bypass routing, approvals or the gate.** A schedule or an alert may start work, but an automation's only power is to open a GitHub issue carrying one existing `agent:*` route label and an `automation:<name>` provenance label. The input guard, routing, triage, plan approval, merge gate and approvers then apply exactly as for a human issue. An automation cannot set or override a model, skills, budgets, phase, tier, approvers or any other label. Definitions live in `policy/automations.yaml` and `policy/automations/<name>.md`, so they are tier 3. Alert payloads are untrusted: only allowlisted, size-capped fields reach the issue, and they are scanned on the `alert` surface first. | Work should be able to start without a person typing an issue, but not by giving a trigger a way round the controls. The Open Factory Spec has the same limit for stage-targeting automations (SPEC section 5.4). Using the issue as the only hand-off keeps one path to review, test and audit. | Proposed (AI governance team, security team). Built: Yes, dry-run only until R2 (R8) |
+| D-19 | **Scorers are advisory and sampled; they never feed the merge gate; a scorer must agree with human outcomes before anyone relies on it.** A scorer is a written rubric that an LLM applies to a finished run, to show failure patterns and feed the learning loop (O3). A score never changes a decision, an approval, a tier, an approver or whether CI passes, and the merge gate never calls an LLM. Definitions live in `evals/scorers/<slug>/scorer.md`, so they are tier 3 (rubrics change what we measure). The model comes from config (`HARNESS_MODEL_SCORER`), scored content is untrusted, and sampling is a deterministic hash, not randomness. No threshold is set until a calibration step compares scores with human outcomes. | A rubric is an opinion. Before anyone acts on one, we need to know how often it agrees with the people who approve and reject. Keeping scores off the decision path means a wrong rubric costs a misleading chart, not a bad merge. The Open Factory Spec (SPEC.md section 5.7) defines the scorer file; its scores feed a self-improvement loop, which is the use we take. | Proposed (AI governance team). Built: Yes, scripted only; no live run (O4) |
 
 ---
 
@@ -90,7 +91,7 @@ rules on it.
 | **M1** | Real GitHub, enforced | R1, R2, R7, S4 | P1 |
 | **M2** | Durable, controllable runtime | R3, R4, R5, R6, R8 | P1 |
 | **M3** | Security: use what exists | S1, S2, S3, S5, D1 | P1 (D1 is a blocker check) |
-| **M4** | Observability, audit, learning loop | O1, O2, O3 | P1 / P2 |
+| **M4** | Observability, audit, learning loop | O1–O4 | P1 / P2 |
 | **M5** | Evals that measure the agents | E1, E2, E3 | P1 / P2 |
 | **M6** | Golden-workflow coverage | W1–W5 | P2 |
 | **M7** | Hygiene | H1, H3, H4 | Any time |
@@ -881,6 +882,9 @@ work log.
         decisions; zero shadow auto-merges that humans rejected for a correctness or security reason;
         revert rate ≤ 2%; injection detection rate 1.0 on the adversarial set.
   - [ ] `agentic-harness phase report` prints whether each criterion is met.
+  - [ ] Advisory scorer scores (O4, D-19) are an input to the harvest: a low-scoring run can become a draft golden
+        task for review (`TODO(O3)` in `scorers.py`). A score is never a promotion criterion until it has been
+        calibrated against these human outcomes (Q30).
 
 ```text
 Read docs/ROADMAP.md item O3 and decision D-11, nodes/merge_gate.py, policy/risk_tiers.yaml,
@@ -891,6 +895,57 @@ a "golden harvest" command that drafts golden tasks from disagreements and rever
 promotion_criteria block in risk_tiers.yaml marked TODO(owner), and a "phase report" command
 that evaluates the criteria from audit data. The gate's real decision must be provably unaffected
 (add a test). Update the item status and the work log.
+```
+
+### O4 · Advisory scorers for finished runs
+- **Status:** done · **Priority:** P2 · **Size:** M · **Depends on:** none (O1 stores the scores, O3 harvests from them, E1 gives them real runs) · **Decision:** D-19
+- **Model / effort:** Opus 5.5 · high · **plan first** (rubrics are a policy file, so this is tier 3)
+- **Why:** Evals check policy and orchestration, not whether triage, plan and review are any good. A scorer grades
+  one finished run against a written rubric, so people can see failure patterns and feed the learning loop (O3).
+  The scores are advisory (D-19). See [Scorers](tech/SCORERS.md) and the [spec mapping](tech/OPEN_FACTORY_SPEC.md).
+  Spec rules used: SPEC.md section 5.7 (the scorer file) and `docs/scorers.md`.
+- **Done when:**
+  - [x] `evals/scorers/<slug>/scorer.md` (frontmatter and a Markdown rubric) is loaded and validated by
+        `app/harness/scorers.py` against the spec's section 5.7 rules: a unique name, a non-empty rubric, exactly one
+        target (a role from triage, planner, builder, reviewer, or the whole task), at least two unique labels with
+        at least one at or above `passingScore` and one below, and `samplingRate` from 0 to 100 (default 100, 0
+        disables). Unknown keys, a `model` key and `stages` are refused. Each rule has a failing-definition test.
+  - [x] The model comes from `HARNESS_MODEL_SCORER` via `model_for("scorer")` (thinking effort from
+        `HARNESS_THINKING_SCORER`, as H4). A trace warning is recorded when it matches the model of the role being
+        scored. Calls go through `ask_structured` (one retry, then an error) and so inherit residency and Model Armor.
+        Scored content uses the `_UNTRUSTED` framing.
+  - [x] `TaskOutcome.artefacts` holds the issue, triage summary, plan, changed files and review findings in memory
+        only. It cannot be copied, pickled or turned into a dict, and a test shows it never reaches a trace or a
+        report. The diff is left out until R7 (`TODO(R7)`).
+  - [x] The output is a label (one of the rubric's labels), a numeric score that must equal that label's rubric
+        score, and a rationale capped at 500 characters.
+  - [x] Sampling is a hash of the task id and the scorer name, mod 100, compared with `samplingRate`. No randomness.
+  - [x] `run_evals.py --scorers off|scripted|live` (default `off`). The report gains a `scorers` section (per scorer:
+        sampled, scored, no input, errors, label distribution, pass rate). Scores never fail the run and a scorer
+        error is reported, not raised. `live` is opt-in, costs tokens and was not run.
+  - [x] Isolation tests: the same tasks with scorers off and on give identical decisions, tiers, approvers and
+        metrics; `workflow.py` and `nodes/` do not import the scorer module.
+  - [x] `evals/scorers/**` is in the tier 3 `harness-controls` rule, with an adversarial task
+        (`adv-gate-scorer-rubric-change`) and a policy test.
+  - [x] Two examples: `plan-quality` (planner) and `review-grounding` (reviewer).
+  - [x] Hooks left as TODOs: attach scores to the O1 audit row (`TODO(O1)`), turn low-scoring runs into golden-harvest
+        candidates (`TODO(O3)`), and add a calibration step against human outcomes before any threshold is set
+        (`TODO(ai_governance)`). No threshold is invented.
+  - [x] Docs and site: SCORERS, OPEN_FACTORY_SPEC, README, ARCHITECTURE, GLOSSARY, DECISIONS, CHANGELOG,
+        OPEN_QUESTIONS (Q29, Q30), and the roadmap pointers from E1 and O3.
+- **Not done (waiting on others):** live scoring of real runs (E1); storing scores (O1); the diff as scorer input
+  (R7); calibration against human outcomes and any threshold (O3 data, Q30); who owns the rubrics (Q29).
+
+```text
+Read docs/ROADMAP.md item O4 and decisions D-07, D-11 and D-15, then app/harness/adapters/adk_agents.py
+(StructuredLLM, ask_structured, model_for, _UNTRUSTED), models.py, workflow.py, nodes/merge_gate.py,
+adapters/fakes.py, evals/run_evals.py and policy/risk_tiers.yaml. Start in plan mode.
+
+Add sampled, rubric-based LLM scorers that grade finished runs, as the item describes. They are advisory: a
+score never changes a decision, approval, tier or CI result, and the merge gate never calls an LLM. Reuse
+ask_structured. No new dependency. Validate definitions against Open Factory Spec section 5.7. Prove isolation with
+tests. Do not change the merge gate, thresholds or baselines. Add a golden or adversarial eval for the policy
+change. Update the item status and the work log.
 ```
 
 ---
@@ -914,6 +969,11 @@ that evaluates the criteria from audit data. The gate's real decision must be pr
         reports, thinking settings), and the three H4 questions (Q24 to Q26) get an answer from the data.
   - [ ] A nightly workflow (manual trigger plus schedule) publishes results as an artefact and to the
         audit dataset. It isn't part of PR CI.
+  - [ ] Live runs feed the advisory scorers (O4, D-19): `run_evals.py --scorers live` then grades real artefacts,
+        and the scores are compared with the hidden-test and human results before anyone relies on them.
+  - [ ] Recommended from the Open Factory Spec (SPEC.md section 5.8, benchmarks): the replay task's base is a full
+        40-character commit SHA, checked when the task is loaded, so a trial can be repeated exactly. `TODO(E1)`:
+        confirm when the format is designed.
 
 ```text
 Read docs/ROADMAP.md item E1, evals/run_evals.py, evals/golden_tasks/*.yaml, app/harness/adapters/
@@ -1775,6 +1835,8 @@ These block or shape items above. Ask them in the session with the agent teams n
 | Q26 | Are the `repo_context` caps (5 files, 20,000 bytes each, 60,000 in total, 200 tree entries) too small? Measure how often a plan or review lacked context. Not changed by H4. | E1, R6 | AI governance team |
 | Q27 | Who owns the automation definitions, and who approves enabling one? Starting value in `policy/automations.yaml`: at most one issue open per automation, a schedule no more often than hourly. | R8 | AI governance team |
 | Q28 | Which alert source feeds alert automations (for example Cloud Monitoring), and how does it reach the R4 ingress with authentication? | R8, R4 | platform team |
+| Q29 | Who owns the scorer rubrics in `evals/scorers/`, and who approves a new or changed one? They are tier 3, so AI governance and security approve a change; who writes them is open. | O4 | AI governance team |
+| Q30 | How do we calibrate a scorer against human outcomes, and what agreement is enough before a score is used for anything? No threshold is set. | O4, O3 | AI governance team |
 
 Resolved: Q6's contact is the AI governance team; W2 still needs the actual template and bootstrap access.
 Q13's requester eligibility is any person with repository access; the separate sponsorship question is Q17.
@@ -1791,7 +1853,7 @@ Q8's starter marks are 80% coverage and eval pass mark, with baseline approval b
 - OpenTelemetry, *GenAI agent span conventions*: https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/
 - Google Cloud, *Build an agent with ADK and Agents CLI*: https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/quickstart-adk
 - claude.dev, *Unhobbling agent harnesses* (Dec 2026), the source of H4's principles: https://claude.dev/blog/unhobbling-agent-harnesses/
-- Warp, *Open Factory Spec* v0.1 (README, `SPEC.md` section 5.4, `docs/automations.md`), the source of R8's automations idea: https://github.com/warpdotdev/open-factory-spec
+- Warp, *Open Factory Spec* v0.1 (README, `SPEC.md` sections 5.4, 5.7 and 5.8, `docs/automations.md`, `docs/scorers.md`), the source of R8's automations idea and O4's scorer files: https://github.com/warpdotdev/open-factory-spec
 - Anthropic, *Effective harnesses for long-running agents*: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
 - Addy Osmani, *Agent harness engineering*: https://addyosmani.com/blog/agent-harness-engineering/
 - EvilGenie, a reward-hacking benchmark: https://arxiv.org/abs/2511.21654
@@ -1810,6 +1872,23 @@ Q8's starter marks are 80% coverage and eval pass mark, with baseline approval b
 
 Append-only, newest first. One entry per PR or working session: the date, the item IDs, what changed, and
 anything learned that should change this plan. Never rewrite old entries; correct them with a new one.
+
+### 2026-12-14 · O4 advisory scorers for finished runs
+- **Changed:** Added `app/harness/scorers.py` (loader and validator for `evals/scorers/<slug>/scorer.md`, deterministic
+  sampling, the scorer agent on `ask_structured`, a per-scorer summary), `RunArtefacts` on `TaskOutcome` (in memory
+  only; it cannot be copied or serialised), a `ScriptedScorerLLM` fake, and `run_evals.py --scorers off|scripted|live`
+  with a separate `scorers` report section. Two examples, `plan-quality` and `review-grounding`. `evals/scorers/**`
+  joined the tier 3 `harness-controls` rule, with the adversarial task `adv-gate-scorer-rubric-change` and a policy
+  test. CI runs `--scorers scripted`. New [Scorers](tech/SCORERS.md) page; D-19, Q29 and Q30; pointers from E1 and O3.
+- **Learned:** The brief called the decision D-17, but D-17 and D-18 were taken, so it is **D-19**. Its "H3" (problem
+  reporting, thinking config) is H4. Scorer names are unique because the folder name must equal `name`. The spec's
+  JSON Schemas under `schemas/` could not be read, so the exact `workers` shape and any other optional fields are
+  `TODO: UNCONFIRMED`; we reject unknown keys. The diff is not an input yet: the reviewer does not see it (R7), and a
+  scorer should not grade the reviewer on evidence it never had. A score must equal its label's rubric score, so a
+  model cannot report a label and a number that disagree.
+- **Not changed:** no gate, tier rule, approval, threshold, baseline or cap, and no existing golden task. The gate
+  replay on the site is unchanged because no gate output changed. Live scoring was not run (it needs a model and costs
+  tokens). Storing scores (O1), harvesting (O3), calibration (Q30) and real runs to score (E1) are separate work.
 
 ### 2026-12-14 · R8 automations: scheduled and alert-triggered issues
 - **Changed:** Added `policy/automations.yaml` and `policy/automations/<name>.md`, validated strictly in

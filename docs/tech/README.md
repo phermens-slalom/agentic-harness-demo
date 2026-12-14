@@ -8,6 +8,7 @@ decisions, roadmap), see the [documentation index](../README.md).
 | [Input guard](INPUT_GUARD.md) | How untrusted text is scanned before a model reads it: Model Armor, Sunglasses, the composite scanner, shadow mode, the guarded surfaces and the adversarial evals |
 | [ADK port notes](ADK_PORT.md) | How the LLM adapters work today (structured output, runners, residency, repo context, skills), and notes for porting to an ADK 2.0 Workflow |
 | [Automations](AUTOMATIONS.md) | How a schedule or an alert opens a GitHub issue (and nothing more): the trust model, alert payload handling, the dry-run workflow and how to add one |
+| [Scorers](SCORERS.md) | Advisory, sampled LLM graders of finished runs: what they are and are not (D-19), how to write a rubric, sampling and cost, and how they differ from the gate and from seeded-defect evals |
 | [Open Factory Spec](OPEN_FACTORY_SPEC.md) | How the spec's concepts map onto the harness, with status and the deliberate differences |
 | [Prompts and agent signals](PROMPTS.md) | The principles behind the agents' instructions (goal, reasons, limits, problem reports, effort as config), where each lives in the code, and what a problem report can and cannot do |
 | [Project site](SITE.md) | The static GitHub Pages site: what it holds, how to deploy and update it, and its sources |

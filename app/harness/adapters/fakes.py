@@ -77,6 +77,32 @@ class ScriptedReviewer:
 
 
 @dataclass
+class ScriptedScorerLLM:
+    """A StructuredLLM for advisory scorers (O4). It plays `script` in order (a model instance, a dict of
+    fields, or an exception to raise); once that runs out it cycles through each scorer's labels in turn.
+
+    The cycling output is for exercising the plumbing in CI only: the labels mean nothing about a run."""
+
+    script: list[object] = field(default_factory=list)
+    calls: list[tuple[str, str, str]] = field(default_factory=list)  # (role, model, prompt)
+    _turn: dict[str, int] = field(default_factory=dict)
+
+    async def ask(self, role: str, model: str, instruction: str, prompt: str, schema):
+        self.calls.append((role, model, prompt))
+        if self.script:
+            item = self.script.pop(0)
+            if isinstance(item, Exception):
+                raise item
+            return item if isinstance(item, schema) else schema.model_validate(item)
+        scores: dict[str, float] = schema._scores
+        labels = list(scores)
+        n = self._turn.get(schema.__name__, 0)
+        self._turn[schema.__name__] = n + 1
+        label = labels[n % len(labels)]
+        return schema(label=label, score=scores[label], rationale="scripted: plumbing check only")
+
+
+@dataclass
 class RecordingHuman:
     approve: bool = True
     messages: list[str] = field(default_factory=list)

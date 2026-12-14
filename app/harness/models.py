@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import NoReturn, SupportsIndex
 
 
 class Decision(str, Enum):
@@ -145,6 +146,45 @@ class TraceEvent:
     stage: str | None = None  # golden-workflow stage id, from policy/golden_workflow.yaml
 
 
+_NO_COPY = "RunArtefacts is in-memory only and must never be copied or serialised"
+
+
+class RunArtefacts:
+    """What a finished run produced, kept in memory so advisory scorers (O4, D-19) can grade it.
+
+    It holds issue text and model output, so it must never reach a trace, an audit row or a report. It is a
+    plain class, not a dataclass, so `dataclasses.asdict`, `copy`, `deepcopy` and `pickle` all fail loudly
+    instead of copying it into a payload, and its repr shows no content. `diff` stays empty until the
+    reviewer sees the diff (TODO(R7)): a scorer must not judge the reviewer on evidence it never had.
+    `role_models` holds model ids by role (names only) so a scorer can warn when it shares a model.
+    """
+
+    __slots__ = ("changed_files", "diff", "issue", "plan", "review_findings", "role_models", "triage")
+
+    def __init__(self, issue: Issue) -> None:
+        self.issue = issue
+        self.triage: TriageResult | None = None
+        self.plan: Plan | None = None
+        self.changed_files: list[str] | None = None
+        self.review_findings: list[str] | None = None  # None = no review ran; [] = reviewer approved outright
+        self.diff = ""
+        self.role_models: dict[str, str] = {}
+
+    def __repr__(self) -> str:
+        return "RunArtefacts(<in memory only; never serialised>)"
+
+    def __copy__(self) -> NoReturn:
+        raise TypeError(_NO_COPY)
+
+    def __deepcopy__(self, memo: object) -> NoReturn:
+        raise TypeError(_NO_COPY)
+
+    def __reduce_ex__(
+        self, protocol: SupportsIndex
+    ) -> NoReturn:  # pickle, copy and asdict all go through this
+        raise TypeError(_NO_COPY)
+
+
 @dataclass
 class TaskOutcome:
     issue: Issue
@@ -156,3 +196,5 @@ class TaskOutcome:
     reason: str = ""
     required_approvers: list[str] = field(default_factory=list)
     trace: list[TraceEvent] = field(default_factory=list)
+    # In memory only, for advisory scorers (O4). Never traced, audited or reported; it has no effect on the decision.
+    artefacts: RunArtefacts | None = field(default=None, repr=False, compare=False)
