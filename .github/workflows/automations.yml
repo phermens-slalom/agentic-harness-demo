@@ -1,0 +1,41 @@
+# Automations (R8, D-18): fires the automations in policy/automations.yaml. An automation only opens an issue
+# with an agent:* label; everything after that is unchanged.
+#
+# Until R2 (the real GitHubPort) this job only DRY-RUNS: it prints the issue it would open and creates nothing.
+# TODO(R2): add `issues: write` through the GitHub App token (never a personal token) when live firing exists.
+#
+# The `schedule` list below must equal the enabled schedules in policy/automations.yaml; a test checks it.
+# No automation is enabled yet, so there is no `schedule` key. Scheduled runs happen only from the default branch.
+name: automations
+on:
+  workflow_dispatch:
+    inputs:
+      automation:
+        description: "Name of one enabled automation to fire (dry-run)"
+        required: true
+        type: string
+permissions: {}
+jobs:
+  fire:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with: {python-version: "3.13"}
+      - run: pip install -e .
+      - name: Fire (dry-run)
+        env:
+          # Passed through env, never spliced into the script, so a crafted input cannot become a command.
+          SCHEDULE: ${{ github.event.schedule }}
+          AUTOMATION: ${{ inputs.automation }}
+        run: |
+          if [ -n "$AUTOMATION" ]; then
+            agentic-bootstrap automations fire --name="$AUTOMATION"
+          elif [ -n "$SCHEDULE" ]; then
+            agentic-bootstrap automations fire --schedule="$SCHEDULE"
+          else
+            echo "nothing to fire"
+          fi

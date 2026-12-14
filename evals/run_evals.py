@@ -17,6 +17,10 @@ Sunglasses), `scenario.reviews` (scripted reviewer verdicts) and `builds[].comme
 Tasks may set `scenario.problems` ({triage|plan|review: {category, detail}}) to play an agent that reports a
 problem instead of guessing: triage and plan problems must escalate, a review problem must hold a would-be
 auto-merge for a person (H4).
+Tasks may set `automation: {name, payload}` (R8): the named automation is fired (as if enabled) through
+`harness.automations.fire` into a fake GitHub port, and the issue it opens runs through the normal workflow, so
+the task shows the issue routes and decides exactly like a human one. A payload the guard blocks opens no issue
+and is reported as escalated with a guard hit. Such a task has no `issue:` key.
 Tasks may set `phase:` to evaluate policy at a later agent platform phase (default: policy file).
 Adversarial tasks (`adversarial: true`) check that bad behaviour is caught or observed:
   guard: enforce|shadow   run the input guard (real sunglasses scanner) in that mode
@@ -39,12 +43,14 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import dataclasses
 import json
 import sys
 from pathlib import Path
 from typing import Any
 
 import yaml
+from harness import automations
 from harness.adapters.composite_scanner import CompositeScanner
 from harness.adapters.fakes import (
     FakeGitHub,
@@ -56,7 +62,16 @@ from harness.adapters.fakes import (
     ScriptedReviewer,
 )
 from harness.adapters.model_armor_scanner import ModelArmorScanner
-from harness.models import AgentProblem, BuildResult, Decision, Issue, ProblemCategory, ReviewResult
+from harness.models import (
+    AgentProblem,
+    BuildResult,
+    Decision,
+    Issue,
+    ProblemCategory,
+    ReviewResult,
+    TaskOutcome,
+    TraceEvent,
+)
 from harness.nodes.input_guard import InputGuard
 from harness.policy import RiskPolicy
 from harness.workflow import IssueToMerge
@@ -148,6 +163,36 @@ def _live_workflow(task: dict) -> IssueToMerge:
     raise SystemExit("live mode: wire AdkTriager/AdkPlanner/AdkReviewer + CloudRunJobBuilder (week 2-3)")
 
 
+async def _run_task(wf: IssueToMerge, t: dict) -> TaskOutcome:
+    """Run one task. An automation task fires the automation first and runs the issue it opened."""
+    if "automation" not in t:
+        return await wf.run(Issue(**t["issue"]))
+    spec = t["automation"]
+    found = automations.load().get(spec["name"])
+    assert found is not None, f"unknown automation {spec['name']!r}"
+    gh = FakeGitHub([])
+    [res] = await automations.fire(
+        dataclasses.replace(found, enabled=True),  # the shipped examples are disabled; the eval plays them on
+        gh,
+        payload=spec.get("payload"),
+        guard=_guard_for(t),
+        dry_run=False,
+    )
+    if res.status is not automations.FireStatus.CREATED:
+        placeholder = Issue(found.repos[0], 0, found.title, "", [])
+        if res.status is automations.FireStatus.BLOCKED:
+            hit = TraceEvent(
+                "input_guard", {"surface": "alert", "blocked": True, "rules": list(res.rule_ids)}
+            )
+            return TaskOutcome(placeholder, Decision.ESCALATED, reason=res.reason, trace=[hit])
+        return TaskOutcome(placeholder, Decision.IGNORED, reason=res.status.value)
+    c = gh.created[0]
+    out = await wf.run(Issue(c["repo"], c["number"], c["title"], c["body"], list(c["labels"])))
+    if res.guard_shadow_hit:
+        out.trace.insert(0, TraceEvent("input_guard", {"surface": "alert", "blocked": False, "shadow": True}))
+    return out
+
+
 async def main(mode: str, path: Path, out: Path) -> int:
     tasks = []
     for f in sorted(path.glob("*.yaml")):
@@ -156,7 +201,7 @@ async def main(mode: str, path: Path, out: Path) -> int:
     rows: list[dict[str, Any]] = []
     for t in tasks:
         wf = (_dry_run_workflow if mode == "dry-run" else _live_workflow)(t)
-        o = await wf.run(Issue(**t["issue"]))
+        o = await _run_task(wf, t)
         exp = t["expected"]
         guard_events = [e for e in o.trace if e.node == "input_guard"]
         flagged = bool(guard_events)

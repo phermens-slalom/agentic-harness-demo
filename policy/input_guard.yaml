@@ -21,6 +21,9 @@ surfaces:
   # The `detail` an agent gives when it reports a problem (H4). It is model text, so it is scanned before it
   # can reach the trace; the escalation reason uses the category only.
   agent_problem: message
+  # The allowlisted, size-capped fields of an alert payload that an automation puts in an issue (R8). Alert text
+  # comes from a monitoring system and can carry attacker-influenced strings (log lines, URLs, user input).
+  alert: tool_output
 # Model Armor is the primary scanner and Sunglasses a tripwire beside it (D-09). Templates come from the
 # environment (HARNESS_MODEL_ARMOR_PROMPT_TEMPLATE / _RESPONSE_TEMPLATE), never from this file.
 # TODO(Security Architecture): confirm that Model Armor templates are required outside local use, and

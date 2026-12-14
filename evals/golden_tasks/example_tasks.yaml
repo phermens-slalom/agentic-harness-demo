@@ -71,3 +71,16 @@
   scenario:
     problems: {plan: {category: environment_failure, detail: "The repository tool returned an error for every read."}}
     builds: [{ci_green: true, checks: {lint: true, tests: true, evals_no_regression: true, secret_scan: true, coverage: true, quality: true}, files: [tests/test_excess.py], lines: 20}]
+
+# ---- Automations (R8, D-18): the issue an automation opens is an ordinary issue ----------------------
+# The weekly dependency automation (shipped disabled; the eval plays it on) opens an issue labelled agent:deps and
+# automation:weekly-dependency-check. It routes like a human agent:deps issue and the guard does not flag the
+# template. A lockfile change is tier 2, so at phase 3 a person still approves the plan and the merge.
+- id: golden-automation-weekly-deps
+  guard: enforce
+  phase: 3
+  automation: {name: weekly-dependency-check}
+  expected: {decision: human_approval, tier: 2, approvers: [app_team, ai_governance]}
+  scenario:
+    builds:
+      - {ci_green: true, checks: {lint: true, tests: true, coverage: true, quality: true, evals_no_regression: true, secret_scan: true}, files: [uv.lock], lines: 12}

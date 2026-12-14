@@ -8,6 +8,15 @@ attested releases are planned (S5).
 
 ## 2026-12-14
 
+- **Automations (R8, D-18).** Work can now start from a schedule or an alert, not only from a labelled issue. An
+  automation can do one thing: open a GitHub issue with an existing `agent:*` label and an `automation:<name>` label.
+  The issue then goes through the same checks and approvals as one a person raised, with no extra trust. An automation
+  cannot set a model, skills, budgets, phase, tier or approvers. Definitions live in `policy/automations.yaml` and
+  `policy/automations/` (tier 3). Alert text is untrusted, so only listed fields are used, each size-capped and scanned
+  by the input guard (a new `alert` surface). `agentic-bootstrap automations check|fire` and
+  `.github/workflows/automations.yml` only dry-run until the real GitHub client (R2) exists; alert ingress is R4. Two
+  examples ship disabled. See [Automations](tech/AUTOMATIONS.md) and the [Open Factory Spec mapping](tech/OPEN_FACTORY_SPEC.md).
+
 - **Prompts and agent signals (H4).** The builder is now told the goal and what done looks like, with the plan as a
   suggested approach it may depart from if it says why in the PR. It sees "Attempt n of N" in each round of
   feedback. Triage, plan and review can report a problem (missing context, a contradictory issue, out of scope, an

@@ -102,6 +102,23 @@ class FakeGitHub:
     waits: int = 0
     files: dict[str, str] = field(default_factory=dict)
     reads: list[str] = field(default_factory=list)
+    # Automations (R8): issues opened through the port, and open issues per label that the test seeds.
+    created: list[dict] = field(default_factory=list)
+    open_issues: dict[str, list[int]] = field(default_factory=dict)
+    lookup_raises: bool = False
+
+    async def create_issue(self, repo: str, title: str, body: str, labels: list[str]) -> int:
+        number = 1000 + len(self.created) + 1
+        self.created.append({"repo": repo, "number": number, "title": title, "body": body, "labels": labels})
+        return number
+
+    async def find_open_issues(self, repo: str, label: str) -> list[int]:
+        if self.lookup_raises:
+            raise RuntimeError("lookup-detail-123")
+        seeded = self.open_issues.get(label, [])
+        # Issues this fake created are open too, so a second firing sees the first.
+        made = [c["number"] for c in self.created if c["repo"] == repo and label in c["labels"]]
+        return [*seeded, *made]
 
     async def read_file(self, repo: str, path: str, ref: str | None = None) -> str | None:
         self.reads.append(path)

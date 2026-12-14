@@ -162,6 +162,8 @@ How they connect:
  │          sandbox_builder.py   optional builder (stub)                  │           │
  │          fakes.py             scripted stand-ins for tests             │           │
  │                                                                        │           │
+ │  automations.py   a schedule or an alert opens one issue (R8), then stops          │
+ │                                                                                    │
  │  policy.py  policy_validation.py  golden.py  residency.py  skills.py ◄─┘           │
  │     (load, validate and apply the YAML policy)                                     │
  │                                                                                    │
@@ -175,8 +177,23 @@ How they connect:
 | Component | Does | State |
 |---|---|---|
 | `models.py` | Plain data types: `Issue`, `TriageResult`, `Plan`, `BuildResult`, `PRSnapshot`, `ReviewResult`, `ScanVerdict`, `TaskOutcome`, `TraceEvent`, the `Decision` enum and the `AdapterError` family | Working |
-| `ports.py` | The interfaces: `Triager`, `Planner`, `Builder`, `Reviewer`, `HumanGate`, `InputScanner`, `GitHubPort` (assign to Copilot, comment, wait for checks, read a file, list files) and `RequesterAccess` (is this person allowed to raise a request in this repository) | Working. Only fakes exist for `GitHubPort` and `RequesterAccess`. |
+| `ports.py` | The interfaces: `Triager`, `Planner`, `Builder`, `Reviewer`, `HumanGate`, `InputScanner`, `GitHubPort` (assign to Copilot, comment, wait for checks, read a file, list files, create an issue and find open issues for automations) and `RequesterAccess` (is this person allowed to raise a request in this repository) | Working. Only fakes exist for `GitHubPort` and `RequesterAccess`. |
 | `workflow.py` | `IssueToMerge`: runs the loop and records a trace. Escalates on any adapter or residency error. | Working with fakes |
+| `automations.py` | The trigger in front of the loop (see "What starts the loop" below): load and validate automations, render the issue, skip while one is open, scan alert payloads. It only opens an issue. | Working with fakes. Dry-run only until R2. |
+
+#### What starts the loop
+
+A person labels an issue `agent:*`, or an automation (R8, [D-18](DECISIONS.md)) opens one. An automation is a schedule or an
+alert. It can only open an issue carrying one existing route label and an `automation:<name>` label. That issue then enters
+the loop at step 1 like any other, with no extra trust. Alert text is untrusted, so only allowlisted, size-capped fields are
+used and they are scanned on the `alert` surface first. See [Automations](tech/AUTOMATIONS.md).
+
+```ascii
+ person ──────────────────────────────► issue [agent:*] ──┐
+ schedule (cron) ─┐                                       ├─► loop, step 1
+ alert (untrusted)┴─► automation ─► issue [agent:*,       │
+                      (alert: allowlist, caps, guard)  automation:<name>] ─┘
+```
 
 #### The loop, step by step
 
@@ -265,7 +282,7 @@ New capabilities add approvers to the result and never turn a decision into a bl
 
 | Component | Does | State |
 |---|---|---|
-| `cli.py` | The `agentic-bootstrap` command with `new`, `check` and `plan` | Working |
+| `cli.py` | The `agentic-bootstrap` command with `new`, `check`, `plan` and `automations check|fire` | Working. `automations fire` is dry-run only until R2. |
 | `spec.py` | Reads and checks the spec: slug names, allowed location, exact egress hosts | Working |
 | `agent_request.py` | Turns an `AgentRequest` issue into an untrusted draft: a Mission Brief, a review-only spec and a list of missing fields. Strict and deterministic. It needs a trusted `RequesterAccess` lookup, calls no model, and grants no host, model or approval. | Working offline. Hosted access lookup and wiring are I7. |
 | `template.py` | Copies `agent-template/`, fills in the names, and writes the Copilot firewall list from the egress hosts | Working |
@@ -285,6 +302,7 @@ New capabilities add approvers to the result and never turn a decision into a bl
 | `input_guard.yaml` | On or off, mode, and which text is scanned |
 | `capabilities.yaml` | Allowlists and approver roles for the new-capability detectors |
 | `skills.lock.yaml` | The pinned skill version and fingerprints (empty) |
+| `automations.yaml`, `automations/<name>.md` | The automations (disabled examples), their size limits and issue templates |
 
 ### Inside `evals/`
 
@@ -345,6 +363,10 @@ The run passes only if these hold: decision, tier and approver accuracy at least
 | `codeql`, `dependency_review` | Run on public repos or when `GHAS_ENABLED=true` |
 | `zizmor` | Checks the workflow files |
 
+### Automations workflow (`.github/workflows/automations.yml`)
+
+`workflow_dispatch` plus a `schedule` entry for each enabled schedule in `policy/automations.yaml` (a test keeps them equal; none is enabled yet). `permissions: {}`, one job with `contents: read`, and it runs `agentic-bootstrap automations fire` as a dry-run: it prints the issue and creates nothing until R2.
+
 ---
 
 ## Data and trust
@@ -369,7 +391,8 @@ These appear in the roadmap and in comments, but not as working code.
 | Gate published as a required check; generated CODEOWNERS and ruleset | R1 |
 | Durable ADK 2.0 workflow with saved sessions | R3 |
 | Webhook receiver and queue | R4 |
-| Kill switch and budgets | R5 |
+| Kill switch and budgets (their caps also apply to automation-created tasks) | R5 |
+| Opening automation issues for real (`create_issue`, `find_open_issues` on the GitHub App), and receiving a real alert | R2, R4 (alert source: Q28) |
 | Reviewer sees the diff | R7 |
 | Traces to Cloud Trace and an audit log in BigQuery | O1 |
 | Live evals, holdout runner, real `evals_no_regression` (the comparator exists but is not wired) | E1, E3 |

@@ -41,6 +41,7 @@ How individual parts are built and operated. They live in [`tech/`](tech/README.
 | Document | What it is |
 |---|---|
 | [Input guard](tech/INPUT_GUARD.md) | How untrusted text is scanned: Model Armor, Sunglasses, the composite, shadow mode and the adversarial evals |
+| [Automations](tech/AUTOMATIONS.md) | How a schedule or an alert opens a GitHub issue and nothing more, and the Open Factory Spec [mapping](tech/OPEN_FACTORY_SPEC.md) |
 | [ADK port notes](tech/ADK_PORT.md) | How the LLM adapters work today, and notes for the ADK 2.0 port |
 | [Project site](tech/SITE.md) | The static GitHub Pages site: what it holds, how to deploy and update it, sources, image prompts |
 

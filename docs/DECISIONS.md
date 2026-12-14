@@ -1,6 +1,6 @@
 # Decisions
 
-The seventeen design decisions from the [Roadmap](ROADMAP.md), in plain English.
+The eighteen design decisions from the [Roadmap](ROADMAP.md), in plain English.
 A decision marked **Proposed** is built behind a setting or a port so it is cheap to reverse when the appropriate owner rules.
 **Built** means the behaviour is in the code. It does not mean the owner has signed off.
 
@@ -23,6 +23,7 @@ A decision marked **Proposed** is built behind a setting or a port so it is chea
 | D-15 | **A different model family reviews the generated agent**, where residency allows. Its opinion is advisory. The gate and `agentic-bootstrap check` decide. | One model grading its own work shares its blind spots. | Proposed | `security` | No (I5) |
 | D-16 | **A lane-aware RACI for the delivery process.** Prototype and Verify have the application team responsible and accountable, with central teams consulted. Harden, release and any tier-3 change keep central-team approval. See [Delivery process](DELIVERY.md). | Gives application teams autonomy early, and keeps central review where the risk is. It would relax `base_approvers` in early lanes, so it needs owner sign-off, an eval and compensating controls before any policy change. The lane must come from a record held outside the agent repo, which no LLM node can set (a label is not valid), and changing it is a human-approved, tier-3-equivalent action. | Proposed | Unassigned | No (DP8, blocked on Q20) |
 | D-17 | **An external process orchestrator runs the delivery process and its human steps.** The harness supplies evidence and deterministic decisions (lane exits, tier and approvers), and GitHub enforces merges. An orchestrator approval never replaces the merge gate or a GitHub review. | Long-running human work (SLAs, waits, a UI for non-engineers) is a different job from the short, deterministic issue-to-merge loop. | Proposed | Unassigned | No (DP10, DP11; blocked on Q21, Q22) |
+| D-18 | **Automations only open issues; they never bypass routing, approvals or the gate.** A schedule or an alert may open one GitHub issue with an existing `agent:*` route label and an `automation:<name>` label. Everything after that (input guard, routing, triage, plan approval, merge gate, approvers) is unchanged. An automation cannot set a model, skills, budgets, phase, tier, approvers or any other label. See [Automations](tech/AUTOMATIONS.md). | Work can start from a schedule or an alert without giving a trigger a way round the controls. One hand-off, the issue, means one path to review and test. | Proposed | AI governance team, security team | Yes, dry-run only until R2 (R8) |
 
 ## How decisions are made
 

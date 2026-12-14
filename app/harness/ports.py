@@ -44,6 +44,15 @@ class GitHubPort(Protocol):
     async def list_files(self, repo: str, ref: str | None = None) -> list[str]:
         """Repo-relative file paths on the default branch (or `ref`)."""
 
+    async def create_issue(self, repo: str, title: str, body: str, labels: list[str]) -> int:
+        """Open an issue with exactly these labels; return its number. Used only by automations (R8, D-18).
+        TODO(R2): the real client needs issues:write on the GitHub App, and nothing else for this call."""
+
+    async def find_open_issues(self, repo: str, label: str) -> list[int]:
+        """Numbers of open issues carrying `label`. Raises if it cannot tell: automations then skip.
+        TODO(R2): count only issues the harness's GitHub App opened, because anyone with triage access can
+        add an `automation:<name>` label and would otherwise stop an automation firing."""
+
 
 class RequesterAccess(Protocol):
     """Trusted repository access lookup for an authenticated human issue author.
