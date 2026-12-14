@@ -33,7 +33,7 @@ class PolicyTests(unittest.TestCase):
             "evals/thresholds.yaml",
             "evals/baseline/results.json",
             "evals/scorers/plan-quality/scorer.md",
-            "Evals/Scorers/review-grounding/scorer.md",
+            "evals/scorers/review-grounding/scorer.md",
             "skills/planner/SKILL.md",
             "agent/prompts.py",
             "agent/prompts/mission.md",
