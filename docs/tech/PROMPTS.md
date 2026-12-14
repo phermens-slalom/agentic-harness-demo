@@ -4,9 +4,8 @@ How the harness's agents are instructed, and how they tell the harness they are 
 [H4](../ROADMAP.md#h4--unhobble-prompts-and-agent-signals). Prompts, skills and builder profiles change behaviour,
 so a change to them is tier 3 and needs a behaviour eval.
 
-The principles come from *Unhobbling agent harnesses* (claude.dev, Dec 2026). They are model-agnostic.
-TODO: UNCONFIRMED link to the original page; it was not found when this was written. A secondary write-up is at
-<https://infoq.com/news/2026/12/anthropic-agent-harnesses>. The live before/after comparison for this repo waits on the live
+The principles come from [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/) (claude.dev, Dec 2026). They are
+model-agnostic. The live before/after comparison for this repo waits on the live
 evals in [E1](../ROADMAP.md#e1--live-eval-replay-against-closed-prs-from-representative-repositories). Until then
 the dry-run evals only prove the orchestration, not how a model responds to the wording.
 

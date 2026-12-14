@@ -1076,8 +1076,7 @@ the item status and the work log.
 - **Status:** done · **Priority:** P2 · **Size:** M · **Depends on:** none · **plan first**
 - **Model / effort:** Opus 5.5 · high (prompts are behaviour-changing inputs, so this is tier 3 under
   `policy/risk_tiers.yaml`)
-- **Why:** Apply model-agnostic harness-design guidance ("Unhobbling agent harnesses", claude.dev, Dec 2026; see
-  [References](#references)) to this harness. Give agents the goal, the reasons and the completion criteria instead of fixed scripts;
+- **Why:** Apply model-agnostic harness-design guidance (["Unhobbling agent harnesses"](https://claude.dev/blog/unhobbling-agent-harnesses/), claude.dev, Dec 2026) to this harness. Give agents the goal, the reasons and the completion criteria instead of fixed scripts;
   show them the real limits they work within; let an unattended agent report a task or environment problem
   instead of guessing; say why each kept rule exists; and set model effort with config, not emphatic wording.
   Nothing here weakens a gate, an approval or a cap: a reported problem can only add human involvement (the same
@@ -1738,7 +1737,7 @@ Q8's starter marks are 80% coverage and eval pass mark, with baseline approval b
 - A2A, *Protocol specification*: https://a2a-protocol.org/latest/specification/
 - OpenTelemetry, *GenAI agent span conventions*: https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/
 - Google Cloud, *Build an agent with ADK and Agents CLI*: https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/quickstart-adk
-- claude.dev, *Unhobbling agent harnesses* (Dec 2026), the source of H4's principles. TODO: UNCONFIRMED link to the original; a secondary write-up: https://infoq.com/news/2026/12/anthropic-agent-harnesses
+- claude.dev, *Unhobbling agent harnesses* (Dec 2026), the source of H4's principles: https://claude.dev/blog/unhobbling-agent-harnesses/
 - Anthropic, *Effective harnesses for long-running agents*: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
 - Addy Osmani, *Agent harness engineering*: https://addyosmani.com/blog/agent-harness-engineering/
 - EvilGenie, a reward-hacking benchmark: https://arxiv.org/abs/2511.21654
