@@ -8,6 +8,14 @@ attested releases are planned (S5).
 
 ## 2026-12-14
 
+- **Open Factory Spec page brought up to date.** Docs only: no code, policy, eval or threshold changed. The spec's
+  JSON Schemas can now be read, so the [spec mapping](tech/OPEN_FACTORY_SPEC.md) says which revision was checked
+  (10 December 2026, still schema version 0.1) and states the scorer and automation fields as the schemas have them.
+  It also records, as choices with reasons, where this harness is narrower than the spec: one target per scorer, no
+  per-scorer model, runner or secrets, no `stages`, and one trigger per automation. SHA-pinned replay bases are now
+  listed as planned in E1. The README's layout table and ground rules mention the adversarial
+  evals, `--scorers` and decisions D-18 and D-19. The closed row in [Open questions](OPEN_QUESTIONS.md) is gone.
+
 - **Tests laid out like the code.** No behaviour change. The tests now sit in folders that mirror the repository
   (the test for `app/harness/nodes/tamper_check.py` is `tests/app/harness/nodes/test_tamper_check.py`), and the four
   biggest test files are split into themed files. A new test keeps this tidy and a rule in `AGENTS.md` says how.

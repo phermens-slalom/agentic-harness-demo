@@ -40,7 +40,7 @@ A visual overview lives in [`site/`](site) and deploys to GitHub Pages; see [Pro
 | `app/harness/nodes/repo_context.py`, `app/harness/skills.py` | Read-only, capped, guard-scanned repo context; skills only from a pinned revision (`policy/skills.lock.yaml`) | Working, tested |
 | `app/harness/adapters/sandbox_builder.py`, `sandbox/` | Optional Cloud Run Job builder | Stub, non-default |
 | `agent-template/` | Source for stage 1 and what each agent repo receives | Starter |
-| `evals/` | Golden tasks, runner, metrics (decision, tier, approver accuracy) | Dry-run working |
+| `evals/` | Golden tasks and an adversarial set, the runner, and metrics (decision, tier and approver accuracy, injection detection, adversarial auto-merge). `--scorers off\|scripted\|live` adds advisory scorer results to the report; they never fail the run | Dry-run working; live scorers not run |
 | `site/` | Static project site for GitHub Pages (no build step); published by `.github/workflows/pages.yml` | Working |
 
 ## Prerequisites
@@ -101,6 +101,8 @@ The list below is the short version.
 ## Ground rules
 
 - The merge gate never calls an LLM.
+- Automations only open issues. They never bypass routing, approvals or the gate (D-18).
+- Scorers are advisory. They never feed the merge gate (D-19).
 - Every prompt, model, skill or policy change goes through `evals/` before merge.
 - Every change is a PR; no console changes. No personal tokens: GitHub App + Workload Identity Federation only.
 - Google ADK is the only agent framework.
