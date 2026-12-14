@@ -13,7 +13,7 @@ attested releases are planned (S5).
   (10 December 2026, still schema version 0.1) and states the scorer and automation fields as the schemas have them.
   It also records, as choices with reasons, where this harness is narrower than the spec: one target per scorer, no
   per-scorer model, runner or secrets, no `stages`, and one trigger per automation. SHA-pinned replay bases are now
-  listed as planned in E1, not as "not adopted". The README's layout table and ground rules mention the adversarial
+  listed as planned in E1. The README's layout table and ground rules mention the adversarial
   evals, `--scorers` and decisions D-18 and D-19. The closed row in [Open questions](OPEN_QUESTIONS.md) is gone.
 
 - **Tests laid out like the code.** No behaviour change. The tests now sit in folders that mirror the repository
