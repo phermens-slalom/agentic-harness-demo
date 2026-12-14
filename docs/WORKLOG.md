@@ -20,6 +20,9 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
 - **Learned:** `AGENTS.md` is a tier 3 file, so its one-line layout change needs the security approvers. `workflow.run()`
   (164 lines) was left alone on purpose: R3 will rework it. Older entries below still name `policy_validation.py` and
   the old task file; they are history and are not rewritten.
+- **Glossary order:** every table in `docs/GLOSSARY.md` and `site/glossary.html` is now alphabetical by its first
+  column (case, bold marks, backticks and leading punctuation ignored). A new `AGENTS.md` invariant says to keep it that
+  way, and `test_glossary_tables_are_alphabetical` fails if either file drifts. No term was added, removed or reworded.
 - **Not changed:** no gate, tier rule, approval, threshold, baseline or golden task, and no test was skipped or
   weakened. No roadmap item changes status; H1 stays `doing`.
 

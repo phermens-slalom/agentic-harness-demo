@@ -12,6 +12,7 @@ attested releases are planned (S5).
   filling the end of the roadmap. The 65 adversarial eval tasks are split by theme into six files, the eval runner's
   main function is broken into small steps, and the policy schema code is a package of three modules. Every eval
   result is identical to before.
+  The glossary tables, in the docs and on the site, are now in alphabetical order, and a test keeps them that way.
 
 - **Advisory scorers (O4, D-19).** A scorer is a written rubric that an LLM applies to a finished run, to show where
   runs go wrong and to feed the learning loop. It is advisory: a score never changes a decision, an approval, a tier,
