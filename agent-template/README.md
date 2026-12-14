@@ -70,7 +70,7 @@ For ADK patterns (sub-agents, callbacks, state, memory, approval gates), ask you
 
 ### 3. Add guardrails
 Guardrails live at several layers. Use all that apply:
-- **Prompt rules** (`agent/prompts.py`): state what the agent must not do, when it must ask for confirmation, and to never invent data.
+- **Prompt rules** (`agent/prompts.py`): state the agent's goal and what the agent must not do, when it must ask for confirmation, and to never invent data. Give each rule its reason, so the agent can tell when a situation is the one the rule is for, and do not rely on capitals or emphatic words. Set model effort in configuration, not in the prompt. A prompt is not authorisation, so enforce permissions in tools and platform controls (next bullet).
 - **Tool boundary** (`agent/agent.py`, `agent/tools.py`): the starter exposes only service history and repair estimates. It has no booking tool or write integration. If you add a write, enforce trusted, operation-bound approval outside the model and review the service identity's permissions. Prompt instructions and model-supplied confirmation are not authorisation.
 - **ADK callbacks** (`before_model_callback`, `before_tool_callback`, etc. on `Agent`): block or rewrite requests and tool calls centrally.
 - **Platform controls**: Model Armor settings, egress allowlists, IAM and residency come from the harness policy and `platform_team`. You may only tighten them, never loosen them. Changes to `.github/`, `*.tf`, `*.tfvars` and IAM files need an explicit request and review.

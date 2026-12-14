@@ -71,7 +71,7 @@
     <div>
       <div class="pill-row">
         <span class="pill"><i></i>Early stage · not yet security reviewed</span>
-        <span class="pill ok"><i></i>265 tests · 65 scored golden tasks passing</span>
+        <span class="pill ok"><i></i>302 tests · 69 scored golden tasks passing</span>
         <span class="pill"><i></i>2 known gaps open · 1 main blocker (R2)</span>
         <span class="pill"><i></i>Designed from theory · not yet tested on real work or deployed</span>
       </div>
@@ -600,7 +600,7 @@ agent repo
     <div class="section-head reveal">
       <div class="eyebrow">Where things stand</div>
       <h2>What is built, what is a stub, what is blocked</h2>
-      <p class="lede">The <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/ROADMAP.md">roadmap</a> is the source of truth. This snapshot is from 26 November 2026: 265 tests and 65 scored golden tasks pass, with two documented gaps in the input guard still open.</p>
+      <p class="lede">The <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/ROADMAP.md">roadmap</a> is the source of truth. This snapshot is from 14 December 2026: 302 tests and 69 scored golden tasks pass, with two documented gaps in the input guard still open.</p>
     </div>
     <div class="note info reveal" style="margin-bottom:28px"><strong>Maturity.</strong> This design comes from theory, documentation and experience. It has not yet been tested on real work or deployed. The code runs against fakes. The security team members and the escalation process are not yet known (Q19), and the delivery lanes are a proposal that still needs an owner (Q20).</div>
     <div class="status">
@@ -775,6 +775,7 @@ $ python scripts/e2e.py --keep   <span class="c"># leave the generated agent in 
             <tr><td><code>AGENTS_CLI_TELEMETRY=0</code></td><td>Turns off agents-cli usage telemetry (on by default since v1.9.0), for egress and residency</td></tr>
             <tr><td><code>GOOGLE_CLOUD_LOCATION</code></td><td>Must be an allowed Australian region, never <code>global</code></td></tr>
             <tr><td><code>HARNESS_MODEL_DEFAULT</code></td><td>Model name; override per role with <code>_TRIAGE</code>, <code>_PLANNER</code>, <code>_REVIEWER</code></td></tr>
+            <tr><td><code>HARNESS_THINKING_DEFAULT</code></td><td>Model effort (thinking tokens, or minimal to high); override per role with <code>HARNESS_THINKING_TRIAGE</code>, <code>_PLANNER</code>, <code>_REVIEWER</code>. Unset means the model default</td></tr>
             <tr><td><code>GHAS_ENABLED=true</code></td><td>Turns on CodeQL and dependency review for private repos, once GitHub Code Security is enabled</td></tr>
           </tbody></table></div>
       </div>

@@ -5,17 +5,31 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from types import SimpleNamespace
 
-from ..models import BuildResult, Issue, Plan, PRSnapshot, ReviewResult, ScanVerdict, TriageResult
+from ..models import (
+    AgentProblem,
+    BuildResult,
+    Issue,
+    Plan,
+    PRSnapshot,
+    ReviewResult,
+    ScanVerdict,
+    TriageResult,
+)
 
 
 @dataclass
 class FakeTriager:
     size: str = "s"
     files: list[str] = field(default_factory=list)
+    problem: AgentProblem | None = None
 
     async def triage(self, issue: Issue) -> TriageResult:
         return TriageResult(
-            workflow="issue_to_merge", summary=issue.title, estimated_size=self.size, files=list(self.files)
+            workflow="issue_to_merge",
+            summary=issue.title,
+            estimated_size=self.size,
+            files=list(self.files),
+            problem=self.problem,
         )
 
 
@@ -23,6 +37,7 @@ class FakeTriager:
 class FakePlanner:
     needs_approval: bool = False
     files: list[str] = field(default_factory=lambda: ["tests/test_round.py"])
+    problem: AgentProblem | None = None
 
     contexts: list[str] = field(default_factory=list)
 
@@ -33,6 +48,7 @@ class FakePlanner:
             acceptance_criteria=["tests pass"],
             files=self.files,
             needs_human_approval=self.needs_approval,
+            problem=self.problem,
         )
 
 

@@ -92,7 +92,7 @@ rules on it.
 | **M4** | Observability, audit, learning loop | O1, O2, O3 | P1 / P2 |
 | **M5** | Evals that measure the agents | E1, E2, E3 | P1 / P2 |
 | **M6** | Golden-workflow coverage | W1–W5 | P2 |
-| **M7** | Hygiene | H1, H3 | Any time |
+| **M7** | Hygiene | H1, H3, H4 | Any time |
 | **M8** | Generated agent ready for the pilot | E3, H2, A1–A3 | P1 |
 | **M9** | Agent intake and authoring | I1–I7 | P1 (offline prototype first; hosted trigger after R2–R4) |
 | **M10** | Delivery process | DP1, DP2, DP3, DP6, DP7, DP8, DP10 | P1 (DP1 done; the rest wait on owner answers Q19 to Q23) |
@@ -445,6 +445,9 @@ the work log.
         go back to planning rather than being truncated silently.
   - [ ] Lockout: the gate compares the PR author (Copilot bot), the reviewer identity, and the GitHub
         users who approved. An approval by the issue author alone does not satisfy `app_team`.
+  - [ ] Revisit the H4 rule that a reviewer `problem` (such as `missing_context`) holds a would-be auto-merge for a
+        person. Once the reviewer sees the diff, decide whether `missing_context` should escalate instead, and
+        update the reviewer prompt, which now says it does not see the diff.
   - [ ] The reviewer posts its findings as a `harness/review` check run (the AI governance team CLI pattern). In
         Phase 1 it is advisory (`neutral`).
 
@@ -567,6 +570,9 @@ the deployment README, the item status and the work log.
   - [ ] Checked at task start and at every node. A breach escalates with a clear reason. A `harness:pause`
         label on a repo or issue stops new work.
   - [ ] `BuildResult` gains `premium_requests`, which the Copilot builder counts per loop.
+  - [ ] The caps are shown to the agent as well as enforced: the first assignment and every feedback message say the
+        attempt number (H4 does this for feedback), the wall-clock time remaining and the premium requests
+        remaining, so the builder can plan its work around them.
 
 ```text
 Read docs/ROADMAP.md item R5, app/harness/workflow.py, policy/routing.yaml and
@@ -853,6 +859,8 @@ that evaluates the criteria from audit data. The gate's real decision must be pr
         premium requests, wall clock.
   - [ ] Component evals run triage, plan and review alone against frozen inputs (cheap, and safe to run
         nightly), using `agents-cli eval` or the Vertex AI evaluation service, whichever the project adopts.
+  - [ ] The H4 before/after comparison runs on the same tasks (goal-first instructions, attempt counters, problem
+        reports, thinking settings), and the three H4 questions (Q24 to Q26) get an answer from the data.
   - [ ] A nightly workflow (manual trigger plus schedule) publishes results as an artefact and to the
         audit dataset. It isn't part of PR CI.
 
@@ -1064,6 +1072,62 @@ the item status and the work log.
 - **Not done:** no adversarial eval. `evals/golden_tasks/adversarial_tasks.yaml` holds merge-gate scenarios only and
   has none for residency; `residency.py` is outside `policy/` and `nodes/`. The unit tests cover the bypass.
 
+### H4 · Unhobble prompts and agent signals
+- **Status:** done · **Priority:** P2 · **Size:** M · **Depends on:** none · **plan first**
+- **Model / effort:** Opus 5.5 · high (prompts are behaviour-changing inputs, so this is tier 3 under
+  `policy/risk_tiers.yaml`)
+- **Why:** Apply model-agnostic harness-design guidance ("Unhobbling agent harnesses", claude.dev, Dec 2026; see
+  [References](#references)) to this harness. Give agents the goal, the reasons and the completion criteria instead of fixed scripts;
+  show them the real limits they work within; let an unattended agent report a task or environment problem
+  instead of guessing; say why each kept rule exists; and set model effort with config, not emphatic wording.
+  Nothing here weakens a gate, an approval or a cap: a reported problem can only add human involvement (the same
+  principle as D-04).
+- **Done when:**
+  - [x] The Copilot builder's instructions lead with the goal (issue number and title), then the acceptance
+        criteria as the definition of done, then the plan's steps as a suggested approach. They say the builder
+        may depart from the steps if it explains why in the PR body, and keep the `AGENTS.md` pointer.
+  - [x] Every feedback message to the builder says "Attempt n of N" and how many attempts remain, from
+        `routing.max_build_iterations`. The `Builder` port is unchanged. (The first assignment carries no
+        counter; R5 shows the caps there.)
+  - [x] `TriageOut`, `PlanOut` and `ReviewOut` have an optional `problem`: a category (`missing_context`,
+        `ambiguous_or_contradictory_issue`, `out_of_scope`, `environment_failure`, `other`) and a detail capped at
+        300 characters. Each agent is told to set it instead of guessing.
+  - [x] A triage or plan problem escalates. A reviewer problem is recorded and turns a would-be auto-merge into
+        human approval (reason below). Neither can remove an approval, lower a tier or change the gate.
+  - [x] Escalation reasons, notifications and exception messages carry the category only, never model text. The
+        detail reaches the trace only when a guard is configured and its scan (surface `agent_problem`) is clean.
+  - [x] `agent-builder.agent.md` asks Copilot to add a "Problems" section to the PR body when the environment
+        blocks it. Parsing that section is `TODO(R2)`.
+  - [x] `agent-template/AGENTS.md` and `agent/prompts.py` give a short reason for each kept rule, with no new
+        rules and no emphasis words. The template README's "Prompt rules" bullet matches.
+  - [x] `HARNESS_THINKING_DEFAULT` and `HARNESS_THINKING_<ROLE>` set model effort, mirroring `model_for()`. Unset
+        means the model's default. Checked against the installed ADK 2.14.0 and google-genai.
+  - [x] [Prompts](tech/PROMPTS.md) page, changelog entry, and Q24 to Q26 recorded under Open questions.
+  - [x] Unit tests with fakes for each change, and golden and adversarial dry-run tasks where an agent reports a
+        problem (escalation, held auto-merge, and an injection in the problem detail).
+- **Reviewer problems and R7:** today the reviewer sees file names and repo context but not the diff. If a
+  reviewer `missing_context` escalated, nearly every live run would escalate, and the reviewer would be punished
+  for being honest. So it is recorded, and a would-be auto-merge becomes human approval with the gate's own
+  approvers kept. Until R7 gives the reviewer the diff this will often fire, which holds back phase 3 auto-merge
+  on live runs. R7 revisits the rule.
+- **Not done:** the live before/after comparison. It needs the live evals in E1 (blocked on pilot repositories).
+  Dry-run evals cannot show how a model responds to the new wording. Parsing a builder "Problems" section waits
+  on R2. The thinking setting has not been run against a real model, so whether each chosen model accepts it with
+  structured output is `TODO(verify)`.
+
+```text
+Read docs/ROADMAP.md item H4, docs/tech/PROMPTS.md, app/harness/workflow.py, adapters/adk_agents.py,
+adapters/copilot_builder.py, models.py, evals/run_evals.py and agent-template/ (AGENTS.md,
+.github/agents/agent-builder.agent.md, agent/prompts.py, README.md). Start in plan mode.
+
+Apply the unhobbling principles: goal, reasons and completion criteria in builder instructions; attempts
+remaining in builder feedback; an optional `problem` on each agent output that can only add human involvement,
+with the category (never model text) in reasons and exceptions and the detail traced only after a clean input
+scan; a short reason on every kept template rule; model effort as config. Add unit tests with fakes and dry-run
+golden and adversarial tasks. Do not change the merge gate, tiers, thresholds, baselines or caps. Update the item
+status and the work log.
+```
+
 ## M8 · Generated agent ready for the pilot
 
 The generated agent is a standalone ADK example, not a second copy of the harness. Start with
@@ -1264,6 +1328,8 @@ use recorded fakes. Do not add another agent framework.
         cannot do, before any build.
   - [ ] Output is a validated `AgentRequest` plus a Mission Brief draft. Fields it cannot fill stay
         `TODO(<owner>)`.
+  - [ ] When it cannot proceed (missing context, a contradictory request, a failing tool), it reports a `problem`
+        in the same shape as H4 instead of guessing, and that can only add human involvement.
   - [ ] Every inbound text passes the input guard; outputs are structured Pydantic models (the R6
         pattern). Token, round and time caps escalate to a human rather than looping.
   - [ ] Evals: ordinary requests, vague requests, requests the library cannot meet, and adversarial
@@ -1654,6 +1720,9 @@ These block or shape items above. Ask them in the session with the agent teams n
 | Q21 | For long human waits, does the harness keep its own durable runtime (D-05, R3, W5), or hand them to the external process orchestrator and keep only the short issue-to-merge loop? | R3, W5, DP10 | Unassigned |
 | Q22 | How are generated agents invoked at runtime (API, A2A, or as steps in orchestrated business processes), and what invocation contract must the template expose? | DP4, DP11 | Unassigned |
 | Q23 | Who owns the standards register, and which security, control, engineering-excellence and AI-engineering standards apply? AI governance and security are the likely contributors. | DP2 | Unassigned |
+| Q24 | Does running triage and planning as two model calls earn its cost? Measure plan quality and cost against one combined call. Not changed by H4. | E1 | Unassigned |
+| Q25 | Should the planner read repository files through a scanned read tool, instead of the files chosen for it in advance? Measure plan quality and the guard's findings. Not changed by H4. | E1, R6 | Unassigned |
+| Q26 | Are the `repo_context` caps (5 files, 20,000 bytes each, 60,000 in total, 200 tree entries) too small? Measure how often a plan or review lacked context. Not changed by H4. | E1, R6 | AI governance team |
 
 Resolved: Q6's contact is the AI governance team; W2 still needs the actual template and bootstrap access.
 Q13's requester eligibility is any person with repository access; the separate sponsorship question is Q17.
@@ -1669,6 +1738,7 @@ Q8's starter marks are 80% coverage and eval pass mark, with baseline approval b
 - A2A, *Protocol specification*: https://a2a-protocol.org/latest/specification/
 - OpenTelemetry, *GenAI agent span conventions*: https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/
 - Google Cloud, *Build an agent with ADK and Agents CLI*: https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/quickstart-adk
+- claude.dev, *Unhobbling agent harnesses* (Dec 2026), the source of H4's principles. TODO: UNCONFIRMED link to the original; a secondary write-up: https://infoq.com/news/2026/12/anthropic-agent-harnesses
 - Anthropic, *Effective harnesses for long-running agents*: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
 - Addy Osmani, *Agent harness engineering*: https://addyosmani.com/blog/agent-harness-engineering/
 - EvilGenie, a reward-hacking benchmark: https://arxiv.org/abs/2511.21654
@@ -1687,6 +1757,22 @@ Q8's starter marks are 80% coverage and eval pass mark, with baseline approval b
 
 Append-only, newest first. One entry per PR or working session: the date, the item IDs, what changed, and
 anything learned that should change this plan. Never rewrite old entries; correct them with a new one.
+
+### 2026-12-14 · H4 unhobble prompts and agent signals
+- **Changed:** Builder instructions lead with the goal, then the acceptance criteria, then the plan as a suggested
+  approach the builder may depart from. Builder feedback says "Attempt n of N". Triage, plan and review output
+  gain an optional `problem` (category plus a capped detail). A triage or plan problem escalates; a reviewer
+  problem is recorded and holds a would-be auto-merge for human approval. Reasons and errors use the category only,
+  and the detail is traced only after a clean scan on the new `agent_problem` input-guard surface
+  (`policy/input_guard.yaml`; the two new trace nodes are added to `policy/golden_workflow.yaml`). The template's
+  `AGENTS.md`, builder profile and `prompts.py` give reasons for each rule. `HARNESS_THINKING_DEFAULT` and
+  `HARNESS_THINKING_<ROLE>` set effort. Added [Prompts](tech/PROMPTS.md), Q24 to Q26, and follow-ups on R5, R7, I3
+  and E1. Four dry-run tasks added (two golden, two adversarial).
+- **Learned:** H3 was already taken, so this item is H4. `InputGuard` treats a surface missing from
+  `input_guard.yaml` as clean, so a new scanned surface must be added there and to `GUARD_SURFACES`.
+  Until R7, a reviewer that only sees file names will often report `missing_context`, which holds auto-merge.
+- **Not changed:** no gate, tier, threshold, baseline, iteration or token cap; the `Builder` and `Reviewer` ports.
+  The live before/after comparison waits on E1, and the builder's "Problems" section is not parsed yet (`TODO(R2)`).
 
 ### 2026-12-08 · H3 agents-cli v1.9.0 variable rename and telemetry
 - **Changed:** `assert_model_backend` accepts `GOOGLE_GENAI_USE_ENTERPRISE` or the deprecated

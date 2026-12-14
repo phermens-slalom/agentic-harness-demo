@@ -28,6 +28,29 @@ class AdapterError(RuntimeError):
     The workflow escalates on it. Messages must never contain model output or repo content."""
 
 
+class ProblemCategory(str, Enum):
+    """Why an unattended agent says it cannot do its job properly. A fixed set, so the category is safe to
+    put in an escalation reason or an exception message; the agent's own words never are."""
+
+    MISSING_CONTEXT = "missing_context"
+    AMBIGUOUS_OR_CONTRADICTORY_ISSUE = "ambiguous_or_contradictory_issue"
+    OUT_OF_SCOPE = "out_of_scope"
+    ENVIRONMENT_FAILURE = "environment_failure"
+    OTHER = "other"
+
+
+@dataclass
+class AgentProblem:
+    """A problem an agent reported instead of guessing. It can only add human involvement (see D-04's
+    principle): it never skips a step, lowers a tier or changes approvers.
+
+    `detail` is untrusted model text. Escalation reasons, notifications and exception messages use
+    `category` only; `detail` reaches the trace only after an input-guard scan comes back clean."""
+
+    category: ProblemCategory
+    detail: str = ""
+
+
 class AgentOutputError(AdapterError):
     """An LLM agent could not produce output matching its schema (after the one allowed retry).
     The workflow escalates; it never guesses at a partial result."""
@@ -40,6 +63,7 @@ class TriageResult:
     estimated_size: str  # "s" | "m" | "l"
     # Repo paths the issue names. Untrusted model output: the context builder validates them.
     files: list[str] = field(default_factory=list)
+    problem: AgentProblem | None = None
 
 
 @dataclass
@@ -48,6 +72,7 @@ class Plan:
     acceptance_criteria: list[str]
     files: list[str] = field(default_factory=list)
     needs_human_approval: bool = False
+    problem: AgentProblem | None = None
 
 
 @dataclass
@@ -95,6 +120,7 @@ class ReviewResult:
     approved: bool
     blocking_findings: list[str] = field(default_factory=list)
     reviewer_id: str = "reviewer-agent"
+    problem: AgentProblem | None = None
 
 
 @dataclass

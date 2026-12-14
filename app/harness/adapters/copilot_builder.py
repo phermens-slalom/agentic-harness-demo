@@ -1,6 +1,7 @@
 """Default Builder: the GitHub Copilot coding agent, driven through the GitHub App.
 
-First loop: assign the issue to Copilot with the plan + AGENTS.md pointer as instructions.
+First loop: assign the issue to Copilot with the goal, the acceptance criteria (the definition of done), the
+plan's steps as a suggested approach, and the AGENTS.md pointer as instructions.
 Later loops: comment CI/review feedback on the PR; Copilot pushes to the same branch.
 Either way we then wait for the PR's required checks and report what they said.
 
@@ -32,7 +33,7 @@ class CopilotBuilder:
         key = (issue.repo, issue.number)
         if key not in self._pr:
             self._pr[key] = await self.github.assign_to_copilot(
-                issue.repo, issue.number, self._instructions(plan), self.custom_agent
+                issue.repo, issue.number, self._instructions(issue, plan), self.custom_agent
             )
         elif feedback:
             await self.github.comment(issue.repo, self._pr[key], f"@copilot {feedback}")
@@ -51,7 +52,18 @@ class CopilotBuilder:
         )
 
     @staticmethod
-    def _instructions(plan: Plan) -> str:
-        steps = "\n".join(f"- {s}" for s in plan.steps)
+    def _instructions(issue: Issue, plan: Plan) -> str:
+        """Goal first, then what done looks like, then the plan as a suggestion the builder may depart from.
+
+        The issue title is untrusted text, but Copilot reads the issue itself anyway, and the workflow scans
+        it with the input guard (when one is configured) before any agent runs.
+        """
         done = "\n".join(f"- {c}" for c in plan.acceptance_criteria)
-        return f"Follow AGENTS.md.\n\nPlan:\n{steps}\n\nAcceptance criteria:\n{done}"
+        steps = "\n".join(f"- {s}" for s in plan.steps)
+        return (
+            f"Goal: resolve issue #{issue.number}: {issue.title}\n\n"
+            f"Done when all of these hold (the reviewer checks them):\n{done}\n\n"
+            f"Suggested approach (from the planner; you may depart from it if something works better, "
+            f"but say why in the PR body):\n{steps}\n\n"
+            "Follow AGENTS.md."
+        )

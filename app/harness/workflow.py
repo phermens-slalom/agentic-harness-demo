@@ -20,7 +20,7 @@ import asyncio
 from collections.abc import Sequence
 
 from .golden import GoldenWorkflow
-from .models import AdapterError, Decision, Issue, TaskOutcome, TraceEvent
+from .models import AdapterError, AgentProblem, Decision, Issue, TaskOutcome, TraceEvent
 from .nodes import merge_gate
 from .nodes.input_guard import InputGuard
 from .nodes.repo_context import build_repo_context
@@ -88,6 +88,8 @@ class IssueToMerge:
         except (AdapterError, ResidencyError) as e:
             return await self._escalate(out, trace, f"triage failed: {e}")
         trace("triage", summary=triage.summary, size=triage.estimated_size)
+        if triage.problem:
+            return await self._escalate_problem(out, trace, "triage", triage.problem)
         if triage.estimated_size == "l":
             return await self._escalate(out, trace, "triage sized task as large; needs splitting")
 
@@ -99,6 +101,8 @@ class IssueToMerge:
             plan = await self.planner.plan(issue, triage, context)
         except (AdapterError, ResidencyError) as e:
             return await self._escalate(out, trace, f"planning failed: {e}")
+        if plan.problem:
+            return await self._escalate_problem(out, trace, "planner", plan.problem)
         plan_tier = self.policy.tier_for_change(plan.files, 0)
         policy_requires_approval = self.policy.plan_approval == "always" or (
             self.policy.plan_approval == "tier_at_least_2" and plan_tier >= 2
@@ -118,6 +122,7 @@ class IssueToMerge:
         # 4. Build loop (sandbox), capped by iterations and token budget
         feedback, build = None, None
         review_context: str | None = None
+        reviewer_problem: AgentProblem | None = None  # remembered: a rejected loop must not forget it
         for i in range(1, self.routing.max_build_iterations + 1):
             out.build_iterations = i
             build = await self.builder.build(issue, plan, feedback)
@@ -132,7 +137,9 @@ class IssueToMerge:
             if out.tokens_used > self.routing.max_tokens_per_task:
                 return await self._escalate(out, trace, "token budget exceeded")
             if not build.passed:
-                feedback = f"CI failed: {build.ci_summary or ', '.join(build.failing_checks)}"
+                feedback = self._attempt_note(i + 1) + (
+                    f"CI failed: {build.ci_summary or ', '.join(build.failing_checks)}"
+                )
                 if blocked := await self._scan("build_feedback", feedback, trace):
                     return await self._escalate(out, trace, blocked)
                 continue
@@ -147,8 +154,16 @@ class IssueToMerge:
             except (AdapterError, ResidencyError) as e:
                 return await self._escalate(out, trace, f"review failed: {e}")
             trace("review", approved=review.approved, findings=len(review.blocking_findings))
+            if review.problem:
+                # Recorded, never escalated on its own: until R7 the reviewer sees file names only, so
+                # missing_context is common. It forces human approval below instead (it only adds a human).
+                if blocked := await self._record_problem(trace, "reviewer", review.problem):
+                    return await self._escalate(out, trace, blocked)
+                reviewer_problem = review.problem
             if not review.approved and i < self.routing.max_build_iterations:
-                feedback = "Review findings:\n" + "\n".join(review.blocking_findings)
+                feedback = (
+                    self._attempt_note(i + 1) + "Review findings:\n" + "\n".join(review.blocking_findings)
+                )
                 # The reviewer's findings can quote attacker-influenced diff text and go to the builder.
                 if blocked := await self._scan("review_feedback", feedback, trace):
                     return await self._escalate(out, trace, blocked)
@@ -166,10 +181,25 @@ class IssueToMerge:
                 approvers=gate.required_approvers,
                 new_capabilities=gate.new_capabilities,
             )
+            if reviewer_problem and gate.decision is Decision.AUTO_MERGE:
+                # A reviewer that said it could not judge properly must not be the last word on a merge.
+                out.decision = Decision.HUMAN_APPROVAL
+                out.reason = f"{gate.reason}; reviewer reported a problem: {reviewer_problem.category.value}"
+                out.required_approvers = [
+                    *self.policy.base_approvers,
+                    *(a for a in gate.required_approvers if a not in self.policy.base_approvers),
+                ]
+                trace(
+                    "problem_hold",
+                    role="reviewer",
+                    category=reviewer_problem.category.value,
+                    decision=out.decision.value,
+                    approvers=out.required_approvers,
+                )
             if gate.decision is Decision.ESCALATED:
                 return await self._escalate(out, trace, gate.reason)
-            if gate.decision is Decision.HUMAN_APPROVAL:
-                await self.human.notify(issue, f"PR #{build.pr_number} ready for review: {gate.reason}")
+            if out.decision is Decision.HUMAN_APPROVAL:
+                await self.human.notify(issue, f"PR #{build.pr_number} ready for review: {out.reason}")
             return out
 
         reason = f"build loop hit cap of {self.routing.max_build_iterations}"
@@ -178,6 +208,49 @@ class IssueToMerge:
             if missing_checks:
                 reason += "; required checks not reported: " + ", ".join(missing_checks)
         return await self._escalate(out, trace, reason)
+
+    def _attempt_note(self, attempt: int) -> str:
+        """Shows the builder the real limit it works within: which attempt this is, and how many remain."""
+        cap = self.routing.max_build_iterations
+        left = cap - attempt
+        tail = "this is the last attempt" if left <= 0 else f"{left} more after this one"
+        return f"Attempt {attempt} of {cap} ({tail}). "
+
+    async def _record_problem(self, trace, role: str, problem: AgentProblem) -> str | None:
+        """Trace a problem an agent reported. Returns a guard block reason, or None to carry on.
+
+        The category is always traced. The detail is model text, so it is traced only when a guard is
+        configured and its scan comes back clean (no block, no shadow hit); otherwise it is dropped.
+        """
+        detail = ""
+        if problem.detail and self.guard:
+            g = await asyncio.to_thread(self.guard.check, "agent_problem", problem.detail)
+            if not g.ok or g.shadow_hit:
+                trace(
+                    "input_guard",
+                    surface="agent_problem",
+                    blocked=not g.ok,
+                    shadow=g.shadow_hit,
+                    rules=list(g.rule_ids),
+                )
+            if not g.ok:
+                return g.reason
+            if not g.shadow_hit:
+                detail = problem.detail
+        event: dict = {"role": role, "category": problem.category.value}
+        if detail:
+            event["detail"] = detail
+        # Reviewer reports belong to the verify stage; triage and planner reports to the build stage.
+        trace("reviewer_problem" if role == "reviewer" else "agent_problem", **event)
+        return None
+
+    async def _escalate_problem(
+        self, out: TaskOutcome, trace, role: str, problem: AgentProblem
+    ) -> TaskOutcome:
+        """An agent said it cannot do its job properly: stop and ask a person. The reason is the category only."""
+        if blocked := await self._record_problem(trace, role, problem):
+            return await self._escalate(out, trace, blocked)
+        return await self._escalate(out, trace, f"{role} reported a problem: {problem.category.value}")
 
     async def _repo_context(
         self, issue: Issue, named_files: list[str], role: str, trace

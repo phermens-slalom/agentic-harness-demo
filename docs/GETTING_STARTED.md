@@ -102,6 +102,7 @@ agents-cli install && agents-cli lint && uv run pytest
 | `AGENTS_CLI_TELEMETRY=0` | Turns off agents-cli usage telemetry, which is on by default since v1.9.0. Set in the template workflows. It keeps egress and residency under our control. |
 | `GOOGLE_CLOUD_LOCATION` | Must be an allowed Australian region. Never `global`. |
 | `HARNESS_MODEL_DEFAULT` | The model name. Override per role with `HARNESS_MODEL_TRIAGE`, `_PLANNER`, `_REVIEWER`. |
+| `HARNESS_THINKING_DEFAULT` | Model effort: a whole number of thinking tokens, or `minimal`, `low`, `medium`, `high`. Override per role with `HARNESS_THINKING_TRIAGE`, `_PLANNER`, `_REVIEWER`. Unset means the model's default. |
 | `HARNESS_MODEL_ARMOR_PROMPT_TEMPLATE` / `HARNESS_MODEL_ARMOR_RESPONSE_TEMPLATE` | Full Model Armor template names (`projects/.../locations/australia-southeast2/templates/...`). Required outside `HARNESS_ENV=local`. Needs `pip install -e ".[armor]"`. See [Input guard](tech/INPUT_GUARD.md). |
 | `HARNESS_SKILLS_DIR` | Folder with a checkout of the pinned skills repository. Only needed once skills are configured. |
 | `GHAS_ENABLED=true` | Turns on CodeQL and dependency review in CI for private repos. Set only once GitHub Code Security is enabled. |

@@ -15,7 +15,7 @@ TEMPLATE_WORKFLOW = (
 )
 KNOWN_WORKFLOWS = {"issue_to_merge"}
 # Every surface the workflow scans. A surface missing from input_guard.yaml is silently not scanned.
-GUARD_SURFACES = {"issue", "build_feedback", "review_feedback", "pr_comment", "repo_context"}
+GUARD_SURFACES = {"issue", "build_feedback", "review_feedback", "pr_comment", "repo_context", "agent_problem"}
 RACI_VALUES = {"", "R", "A", "C", "I", "R/A", "approves"}
 
 

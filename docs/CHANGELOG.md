@@ -6,6 +6,17 @@ The roadmap work log has the detail and wins if they disagree.
 The package version in `pyproject.toml` is `0.2.0`. TODO: UNCONFIRMED release and tagging practice. Tagged,
 attested releases are planned (S5).
 
+## 2026-12-14
+
+- **Prompts and agent signals (H4).** The builder is now told the goal and what done looks like, with the plan as a
+  suggested approach it may depart from if it says why in the PR. It sees "Attempt n of N" in each round of
+  feedback. Triage, plan and review can report a problem (missing context, a contradictory issue, out of scope, an
+  environment failure) instead of guessing. A triage or plan problem stops the run for a person; a reviewer problem
+  keeps a person on the merge. A report can only add human involvement. Only its category appears in escalations,
+  and its detail is traced only after an input-guard scan. The template's rules each give a reason, and model
+  effort is set with `HARNESS_THINKING_DEFAULT` and `HARNESS_THINKING_<ROLE>`. See [Prompts](tech/PROMPTS.md). The
+  live before/after comparison waits on E1.
+
 ## 2026-12-08
 
 - **Follows agents-cli v1.9.0.** The harness accepts `GOOGLE_GENAI_USE_ENTERPRISE` (new ADK projects set it) as
