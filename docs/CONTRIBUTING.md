@@ -60,7 +60,7 @@ A change is done when:
 1. **Read the roadmap item.** Check its "Done when" list and its prompt.
 2. **Branch.** The roadmap suggests `roadmap/<id>-<slug>`.
 3. **Plan first** if the item says so (security, policy or design changes).
-4. **Test first.** Write the tests and watch them fail. Then change the code.
+4. **Test first.** Write the tests and watch them fail. Then change the code. Put the test where its source file would be under `tests/` (for `app/harness/nodes/x.py`, `tests/app/harness/nodes/test_x.py`); `tests/test_layout.py` checks this.
 5. **Keep it small.** The generated-agent rule is about 150 changed lines per PR. Split larger work.
 6. **Add evals** for gate, policy and node changes. Put them in `evals/golden_tasks/`.
 7. **Update docs and the roadmap**, in the same PR. Set the item to `done` here, not in a later PR.

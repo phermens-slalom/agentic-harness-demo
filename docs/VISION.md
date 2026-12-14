@@ -115,7 +115,7 @@ Product names stay generic in this repo. Whether other adjacent technologies are
 | `policy/` | YAML rules: stages, roles, risk tiers, routing, regions, checklist, guard, allowlists, skills lock | The rules live as data so people can review them |
 | `evals/` | Golden tasks and the runner | Proves the harness still behaves correctly when anything changes |
 | `agent-template/` | The starting repo for a new agent | Every agent starts with the same safe setup |
-| `tests/` | Unit and property tests | Checks the code and the policy files |
+| `tests/` | Unit and property tests, laid out like the code they check | Checks the code and the policy files |
 | `deployment/terraform/` | Notes on how the harness is hosted | Cloud setup follows the same reviewed-PR rule |
 | `sandbox/` | A stub for an optional container builder | A possible fallback, not the default |
 | `skills/` | A note on where skills come from | Skills are pinned and reviewed |

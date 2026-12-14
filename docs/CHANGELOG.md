@@ -8,6 +8,10 @@ attested releases are planned (S5).
 
 ## 2026-12-14
 
+- **Tests laid out like the code.** No behaviour change. The tests now sit in folders that mirror the repository
+  (the test for `app/harness/nodes/tamper_check.py` is `tests/app/harness/nodes/test_tamper_check.py`), and the four
+  biggest test files are split into themed files. A new test keeps this tidy and a rule in `AGENTS.md` says how.
+
 - **Repository tidy-up.** No behaviour change. The work log now has its own page ([Work log](WORKLOG.md)) instead of
   filling the end of the roadmap. The 65 adversarial eval tasks are split by theme into six files, the eval runner's
   main function is broken into small steps, and the policy schema code is a package of three modules. Every eval

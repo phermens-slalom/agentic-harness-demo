@@ -3,7 +3,7 @@
 A scorer grades one finished run against a written rubric, so people can see failure patterns and feed the
 learning loop (O3). It is advisory and sampled. A score never changes a decision, an approval, a tier, an
 approver or whether CI passes, and the merge gate never calls an LLM. `workflow.py` and `nodes/` must not
-import this module; tests/test_scorers.py checks that. A scorer must agree with human outcomes before anyone
+import this module; tests/app/harness/scorers/test_isolation.py checks that. A scorer must agree with human outcomes before anyone
 relies on it (D-19), so there are no thresholds here.
 
 Definitions live in `evals/scorers/<slug>/scorer.md` (YAML frontmatter plus a Markdown rubric) and follow the

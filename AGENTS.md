@@ -16,6 +16,7 @@
 - `app/harness/`: workflow, adapters, deterministic policy and bootstrap CLI.
 - `policy/`: risk tiers, routing, RACI, residency, input-guard configuration, and automations (`automations.yaml` plus `automations/<name>.md`; an automation only opens an issue).
 - `evals/`: golden/adversarial tasks and the offline runner.
+- `tests/`: mirrors the repository: the tests for `app/harness/nodes/tamper_check.py` are in `tests/app/harness/nodes/test_tamper_check.py`. A module with many tests gets a folder named after it (`tests/app/harness/scorers/`). `tests/docs/`, `tests/site/` and `tests/agent_template/` check those trees.
 - `agent-template/`: generated agent repository.
 - `deployment/terraform/`: cloud platform provisioning notes and platform contracts.
 - `docs/`: project docs (vision, architecture, decisions, roadmap). `docs/tech/`: how individual parts are built and operated.
@@ -26,6 +27,7 @@
 
 - Use Australian English spelling in repository prose, comments and project-owned identifiers. Preserve externally defined names and wire formats.
 - The merge gate is deterministic and never calls an LLM. Use Google ADK only; do not add another agent framework.
+- Put each new test file where `tests/test_layout.py` expects it: mirror the source path, keep files under 350 lines (split into a folder of themed files, with shared code in `helpers.py`), and give every test folder an `__init__.py`. A test enforces this.
 - Never weaken a gate, approval, threshold, baseline, or golden task to make a test pass.
 - Keep every table in `docs/GLOSSARY.md` and `site/glossary.html` in alphabetical order by its first column (ignoring case, bold marks, backticks and leading punctuation). Insert a new term in its sorted place, in both files. A test enforces this.
 - Changes under `policy/` or `app/harness/nodes/` require a new or updated adversarial/golden eval.
