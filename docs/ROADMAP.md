@@ -75,7 +75,7 @@ rules on it.
 | D-12 | **The template is based on an existing reference agent template, pinned by git ref, with a project-specific overlay on top.** `agent-template/` becomes the overlay plus a fallback. Generated repos can be upgraded in place (Copier-style). | Matches prior requirements: the bootstrap starts from existing reference agent template plus project-specific overlay, and must respect teams already on the current version. | Proposed (Unassigned) |
 | D-13 | **An `AgentRequest` issue starts an intake agent that authors the agent.** Any person with access to the repository may raise an `AgentRequest` GitHub issue. An ADK intake agent interviews them in plain language on the issue, runs `agentic-bootstrap` to add the agent to the division's existing agent repo, writes the agent's Python (prompts, tools, evals) from their answers, and opens a PR. It only ever *raises* PRs. It never approves, merges, edits gate-controlling files outside the normal PR path, or sets business-owned thresholds. Every PR goes through the merge gate and the named approvers. The first build is a local/CLI prototype against fakes; the hosted trigger follows R2, R3 and R4. | People who own a business problem should not need to write Python, evals and CI config to get an agent. The harness already governs what an AI builder may change, so the intake agent is one more governed builder. | Proposed (AI governance team) |
 | D-14 | **Generated agents reach outside systems only through a curated connector library.** The library contains tool templates reviewed by the designated teams (read and write patterns, declared egress hosts, IAM notes, approvers). The intake agent composes and configures them. A need the library cannot meet is flagged for a human build, never improvised. A connector that writes needs the trusted-approval boundary from A1. | The LLM must not invent integrations, hosts or credentials. A fixed library keeps the security team's review load bounded and keeps S3's new-capability detectors meaningful. | Proposed (AI governance team, security team) |
-| D-15 | **A different model family reviews what the intake agent generates.** Generator and reviewer are different model families, subject to residency (D-10, `policy/residency.yaml`). Until a second family is approved for use in Australia, use two roles with separate prompts and context and record the gap. The reviewer scores the agent against its Mission Brief and proposes adversarial eval cases. Its opinion is advisory: the merge gate and `agentic-bootstrap check` still decide. | One model grading its own output shares its blind spots. | Proposed (security team) |
+| D-15 | **A different model family reviews what the intake agent generates.** Generator and reviewer are different model families, subject to residency (D-10, `policy/residency.yaml`). Until a second family is approved for use in Australia, use two roles with separate prompts and context and record the gap. The reviewer scores the agent against its Mission Brief and proposes adversarial eval cases. Its opinion is advisory: the merge gate and `agentic-bootstrap check` still decide. | One model grading its own output shares its blind spots. *Consider* (from the [internal-factory comparison](tech/comparisons/INTERNAL_FACTORY.md), not decided): record how much of the artefact the reviewer was shown, so a pass on an abridged view is not read as a pass on the whole. | Proposed (security team) |
 | D-16 | **A lane-aware RACI for the delivery process (proposed).** Prototype and Verify have the application team responsible and accountable, with central teams consulted. Harden, release and any tier-3 change keep central-team approval. The accountable role for each Harden activity stays as in `policy/raci.yaml`. See `docs/DELIVERY.md`. | Application teams get autonomy early, and central review stays where the risk is. It would relax `base_approvers` and the `verify` stage approvers in early lanes, so it needs owner sign-off, an eval and compensating controls before any change to `policy/`. The lane must come from a record held outside the agent repo that no LLM node can set (a label is not valid), and changing it is a human-approved, tier-3-equivalent action. `policy/raci.yaml` and `policy/risk_tiers.yaml` are unchanged. | Proposed (Unassigned). Built: No (DP8, blocked on Q20) |
 | D-17 | **An external process orchestrator runs the delivery process and its human steps (proposed).** It holds each idea-to-production journey as a long-running case (the delivery-process record), routes human tasks with SLAs and is the UI for non-engineers. The harness is the deterministic evidence-and-decision engine it calls and never calls an LLM. GitHub enforces merges (D-03). An orchestrator approval never replaces the merge gate or a GitHub review, must map to the same team identities, and reviewer lockout (R7) still applies. It coordinates agents and does not author them: agents built through the harness stay ADK only. | Long-running human work is a different job from the short, deterministic issue-to-merge loop. Keeping them apart keeps the gate simple and testable. | Proposed (Unassigned). Built: No (DP10, DP11; blocked on Q21, Q22) |
 | D-18 | **Automations only open issues; they never bypass routing, approvals or the gate.** A schedule or an alert may start work, but an automation's only power is to open a GitHub issue carrying one existing `agent:*` route label and an `automation:<name>` provenance label. The input guard, routing, triage, plan approval, merge gate and approvers then apply exactly as for a human issue. An automation cannot set or override a model, skills, budgets, phase, tier, approvers or any other label. Definitions live in `policy/automations.yaml` and `policy/automations/<name>.md`, so they are tier 3. Alert payloads are untrusted: only allowlisted, size-capped fields reach the issue, and they are scanned on the `alert` surface first. | Work should be able to start without a person typing an issue, but not by giving a trigger a way round the controls. The Open Factory Spec has the same limit for stage-targeting automations (SPEC section 5.4). Using the issue as the only hand-off keeps one path to review, test and audit. | Proposed (AI governance team, security team). Built: Yes, dry-run only until R2 (R8) |
@@ -89,9 +89,9 @@ rules on it.
 |---|---|---|---|
 | **M0** | Make the gate trustworthy | H0, G1–G7 | P0, this week |
 | **M1** | Real GitHub, enforced | R1, R2, R7, S4 | P1 |
-| **M2** | Durable, controllable runtime | R3, R4, R5, R6, R8 | P1 |
+| **M2** | Durable, controllable runtime | R3, R4, R5, R6, R8, R9 | P1 |
 | **M3** | Security: use what exists | S1, S2, S3, S5, D1 | P1 (D1 is a blocker check) |
-| **M4** | Observability, audit, learning loop | O1–O5 | P1 / P2 |
+| **M4** | Observability, audit, learning loop | O1–O6 | P1 / P2 |
 | **M5** | Evals that measure the agents | E1–E4 | P1 / P2 |
 | **M6** | Golden-workflow coverage | W1–W5 | P2 |
 | **M7** | Hygiene | H1, H3–H7 | Any time |
@@ -379,6 +379,11 @@ evals. Update the item status and the work log.
   - [ ] `agent-template/.github/rulesets/agent-repo.json`: requires `harness/merge-gate`, `lint`, `tests`,
         `evals_no_regression`, `secret_scan`; code-owner review; stale-review dismissal; no bypass for
         the GitHub App or the Copilot actor.
+- **Consider** (an idea from the [internal-factory comparison](tech/comparisons/INTERNAL_FACTORY.md). It is not a "Done when" box and nothing here is decided): a merge queue builds the
+  combined tree of the queued pull requests and runs the checks on that, so a green check on the branch alone is weaker
+  evidence than the queue's own. No merge queue is used here today. If an agent repository ever adopts one, the required
+  checks (including `harness/merge-gate`) would have to run for the queue's event as well as for the pull request, and a
+  check run posted on a pull request's head would not stand in for the queue's.
 
 ```text
 Read docs/ROADMAP.md item R1 and decision D-03. Then read app/harness/nodes/merge_gate.py,
@@ -530,6 +535,10 @@ and the work log.
   - *Exponential backoff for transient failures.* Symphony retries a failed run after a delay that doubles up to a cap.
     Backoff might suit a transient GitHub or model error, which escalates at once today. It would never apply to a failed
     or missing required check, which stays red (G1).
+  - *Silence expires.* From the [internal-factory comparison](tech/comparisons/INTERNAL_FACTORY.md): an escalation that nobody answers should expire after a stated time and take the safe
+    outcome, and an answer that arrives late or that the page did not offer should be refused and recorded, not applied.
+    For the plan-approval pause this would mean an unanswered approval ends as "rejected", never as a wait with no end.
+    The pause would also re-check the plan's hash on resume once [R9](#r9--pin-the-approved-plan-by-content-hash) exists.
 
 ```text
 Read docs/ROADMAP.md item R3, decision D-05, docs/tech/ADK_PORT.md, app/harness/workflow.py, ports.py,
@@ -572,6 +581,10 @@ and the work log.
     or approval.
   - *Events that stop work.* The event list above has `issues.labeled` but not `issues.unlabeled` or `issues.closed`.
     Consider them as the trigger for the reconciliation idea in R3.
+  - *Observations as pure functions.* From the [internal-factory comparison](tech/comparisons/INTERNAL_FACTORY.md): that factory classifies a pull request's state only from what GitHub
+    reports now, so a late or repeated observation lands on the same answer. For this receiver, a redelivered or
+    out-of-order event would be turned into the current state of the issue or pull request by a re-read, not applied as a
+    step. The `X-GitHub-Delivery` dedupe above stays.
 
 ```text
 Read docs/ROADMAP.md item R4 and decision D-06, then app/harness/workflow.py (or the R3 graph),
@@ -610,6 +623,11 @@ the deployment README, the item status and the work log.
     wall-clock cap above bounds a whole task, but not a builder that goes quiet while checks wait. Consider a no-progress
     timeout that escalates to a person rather than retrying. Symphony has no token or spend budget, so the caps above are
     ours, and the comparison suggests none.
+  - *Usage from a source the agent cannot influence.* From the [internal-factory comparison](tech/comparisons/INTERNAL_FACTORY.md): that factory reads each attempt's spend from the model
+    gateway, through a credential scoped to the attempt, and not from the agent's own report. Here the Copilot builder
+    reports 0 tokens, so the premium-request count above is the harness's own reading. Prefer a figure read from GitHub's
+    side over one the builder reports. The same page records usage and enforces nothing, which is the opposite of this
+    item, so only the source is worth taking.
 
 ```text
 Read docs/ROADMAP.md item R5, app/harness/workflow.py, policy/routing.yaml and
@@ -701,6 +719,38 @@ item status and the work log.
 ```
 
 ---
+
+### R9 · Pin the approved plan by content hash
+- **Status:** todo · **Priority:** P1 · **Size:** S · **Depends on:** G4 (done); best built with R3, which stores a paused run · **Decision:** D-04
+- **Model / effort:** Opus 5.5 · high · **plan first** (it changes the workflow and the trace, which feed the gate's evidence)
+- **Why:** D-04 makes the need for plan approval deterministic, but nothing records *which* plan a person approved. The
+  plan is passed to the builder and the reviewer as one object, so today it is the same plan in practice. Once R3 pauses
+  a run and resumes it from stored state, an approval could be matched to a plan that changed in between. The
+  [internal-factory comparison](tech/comparisons/INTERNAL_FACTORY.md) describes a verification step that fixes its acceptance criteria when work is handed out and shows a later edit as
+  a drift flag, never as moved goalposts. This item takes that idea for the approved plan. It adds evidence and removes
+  nothing: no gate, tier, threshold or approver changes.
+- **Done when:**
+  - [ ] A pure function returns a SHA-256 of a canonical form of a `Plan` (its steps, acceptance criteria and files, in
+        a fixed order and encoding). The same plan always gives the same hash, and a change to any of the three gives
+        another.
+  - [ ] The workflow computes the hash when it asks for approval and traces it (`plan_sha256`, with no plan text in the
+        trace). `HumanGate.approve_plan` receives it, so a real gate can show it to the approver.
+  - [ ] Before the build and again before the review, the workflow recomputes the hash of the plan it is about to use. A
+        mismatch escalates with a fixed reason and never continues. A test changes the plan between approval and build.
+  - [ ] Where the hash is stored for a resumed run (the session state of R3, the issue comment of W5, or the audit row of
+        O1) is decided in the plan and written here. `TODO(AI governance team)` if the answer needs an owner.
+  - [ ] A golden task and an adversarial task (a plan altered after approval). Thresholds are unchanged.
+- **Out of scope:** signing the hash, and any rule about the plan's content (that is G4).
+
+```text
+Read docs/ROADMAP.md item R9 and decision D-04, then app/harness/workflow.py (step 3 and the build loop),
+app/harness/models.py (Plan), app/harness/ports.py (HumanGate), the fakes and tests/app/harness/workflow/.
+Start in plan mode.
+
+Add a canonical content hash of the approved plan, trace it, pass it to approve_plan, and recompute it before the
+build and the review so a changed plan escalates. Do not weaken or reorder any gate, tier, threshold or approval, and
+put no plan text in the trace. Add the golden and adversarial tasks. Update the item status and the work log.
+```
 
 ## M3 · Security: use what exists
 
@@ -866,6 +916,9 @@ tests) plus the sandbox entrypoint. Update the item status and the work log.
   - [ ] The trace and audit payloads never contain secrets or full issue bodies (size-capped, redacted).
         A test proves it. Define retention and read-access controls; capture latency, errors,
         token/premium-request use and cost without storing sensitive prompt or tool payloads.
+- **Consider** (an idea from the [internal-factory comparison](tech/comparisons/INTERNAL_FACTORY.md). It is not a "Done when" box): telemetry reads decisions and never takes part in them.
+  The exporter and the audit write would be best-effort, and a failure would be visible in the run's outcome without
+  changing a decision or letting a step proceed. Write the audit row for a decision before acting on it.
 
 ```text
 Read docs/ROADMAP.md item O1 and decision D-07, app/harness/models.py (TraceEvent, TaskOutcome),
@@ -886,6 +939,9 @@ fake only. Update deployment/terraform/README.md, the item status and the work l
         by reason; premium requests per merge; time from issue to merge.
   - [ ] `docs/METRICS.md` maps each view to the agreed success criteria, and names what we
         can't measure yet.
+- **Consider** (an idea from the [internal-factory comparison](tech/comparisons/INTERNAL_FACTORY.md). It is not a "Done when" box): report the cost of a retry apart from the first attempt,
+  as the number of build iterations after the first, once usage is read from a source the builder cannot influence (see
+  the note on R5).
 
 ```text
 Read docs/ROADMAP.md item O2 and the audit schema from O1. Write BigQuery SQL views
@@ -918,6 +974,8 @@ work log.
   it is not planned yet): a skill change proposed from production traces, as in SkillOpt-Sleep, would arrive only as an
   issue opened by an automation (R8, D-18), for a human to decide. The evidence step for it would be
   [E4](#e4--evidence-for-skill-and-prompt-changes).
+- **See also:** [O6](#o6--a-findings-ledger-with-recurrence-counts) groups the disagreements and reverts captured here into
+  defect classes with recurrence counts. It is not part of this item.
 
 ```text
 Read docs/ROADMAP.md item O3 and decision D-11, nodes/merge_gate.py, policy/risk_tiers.yaml,
@@ -1027,6 +1085,41 @@ work log.
 ```
 
 ---
+
+### O6 · A findings ledger with recurrence counts
+- **Status:** todo · **Priority:** P2 · **Size:** M · **Depends on:** O1, O3 · **Decision:** D-11
+- **Model / effort:** Opus 5.5 · high · **plan first** (a promotion rule decides what binds the agents, so it is policy-shaping)
+- **Why:** [O3](#o3--shadow-the-gate-at-the-next-phase-capture-human-decisions-set-promotion-criteria) turns one
+  disagreement or revert into one draft golden task. It does not say whether the same defect keeps coming back, and a
+  defect that recurs is the evidence for changing what binds the agents (a line in `AGENTS.md`, a tier 3 policy rule or
+  a prompt). The [internal-factory comparison](tech/comparisons/INTERNAL_FACTORY.md) describes a ledger where each open defect or risk is one entry with its mechanism, its evidence
+  and a count of recurrences, so that "recurred" is a recorded fact and not a recollection. This item takes that. A
+  finding is advisory like a scorer result (D-19) and never feeds the merge gate. Do not duplicate O3: O3 captures
+  outcomes and drafts golden tasks, and this item groups what O3 and O4 produce into defect classes.
+- **Done when:**
+  - [ ] A finding has a stable key, a fixed category, a one-line mechanism, the run IDs and policy revisions that
+        evidenced it, and a count of runs it appeared in. It holds no issue body and no model text (the O4 rule).
+  - [ ] Recording an observation of a known finding raises its count and does not create a second entry. A test shows two
+        runs with the same key give one finding with a count of two.
+  - [ ] A report lists open findings by count. It marks which have reached the threshold for review, and says a
+        threshold is a proposal until the owner sets it (Q35).
+  - [ ] A promotion is only ever a normal reviewed pull request (tier 3 where it touches `policy/`, the agent steering
+        files or a prompt) that cites the finding's key. Nothing edits a binding file automatically.
+  - [ ] A resolved finding is closed by a recorded merge that cites it, so a finding that comes back is a new
+        observation of the same key, with the earlier closure kept.
+  - [ ] [Scorers](tech/SCORERS.md) and [`PROMPTS.md`](tech/PROMPTS.md) say that a finding is evidence for a change, never a
+        reason to skip a held-out check (E4).
+- **Out of scope:** any automatic change to a policy file, a prompt or a skill, and any score or finding used as a
+  promotion criterion for phases (that stays with O3 and Q30).
+
+```text
+Read docs/ROADMAP.md item O6, items O3, O4 and E4, decision D-19, docs/tech/SCORERS.md, app/harness/scorers.py and
+the O1 audit schema. Start in plan mode.
+
+Design the findings ledger and its report with a local fake store first. Record the store's home (BigQuery table,
+issues, or a file) in the plan and leave the threshold as TODO(AI governance team). Do not let a finding change a gate,
+a tier, a threshold or a baseline. Update the item status and the work log.
+```
 
 ## M5 · Evals that measure the agents
 
@@ -1224,6 +1317,12 @@ the item status and the work log.
   the Product Owner and AI governance team: the Mission Brief, eval results against the baseline and thresholds, the
   security check report, the reviewer checklist report, open risks, and the runbook's completeness
   (placeholders flagged).
+  The pack is also one immutable bundle, with this format (from the
+  [internal-factory comparison](tech/comparisons/INTERNAL_FACTORY.md)): a machine-readable manifest, a readable report, a
+  SHA-256 of the manifest, and the exact bytes of every attached report, with attachment sizes bounded. A value that
+  cannot be measured is written as unknown, never as zero. The command reads only the files it is given: it fetches no
+  URL, runs no report content and uploads nothing, and publishing the bundle is a separate step. A test shows the
+  manifest digest changes when one attached byte changes.
 
 ```text
 Read docs/ROADMAP.md item W3, policy/golden_workflow.yaml (release stage),
@@ -1346,6 +1445,11 @@ the item status and the work log.
   Dry-run evals cannot show how a model responds to the new wording. Parsing a builder "Problems" section waits
   on R2. The thinking setting has not been run against a real model, so whether each chosen model accepts it with
   structured output is `TODO(verify)`.
+- **Consider** (an idea from the [internal-factory comparison](tech/comparisons/INTERNAL_FACTORY.md). This item stays `done`, and nothing here is decided): a *question* is not a
+  *problem report*. A problem report stops the run and asks a person. A question would park the run without spending an
+  attempt, ask for knowledge, and resume with the answer, but it needs free text to reach a person, and today model
+  text never reaches a reason or a notification. The category-only rule above would have to be kept for the question and
+  the answer would need the input guard. Not planned.
 
 ```text
 Read docs/ROADMAP.md item H4, docs/tech/PROMPTS.md, app/harness/workflow.py, adapters/adk_agents.py,
@@ -1466,7 +1570,11 @@ AGENTS.md. Update the item status and the work log.
         for each (the log is append-only, so a correcting entry, not an edit and not an allowlist).
   - [ ] Decide whether the documentation index (`docs/README.md`) must also list every `docs/tech/` page. If yes, add the
         Scorers and Prompts rows and extend the first test. If no, say why here.
-  - [ ] Both tests sit where `tests/test_layout.py` expects (under `tests/docs/`, under 350 lines), and `docs/CONTRIBUTING.md`
+  - [ ] A third test checks `AGENTS.md`: every `uv run` command it lists under "Commands" must name a tool declared in
+        `pyproject.toml` or a script or test path that exists, and every repository path it cites in backticks must exist. The message names the line and says to fix the line or the file. This comes from the
+        [internal-factory comparison](tech/comparisons/INTERNAL_FACTORY.md), where the operator guidance is held to the same
+        two checks. It checks that a command or a path exists, not that it works or that prose is true.
+  - [ ] The three tests sit where `tests/test_layout.py` expects (under `tests/docs/`, under 350 lines), and `docs/CONTRIBUTING.md`
         says what they check.
 - **Out of scope:** checking that prose is true, status words, or the site. Do not weaken or skip `test_links.py`.
 
@@ -2082,6 +2190,7 @@ These block or shape items above. Ask them in the session with the agent teams n
 | Q32 | Should agents be allowed to file follow-up issues, as Symphony's agents do? If so, how does such an issue stay unrouted until a person labels it? Today no agent has a tool that creates an issue, and the harness ignores an issue with no `agent:*` label. | Nothing yet (see the [Symphony comparison](tech/comparisons/SYMPHONY.md)) | AI governance team, security team |
 | Q33 | Does Vertex AI's prompt optimiser run in an allowed Australian region (`australia-southeast1` or `australia-southeast2`), and with which models? Google's pages list no regions: the data-driven page's examples are `us-central1` and `europe-central2`. It is unknown, not assumed. | Nothing yet (an option for the Curate rung if automatic prompt rewriting is ever wanted; see the [AgentOpt comparison](tech/comparisons/AGENTOPT.md)) | security team, platform team |
 | Q34 | Should Freehand, Microsoft Research's alpha agent harness with no sandbox of its own, be in D1's fallback-builder test drive, only inside the Cloud Run sandbox? It would need a model endpoint in an allowed region, and a ruling on whether a builder counts under the "Google ADK only" rule. | D1 | security team, AI governance team |
+| Q35 | How many recurrences of the same defect class should earn a review of a binding file (`AGENTS.md`, `policy/`, a prompt), and where should the findings ledger live? No threshold or store is chosen. | O6 | AI governance team |
 
 Resolved: Q6's contact is the AI governance team; W2 still needs the actual template and bootstrap access.
 Q13's requester eligibility is any person with repository access; the separate sponsorship question is Q17.

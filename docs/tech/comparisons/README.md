@@ -10,6 +10,7 @@ records where we chose a different design and why.
 | [Symphony](SYMPHONY.md) | OpenAI's Symphony orchestrator post and its `SPEC.md` | The tracker as control plane, dispatch and retries, workspaces, hand-off to review, and what Symphony leaves to each implementation |
 | [Harness engineering](HARNESS_ENGINEERING.md) | OpenAI's "harness engineering" post | Short `AGENTS.md` files, docs as the record, architecture tests, doc-gardening, thin merge gates and autonomy |
 | [AgentOpt](AGENTOPT.md) | Microsoft Research's AgentOpt series: Freehand, SkillOpt, SkillLens, Resource2Skill, EvalOpt and EnvOpt, plus Vertex AI's prompt optimiser | A minimal builder harness, evidence before a skill, prompt or rubric changes, calibrating a judge against people, and why nothing is adopted as a package |
+| [Internal factory](INTERNAL_FACTORY.md) | A private, spec-driven software factory, read in anonymous mode | A spec compiled to a graph, a verdict that names its definition of verified, a findings ledger with recurrence counts, observation versus action, and an immutable evidence bundle |
 
 ## Rules for a comparison page
 

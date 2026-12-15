@@ -252,10 +252,10 @@ The roadmap ([`ROADMAP.md`](ROADMAP.md)) numbers its work. Each code is stable.
 | **H0 to H7** | Hygiene items: the repo guide (H0), CI and repo tidy-up (H1), the generated-project preflight and acceptance test (H2), the agents-cli follow-up (H3), prompts and agent signals (H4), a weekly docs-drift automation (H5), architecture tests with fix messages (H6), and doc-freshness checks (H7). |
 | **I1 … I7** | Agent intake items: request form and parser, connector library, intake agent, authoring, cross-model review, tailoring through comments, hosted trigger. |
 | **M0 … M12** | Milestones (groups of work). M0 makes the gate trustworthy; M8 gets a generated agent ready for the pilot; M9 lets a person request an agent and get a governed PR; M10 builds the delivery process, M11 the platform scope, and M12 pilots them on real work. |
-| **O1 … O5** | Observability: traces and audit, metrics, shadow gate and phase promotion, advisory scorers, scorer calibration from disagreements. |
+| **O1 … O6** | Observability: traces and audit, metrics, shadow gate and phase promotion, advisory scorers, scorer calibration from disagreements, a findings ledger with recurrence counts. |
 | **P0 / P1 / P2** | Priority: before the agent discussion, before the pilot agent, after the pilot. |
-| **Q1 … Q34** | Open questions for this project. See [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md). |
-| **R1 … R8** | Runtime items: GitHub checks and CODEOWNERS, real GitHub client, durable workflow, ingress queue, controls, hardened ADK adapters, reviewer sees the diff, automations. |
+| **Q1 … Q35** | Open questions for this project. See [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md). |
+| **R1 … R9** | Runtime items: GitHub checks and CODEOWNERS, real GitHub client, durable workflow, ingress queue, controls, hardened ADK adapters, reviewer sees the diff, automations, the approved plan pinned by hash. |
 | **S / M / L** (size) | Up to half a day, up to two days, more than two days. |
 | **S1 … S5** | Security items: scanners, Model Armor, new-capability detectors, Copilot environment, supply chain. |
 | **Status words** | `todo`, `doing`, `blocked`, `review`, `done`, `dropped`. |
