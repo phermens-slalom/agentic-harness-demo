@@ -104,7 +104,7 @@ rules on it.
 | **M6** | Golden-workflow coverage | W1–W5 | P1 for W3 (review pack from the ledger) and W5; P2 for the rest. W1 points to CP7 |
 | **M7** | Hygiene | H1, H3–H7 | Any time; H6 is P1 and is absorbed into CP1 |
 | **M8** | Generated agent ready for the pilot | E3, H2, A1–A3 | P1 |
-| **M9** | Agent intake and authoring | I1–I7 | P1 for I1, I2 and I7; P2 for I3 to I6 (authoring tools exist already; the control plane governs what they build). Hosted trigger after R2–R4 |
+| **M9** | Agent intake and authoring | I1–I7 | P1 for I1 and I2; P2 for I3 to I7 (authoring tools exist already; the control plane governs what they build). Hosted trigger (I7) after R2–R4 |
 | **M10** | Delivery process | DP1, DP2, DP3, DP6, DP7, DP8, DP10 | P1 (DP1 done; the rest wait on owner answers Q19 to Q23) |
 | **M11** | Platform scope | DP4, DP5, DP11 | P1 / P2 (DP5 now integrates with Agent Identity and Agent Registry) |
 | **M12** | Pilot on real work | DP9 | P1 (needs M10, M11 and E3) |
@@ -2256,7 +2256,7 @@ implement against fakes. Every path that could widen access must end at a human 
 ```
 
 ### I7 · Hosted trigger
-- **Status:** blocked (R2, R3, R4, Q5, Q17) · **Priority:** P1 · **Size:** M · **Depends on:** I3, I6, R2, R3, R4
+- **Status:** blocked (R2, R3, R4, Q5, Q17) · **Priority:** P2 (it depends on I3 to I6, R3 and R4, which are now P2) · **Size:** M · **Depends on:** I3, I6, R2, R3, R4
 - **Model / effort:** Sonnet 5.5 · high
 - **Why:** Once the prototype works offline, the intake agent has to start when an `AgentRequest` issue is
   opened and run on the harness's runtime, not on someone's machine.
