@@ -6,7 +6,7 @@ anything learned that should change this plan. Never rewrite old entries; correc
 The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
 
 ### 2026-12-15 · Pivot to a governance control plane on Gemini Enterprise (docs and site only, PRs 0 to 4)
-- **Series:** six draft PRs. PR 0 (`pivot/00-foundation`) holds the decisions and the canonical description. PRs 1
+- **Series:** six draft PRs: #20 (PR 0), #23 (PR 1), #22 (PR 2), #24 (PR 3a), #25 (PR 3b) and #21 (PR 4). PR 0 (`pivot/00-foundation`) holds the decisions and the canonical description. PRs 1
   (`pivot/01-roadmap`), 2 (`pivot/02-core-docs`), 3a (`pivot/03a-site-main`), 3b (`pivot/03b-site-story`) and 4
   (`pivot/04-naming-sweep`) branch from it and each owns a separate set of files, so they do not conflict. Merge PR 0
   first, then the rest in any order. Only this entry and the matching changelog entry record the series; no other PR in
