@@ -30,6 +30,7 @@ Sections: [Acronyms](#acronyms) · [Teams and roles](#teams-and-roles) ·
 | **cloud platform** | A generic platform term | The cloud services used by this project; specific services and constraints are described where relevant. |
 | **CMDB** | Configuration management database | A register of systems and their configuration items. Each agent gets an "AI Agent" record. |
 | **CODEOWNERS** | A GitHub file | A list that says which people or teams must review changes to which files. |
+| **DDRR** | Declare, Decide, Record, Reconcile | The four things the control plane does at every stage of the golden workflow: state what must be true as reviewed policy (Declare), check it with plain code and no AI (Decide), write down what was decided and why (Record), and compare what was declared with what is actually live (Reconcile). Vocabulary for the control plane, not a second process. See [Control plane](tech/CONTROL_PLANE.md#ddrr-declare-decide-record-reconcile) (D-20). |
 | **GHAS** | GitHub Advanced Security | A GitHub package with additional security scanning. Licensing and availability remain open questions (Q11). |
 | **GHE.com** | GitHub Enterprise Cloud with data residency | GitHub's enterprise hosting where data stays in a chosen region. |
 | **HCL** | HashiCorp Configuration Language | The language Terraform files are written in. |
@@ -76,20 +77,24 @@ Other team words you will see:
 | Term | Plain English |
 |---|---|
 | **Agent** | An AI program that can use tools and make choices. The harness has agents that plan and review. The generated agent repos hold the agents that the app teams build. |
+| **Agent inventory** | Planned (CP3). One reviewed record per agent: its accountable owner, RACI, risk tier, lane, data classification, allowed models, hosts and tools, eval baseline and region. The control plane's "fleet logbook". |
 | **AgentRequest** | A GitHub issue, raised with the issue form, that asks for a new agent. The harness turns it into an untrusted draft (a Mission Brief, a review-only spec and a list of missing fields). A draft grants nothing. |
 | **Allowed regions** | `australia-southeast1` (Sydney) and `australia-southeast2` (Melbourne), listed in [`policy/residency.yaml`](../policy/residency.yaml). |
 | **Baseline** | The last accepted eval results. A new PR may not do worse than it. |
 | **Build stage / Verify stage** | Build: an agent writes the change. Verify: checks and a review decide if it can merge. |
 | **Classification** | A label for how sensitive an agent is. TODO: UNCONFIRMED the list of values; the example uses `internal`. |
 | **Connector library** | Planned (I2). A fixed, reviewed set of ways for generated agents to reach other systems. Anything outside it goes to a person. |
+| **Control plane** | The part of this repo that governs agents, whoever built them: policy as code, the deterministic gates, RACI and risk tiers, the advisory scorers, and the planned evidence ledger, agent inventory, reconciler and governance metrics. It never depends on the implementation plane. Proposed (D-20); see [Control plane](tech/CONTROL_PLANE.md). |
 | **Coverage / Quality** | Two required checks in generated repos. Coverage enforces a minimum share of agent code run by tests (80% to start). Quality runs the style, complexity and type checks. |
 | **Delivery process** | The path a person follows from idea to production, in lanes, with exit requirements. It sits on top of the harness. Proposed; see [`DELIVERY.md`](DELIVERY.md). |
 | **Demo-ready** | The Prototype exit: the agent runs in the sandbox against synthetic data, works through the main cases of the drafted golden data set, and the hypotheses are visible. A recorded demo is the evidence. Not secure, reviewed or connected to real systems. |
 | **Division** | The business area that owns an agent. |
+| **Drift** | A difference between what was declared (the agent inventory, `policy/`) and what is actually live in Agent Registry or Agent Gateway. Reconcile looks for it; finding it opens an issue (planned, CP5). |
 | **Dry-run eval** | An eval that uses scripted fakes. It is free and fast. |
 | **Egress host** | A website or service that an agent is allowed to call out to. The spec lists exact host names only. |
 | **Escalate** | Stop and hand the task to a person. |
 | **Evals** | Tests of how an AI behaves (not just whether code runs). |
+| **Evidence ledger** | Planned (CP2). An insert-only store of evidence records: what was decided, at which stage, on what evidence, against which policy commit. Nothing in it is edited or deleted; a correction is a new record. No secrets or full issue bodies. |
 | **Exit requirement** | What must be true before work leaves a lane. Each one is enforced by an existing control, or marked Not built with its roadmap ID. |
 | **Generated agent / agent repo** | A new repo the harness creates from `agent-template/` for one agent. |
 | **Global endpoint** | A cloud address with no fixed location. Never allowed. |
@@ -99,6 +104,7 @@ Other team words you will see:
 | **Golden workflow** | The harness's standard path for taking an agent live. It has eight stages: frame, register, provision, connect, build, verify, release, operate. Defined in [`policy/golden_workflow.yaml`](../policy/golden_workflow.yaml). |
 | **Harness** | This repo. It wraps AI agents in rules, checks and approvals so that they can build software safely. |
 | **Holdout** | Secret test cases the coding agent never sees. Described in the template; the runner is still to be built (E3). |
+| **Implementation plane** | One reference way to build agents: the bootstrap CLI, `agent-template/`, the issue-to-merge workflow, the triage, plan and review agents, the builders, the intake agent and automations. It sends evidence to the control plane and asks it for decisions. Proposed (D-20). |
 | **Intake agent** | Planned (M9). An agent that would interview the requester on the issue and open a PR for the agent they need. It only raises PRs and never approves or merges. |
 | **Issue-to-merge loop** | The part of the harness that turns a GitHub issue into a merged change. It covers the Build and Verify stages only. |
 | **Landing zone** | The ready-made cloud setup that new projects are placed in. Referred to for WIF and for provisioning. |
@@ -116,6 +122,7 @@ Other team words you will see:
 | **Plan approval** | A person approves the plan before the builder starts. |
 | **Preflight** | The first job in a generated repo's checks. It inspects a candidate checkout without running it, using trusted code from the base revision. A tripwire, not a sandbox. |
 | **Provision** | Create the cloud project and its settings for an agent. |
+| **Reconcile** | The fourth DDRR verb. Read-only comparison of what was declared with what is live in Agent Registry and Agent Gateway. Drift opens an issue through an automation; Reconcile never fixes anything itself. Planned (CP5). |
 | **Registry entry** | A record for each allowed egress host in the Agent Registry. |
 | **Required checks** | Six automatic checks every agent PR must pass: `lint`, `tests`, `coverage`, `quality`, `evals_no_regression`, `secret_scan`. |
 | **Residency (data residency)** | Keeping data and AI processing inside allowed places. Here: Australian regions only. |
@@ -125,6 +132,7 @@ Other team words you will see:
 | **Spec (`spec.yaml`)** | A small file with the facts the bootstrap needs: name, division, owner, sponsor, classification, description, and optional location, environments and egress hosts. |
 | **Sponsor** | The business person who backs an agent. |
 | **Stage** | One step of the golden workflow. |
+| **Stage-gate engine** | Planned (CP4, D-22). Deterministic gate decisions for every stage of the golden workflow, not only Verify. The merge gate stays exactly as it is, as the Verify stage's decision. |
 | **Threshold** | A pass mark for an eval. The business owner sets it, not the builders. |
 | **Tier** | How risky a change is. Tier 1 is low (tests and docs). Tier 2 is the default. Tier 3 is high (controls, Terraform, IAM, production, sensitive areas, agent instructions). |
 | **TODO(owner)** | A marker for a decision that needs an accountable role or owner. Do not guess; keep it unresolved until assigned. |
@@ -213,11 +221,15 @@ The **merge gate** ([`merge_gate.py`](../app/harness/nodes/merge_gate.py)) is pl
 
 | Term | Plain English |
 |---|---|
-| **Agent Gateway / Agent Registry** | Cloud platform services for controlling and recording which hosts an agent may call. |
-| **Agent Runtime** | Where deployed agents run on the chosen cloud platform. The deployment target in the template. |
+| **Agent Gateway** | Google's entry and exit point for agent traffic on Gemini Enterprise Agent Platform. It applies IAM and semantic governance policies and Model Armor screening, and has an audit-only (dry-run) mode. The "toll gates" of the fleet metaphor. |
+| **Agent Identity** | Google's identity for each agent: a strongly attested, cryptographic SPIFFE ID with its own certificate, used for authentication, access control and auditing. The "number plates". |
+| **Agent Registry** | Google's central directory of approved agents, tools, MCP servers and endpoints. An IAM access policy can only point at something registered. The "vehicle register". |
+| **Agent Runtime** | Google's managed runtime for deployed agents on Gemini Enterprise Agent Platform (formerly Vertex AI Agent Engine). The deployment target in the template. |
 | **AI Studio key** | A simple API key for Gemini. Allowed for local development only (`HARNESS_ENV=local`). |
-| **Antigravity / Gemini CLI** | Google coding-agent tools named as options for the optional sandbox. |
+| **Antigravity** | Google's agentic development tool: a desktop app, a CLI and IDE extensions, managed under Gemini Enterprise (sandboxing, web and MCP access, audit logging). A candidate builder beside Copilot (D-23); its Australian residency is not confirmed (Q36). |
 | **Check run** | A single status line on a PR. |
+| **Cloud Audit Logs** | Google Cloud's audit trail. Agent Platform writes Admin Activity (always on), Data Access (must be switched on) and System Event logs. Planned to be joined to the evidence ledger (CP6). |
+| **Cloud Logging** | Google Cloud's log store. Gemini Enterprise writes its usage audit logs there. Planned to be brought into BigQuery (CP6). |
 | **cloud platform module** | A Terraform module for cloud resources. |
 | **Cloud Run** | Google Cloud's service for running containers. The roadmap proposes it to host the harness (not yet agreed). |
 | **Cloud SQL / Cloud Tasks / Cloud Trace / BigQuery** | Google Cloud database, task queue, tracing and data warehouse. Proposed in the roadmap; none are built. |
@@ -227,12 +239,16 @@ The **merge gate** ([`merge_gate.py`](../app/harness/nodes/merge_gate.py)) is pl
 | **External process orchestrator** | A proposed category of tool (D-17) that would run the delivery process as long-lived cases mixing agents, APIs and people, with human tasks, SLAs and an audit trail. The harness supplies evidence and decisions and GitHub enforces merges. W5 keeps a port ready. No product or adoption decision is recorded. See Q21. |
 | **Firewall allowlist (Copilot)** | A list of hosts Copilot may reach. Set in GitHub settings, not in a repo file. |
 | **Gemini** | Google's AI models, used for triage, planning and review. |
+| **Gemini CLI** | A Google coding-agent tool named as an option for the optional sandbox builder. |
+| **Gemini Enterprise** | Google's enterprise app where people discover, create, share and run agents, with an admin console for licences, security, observability and usage. The control plane sits on top of it (D-20, D-21). |
+| **Gemini Enterprise Agent Platform** | Google's platform for building, scaling, governing and optimising agents (Agent Platform for short), the evolution of Vertex AI. Its governance products include Agent Identity, Agent Registry, Agent Gateway, IAM access policies and Model Armor. |
 | **GitHub Copilot coding agent** | GitHub's AI that takes an issue and opens a PR. The default builder. |
+| **IAM access policies** | Google Cloud policies that grant an agent identity access to platform APIs and registered destinations. Anything not granted is denied. Planned to be generated from the agent inventory and `policy/capabilities.yaml` (CP7). |
 | **memory service** | An optional service whose regional availability remains unconfirmed. |
 | **Ruleset / branch protection** | GitHub rules that block merges until checks pass. Planned (R1). |
 | **Secret Manager** | Google Cloud's store for secrets. |
 | **Terraform** | A tool that sets up cloud resources from text files. |
-| **Vertex AI** | Google Cloud's service for running models in a chosen region. |
+| **Vertex AI** | Google Cloud's former name for its AI platform, now part of Gemini Enterprise Agent Platform (April 2026). Some code, settings and pages still use the old name. |
 | **`workload-infrastructure` repository** | An illustrative repository name only. The actual repository and layout remain unconfirmed (Q12). |
 
 ---
@@ -244,7 +260,8 @@ The roadmap ([`ROADMAP.md`](ROADMAP.md)) numbers its work. Each code is stable.
 | Code | Plain English |
 |---|---|
 | **A1 … A3** | Generated-agent items: authorisation boundary, telemetry, governed skill. |
-| **D-01 … D-19** | Decisions. Short design choices with a reason and an owner. See [`DECISIONS.md`](DECISIONS.md). |
+| **CP1 … CP7** | Control plane MVP items: package boundary, evidence schema and ledger, agent inventory, stage-gate engine, reconciler, platform evidence ingestion, gateway and access policy as code. |
+| **D-01 … D-23** | Decisions. Short design choices with a reason and an owner. See [`DECISIONS.md`](DECISIONS.md). |
 | **D1** | Builder residency (not the same as the `D-` decisions). |
 | **DP1 … DP11** | Delivery-process items in M10 to M12: this documentation (DP1), lane and standards policy files, the `lane` CLI, a spec-gap skill, the E2 priority change, the D-16 policy change, the lane-exit contract, a multi-agent template variant, identity integration, the runtime invocation contract, and the pilot. Not the same as the `P0 / P1 / P2` priorities. |
 | **E1 … E4** | Evals: live replay, reviewer defects, real template evals, evidence for skill and prompt changes. |
@@ -254,7 +271,7 @@ The roadmap ([`ROADMAP.md`](ROADMAP.md)) numbers its work. Each code is stable.
 | **M0 … M12** | Milestones (groups of work). M0 makes the gate trustworthy; M8 gets a generated agent ready for the pilot; M9 lets a person request an agent and get a governed PR; M10 builds the delivery process, M11 the platform scope, and M12 pilots them on real work. |
 | **O1 … O6** | Observability: traces and audit, metrics, shadow gate and phase promotion, advisory scorers, scorer calibration from disagreements, a findings ledger with recurrence counts. |
 | **P0 / P1 / P2** | Priority: before the agent discussion, before the pilot agent, after the pilot. |
-| **Q1 … Q35** | Open questions for this project. See [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md). |
+| **Q1 … Q40** | Open questions for this project. See [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md). |
 | **R1 … R9** | Runtime items: GitHub checks and CODEOWNERS, real GitHub client, durable workflow, ingress queue, controls, hardened ADK adapters, reviewer sees the diff, automations, the approved plan pinned by hash. |
 | **S / M / L** (size) | Up to half a day, up to two days, more than two days. |
 | **S1 … S5** | Security items: scanners, Model Armor, new-capability detectors, Copilot environment, supply chain. |

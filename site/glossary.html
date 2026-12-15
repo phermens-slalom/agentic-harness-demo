@@ -34,6 +34,7 @@
       <a href="index.html#architecture">Architecture</a>
       <a href="index.html#safety">Safety</a>
       <a href="index.html#status">Status</a>
+      <a href="story.html">Story</a>
       <a href="roadmap.html">Roadmap</a>
       <a href="glossary.html" aria-current="page">Glossary</a>
       <a href="index.html#start">Get started</a>
@@ -70,6 +71,7 @@
 <tr><td><strong>cloud platform</strong></td><td>A generic platform term</td><td>The cloud services used by this project; specific services and constraints are described where relevant.</td></tr>
 <tr><td><strong>CMDB</strong></td><td>Configuration management database</td><td>A register of systems and their configuration items. Each agent gets an &quot;AI Agent&quot; record.</td></tr>
 <tr><td><strong>CODEOWNERS</strong></td><td>A GitHub file</td><td>A list that says which people or teams must review changes to which files.</td></tr>
+<tr><td><strong>DDRR</strong></td><td>Declare, Decide, Record, Reconcile</td><td>The four things the control plane does at every stage of the golden workflow: state what must be true as reviewed policy (Declare), check it with plain code and no AI (Decide), write down what was decided and why (Record), and compare what was declared with what is actually live (Reconcile). Vocabulary for the control plane, not a second process. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/CONTROL_PLANE.md">Control plane</a> (D-20).</td></tr>
 <tr><td><strong>GHAS</strong></td><td>GitHub Advanced Security</td><td>A GitHub package with additional security scanning. Licensing and availability remain open questions (Q11).</td></tr>
 <tr><td><strong>GHE.com</strong></td><td>GitHub Enterprise Cloud with data residency</td><td>GitHub&#x27;s enterprise hosting where data stays in a chosen region.</td></tr>
 <tr><td><strong>HCL</strong></td><td>HashiCorp Configuration Language</td><td>The language Terraform files are written in.</td></tr>
@@ -106,20 +108,24 @@
 <section class="gl-sec" id="core-ideas"><h2>Core ideas</h2>
 <div class="table-scroll"><table class="gl" data-cols="2"><thead><tr><th>Term</th><th>Plain English</th></tr></thead><tbody>
 <tr><td><strong>Agent</strong></td><td>An AI program that can use tools and make choices. The harness has agents that plan and review. The generated agent repos hold the agents that the app teams build.</td></tr>
+<tr><td><strong>Agent inventory</strong></td><td>Planned (CP3). One reviewed record per agent: its accountable owner, RACI, risk tier, lane, data classification, allowed models, hosts and tools, eval baseline and region. The control plane&#x27;s &quot;fleet logbook&quot;.</td></tr>
 <tr><td><strong>AgentRequest</strong></td><td>A GitHub issue, raised with the issue form, that asks for a new agent. The harness turns it into an untrusted draft (a Mission Brief, a review-only spec and a list of missing fields). A draft grants nothing.</td></tr>
 <tr><td><strong>Allowed regions</strong></td><td><code>australia-southeast1</code> (Sydney) and <code>australia-southeast2</code> (Melbourne), listed in <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/policy/residency.yaml"><code>policy/residency.yaml</code></a>.</td></tr>
 <tr><td><strong>Baseline</strong></td><td>The last accepted eval results. A new PR may not do worse than it.</td></tr>
 <tr><td><strong>Build stage / Verify stage</strong></td><td>Build: an agent writes the change. Verify: checks and a review decide if it can merge.</td></tr>
 <tr><td><strong>Classification</strong></td><td>A label for how sensitive an agent is. To be validated: the list of values; the example uses <code>internal</code>.</td></tr>
 <tr><td><strong>Connector library</strong></td><td>Planned (I2). A fixed, reviewed set of ways for generated agents to reach other systems. Anything outside it goes to a person.</td></tr>
+<tr><td><strong>Control plane</strong></td><td>The part of this repo that governs agents, whoever built them: policy as code, the deterministic gates, RACI and risk tiers, the advisory scorers, and the planned evidence ledger, agent inventory, reconciler and governance metrics. It never depends on the implementation plane. Proposed (D-20); see <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/CONTROL_PLANE.md">Control plane</a>.</td></tr>
 <tr><td><strong>Coverage / Quality</strong></td><td>Two required checks in generated repos. Coverage enforces a minimum share of agent code run by tests (80% to start). Quality runs the style, complexity and type checks.</td></tr>
 <tr><td><strong>Delivery process</strong></td><td>The path a person follows from idea to production, in lanes, with exit requirements. It sits on top of the harness. Proposed; see <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/DELIVERY.md"><code>DELIVERY.md</code></a>.</td></tr>
 <tr><td><strong>Demo-ready</strong></td><td>The Prototype exit: the agent runs in the sandbox against synthetic data, works through the main cases of the drafted golden data set, and the hypotheses are visible. A recorded demo is the evidence. Not secure, reviewed or connected to real systems.</td></tr>
 <tr><td><strong>Division</strong></td><td>The business area that owns an agent.</td></tr>
+<tr><td><strong>Drift</strong></td><td>A difference between what was declared (the agent inventory, <code>policy/</code>) and what is actually live in Agent Registry or Agent Gateway. Reconcile looks for it; finding it opens an issue (planned, CP5).</td></tr>
 <tr><td><strong>Dry-run eval</strong></td><td>An eval that uses scripted fakes. It is free and fast.</td></tr>
 <tr><td><strong>Egress host</strong></td><td>A website or service that an agent is allowed to call out to. The spec lists exact host names only.</td></tr>
 <tr><td><strong>Escalate</strong></td><td>Stop and hand the task to a person.</td></tr>
 <tr><td><strong>Evals</strong></td><td>Tests of how an AI behaves (not just whether code runs).</td></tr>
+<tr><td><strong>Evidence ledger</strong></td><td>Planned (CP2). An insert-only store of evidence records: what was decided, at which stage, on what evidence, against which policy commit. Nothing in it is edited or deleted; a correction is a new record. No secrets or full issue bodies.</td></tr>
 <tr><td><strong>Exit requirement</strong></td><td>What must be true before work leaves a lane. Each one is enforced by an existing control, or marked Not built with its roadmap ID.</td></tr>
 <tr><td><strong>Generated agent / agent repo</strong></td><td>A new repo the harness creates from <code>agent-template/</code> for one agent.</td></tr>
 <tr><td><strong>Global endpoint</strong></td><td>A cloud address with no fixed location. Never allowed.</td></tr>
@@ -129,6 +135,7 @@
 <tr><td><strong>Golden workflow</strong></td><td>The harness&#x27;s standard path for taking an agent live. It has eight stages: frame, register, provision, connect, build, verify, release, operate. Defined in <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/policy/golden_workflow.yaml"><code>policy/golden_workflow.yaml</code></a>.</td></tr>
 <tr><td><strong>Harness</strong></td><td>This repo. It wraps AI agents in rules, checks and approvals so that they can build software safely.</td></tr>
 <tr><td><strong>Holdout</strong></td><td>Secret test cases the coding agent never sees. Described in the template; the runner is still to be built (E3).</td></tr>
+<tr><td><strong>Implementation plane</strong></td><td>One reference way to build agents: the bootstrap CLI, <code>agent-template/</code>, the issue-to-merge workflow, the triage, plan and review agents, the builders, the intake agent and automations. It sends evidence to the control plane and asks it for decisions. Proposed (D-20).</td></tr>
 <tr><td><strong>Intake agent</strong></td><td>Planned (M9). An agent that would interview the requester on the issue and open a PR for the agent they need. It only raises PRs and never approves or merges.</td></tr>
 <tr><td><strong>Issue-to-merge loop</strong></td><td>The part of the harness that turns a GitHub issue into a merged change. It covers the Build and Verify stages only.</td></tr>
 <tr><td><strong>Landing zone</strong></td><td>The ready-made cloud setup that new projects are placed in. Referred to for WIF and for provisioning.</td></tr>
@@ -146,6 +153,7 @@
 <tr><td><strong>Plan approval</strong></td><td>A person approves the plan before the builder starts.</td></tr>
 <tr><td><strong>Preflight</strong></td><td>The first job in a generated repo&#x27;s checks. It inspects a candidate checkout without running it, using trusted code from the base revision. A tripwire, not a sandbox.</td></tr>
 <tr><td><strong>Provision</strong></td><td>Create the cloud project and its settings for an agent.</td></tr>
+<tr><td><strong>Reconcile</strong></td><td>The fourth DDRR verb. Read-only comparison of what was declared with what is live in Agent Registry and Agent Gateway. Drift opens an issue through an automation; Reconcile never fixes anything itself. Planned (CP5).</td></tr>
 <tr><td><strong>Registry entry</strong></td><td>A record for each allowed egress host in the Agent Registry.</td></tr>
 <tr><td><strong>Required checks</strong></td><td>Six automatic checks every agent PR must pass: <code>lint</code>, <code>tests</code>, <code>coverage</code>, <code>quality</code>, <code>evals_no_regression</code>, <code>secret_scan</code>.</td></tr>
 <tr><td><strong>Residency (data residency)</strong></td><td>Keeping data and AI processing inside allowed places. Here: Australian regions only.</td></tr>
@@ -155,6 +163,7 @@
 <tr><td><strong>Spec (<code>spec.yaml</code>)</strong></td><td>A small file with the facts the bootstrap needs: name, division, owner, sponsor, classification, description, and optional location, environments and egress hosts.</td></tr>
 <tr><td><strong>Sponsor</strong></td><td>The business person who backs an agent.</td></tr>
 <tr><td><strong>Stage</strong></td><td>One step of the golden workflow.</td></tr>
+<tr><td><strong>Stage-gate engine</strong></td><td>Planned (CP4, D-22). Deterministic gate decisions for every stage of the golden workflow, not only Verify. The merge gate stays exactly as it is, as the Verify stage&#x27;s decision.</td></tr>
 <tr><td><strong>Threshold</strong></td><td>A pass mark for an eval. The business owner sets it, not the builders.</td></tr>
 <tr><td><strong>Tier</strong></td><td>How risky a change is. Tier 1 is low (tests and docs). Tier 2 is the default. Tier 3 is high (controls, Terraform, IAM, production, sensitive areas, agent instructions).</td></tr>
 <tr><td><strong>TODO(owner)</strong></td><td>A marker for a decision that needs an accountable role or owner. Do not guess; keep it unresolved until assigned.</td></tr>
@@ -228,11 +237,15 @@
 </section>
 <section class="gl-sec" id="google-and-github-products"><h2>Google and GitHub products</h2>
 <div class="table-scroll"><table class="gl" data-cols="2"><thead><tr><th>Term</th><th>Plain English</th></tr></thead><tbody>
-<tr><td><strong>Agent Gateway / Agent Registry</strong></td><td>Cloud platform services for controlling and recording which hosts an agent may call.</td></tr>
-<tr><td><strong>Agent Runtime</strong></td><td>Where deployed agents run on the chosen cloud platform. The deployment target in the template.</td></tr>
+<tr><td><strong>Agent Gateway</strong></td><td>Google&#x27;s entry and exit point for agent traffic on Gemini Enterprise Agent Platform. It applies IAM and semantic governance policies and Model Armor screening, and has an audit-only (dry-run) mode. The &quot;toll gates&quot; of the fleet metaphor.</td></tr>
+<tr><td><strong>Agent Identity</strong></td><td>Google&#x27;s identity for each agent: a strongly attested, cryptographic SPIFFE ID with its own certificate, used for authentication, access control and auditing. The &quot;number plates&quot;.</td></tr>
+<tr><td><strong>Agent Registry</strong></td><td>Google&#x27;s central directory of approved agents, tools, MCP servers and endpoints. An IAM access policy can only point at something registered. The &quot;vehicle register&quot;.</td></tr>
+<tr><td><strong>Agent Runtime</strong></td><td>Google&#x27;s managed runtime for deployed agents on Gemini Enterprise Agent Platform (formerly Vertex AI Agent Engine). The deployment target in the template.</td></tr>
 <tr><td><strong>AI Studio key</strong></td><td>A simple API key for Gemini. Allowed for local development only (<code>HARNESS_ENV=local</code>).</td></tr>
-<tr><td><strong>Antigravity / Gemini CLI</strong></td><td>Google coding-agent tools named as options for the optional sandbox.</td></tr>
+<tr><td><strong>Antigravity</strong></td><td>Google&#x27;s agentic development tool: a desktop app, a CLI and IDE extensions, managed under Gemini Enterprise (sandboxing, web and MCP access, audit logging). A candidate builder beside Copilot (D-23); its Australian residency is not confirmed (Q36).</td></tr>
 <tr><td><strong>Check run</strong></td><td>A single status line on a PR.</td></tr>
+<tr><td><strong>Cloud Audit Logs</strong></td><td>Google Cloud&#x27;s audit trail. Agent Platform writes Admin Activity (always on), Data Access (must be switched on) and System Event logs. Planned to be joined to the evidence ledger (CP6).</td></tr>
+<tr><td><strong>Cloud Logging</strong></td><td>Google Cloud&#x27;s log store. Gemini Enterprise writes its usage audit logs there. Planned to be brought into BigQuery (CP6).</td></tr>
 <tr><td><strong>cloud platform module</strong></td><td>A Terraform module for cloud resources.</td></tr>
 <tr><td><strong>Cloud Run</strong></td><td>Google Cloud&#x27;s service for running containers. The roadmap proposes it to host the harness (not yet agreed).</td></tr>
 <tr><td><strong>Cloud SQL / Cloud Tasks / Cloud Trace / BigQuery</strong></td><td>Google Cloud database, task queue, tracing and data warehouse. Proposed in the roadmap; none are built.</td></tr>
@@ -242,12 +255,16 @@
 <tr><td><strong>External process orchestrator</strong></td><td>A proposed category of tool (D-17) that would run the delivery process as long-lived cases mixing agents, APIs and people, with human tasks, SLAs and an audit trail. The harness supplies evidence and decisions and GitHub enforces merges. W5 keeps a port ready. No product or adoption decision is recorded. See Q21.</td></tr>
 <tr><td><strong>Firewall allowlist (Copilot)</strong></td><td>A list of hosts Copilot may reach. Set in GitHub settings, not in a repo file.</td></tr>
 <tr><td><strong>Gemini</strong></td><td>Google&#x27;s AI models, used for triage, planning and review.</td></tr>
+<tr><td><strong>Gemini CLI</strong></td><td>A Google coding-agent tool named as an option for the optional sandbox builder.</td></tr>
+<tr><td><strong>Gemini Enterprise</strong></td><td>Google&#x27;s enterprise app where people discover, create, share and run agents, with an admin console for licences, security, observability and usage. The control plane sits on top of it (D-20, D-21).</td></tr>
+<tr><td><strong>Gemini Enterprise Agent Platform</strong></td><td>Google&#x27;s platform for building, scaling, governing and optimising agents (Agent Platform for short), the evolution of Vertex AI. Its governance products include Agent Identity, Agent Registry, Agent Gateway, IAM access policies and Model Armor.</td></tr>
 <tr><td><strong>GitHub Copilot coding agent</strong></td><td>GitHub&#x27;s AI that takes an issue and opens a PR. The default builder.</td></tr>
+<tr><td><strong>IAM access policies</strong></td><td>Google Cloud policies that grant an agent identity access to platform APIs and registered destinations. Anything not granted is denied. Planned to be generated from the agent inventory and <code>policy/capabilities.yaml</code> (CP7).</td></tr>
 <tr><td><strong>memory service</strong></td><td>An optional service whose regional availability is still to be validated.</td></tr>
 <tr><td><strong>Ruleset / branch protection</strong></td><td>GitHub rules that block merges until checks pass. Planned (R1).</td></tr>
 <tr><td><strong>Secret Manager</strong></td><td>Google Cloud&#x27;s store for secrets.</td></tr>
 <tr><td><strong>Terraform</strong></td><td>A tool that sets up cloud resources from text files.</td></tr>
-<tr><td><strong>Vertex AI</strong></td><td>Google Cloud&#x27;s service for running models in a chosen region.</td></tr>
+<tr><td><strong>Vertex AI</strong></td><td>Google Cloud&#x27;s former name for its AI platform, now part of Gemini Enterprise Agent Platform (April 2026). Some code, settings and pages still use the old name.</td></tr>
 <tr><td><strong><code>workload-infrastructure</code> repository</strong></td><td>An illustrative repository name only. The actual repository and layout are still to be validated (Q12).</td></tr>
 </tbody></table></div>
 </section>
@@ -255,7 +272,8 @@
 <p>The roadmap (<a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/ROADMAP.md"><code>ROADMAP.md</code></a>) numbers its work. Each code is stable.</p>
 <div class="table-scroll"><table class="gl" data-cols="2"><thead><tr><th>Code</th><th>Plain English</th></tr></thead><tbody>
 <tr><td><strong>A1 … A3</strong></td><td>Generated-agent items: authorisation boundary, telemetry, governed skill.</td></tr>
-<tr><td><strong>D-01 … D-19</strong></td><td>Decisions. Short design choices with a reason and an owner. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/DECISIONS.md"><code>DECISIONS.md</code></a>.</td></tr>
+<tr><td><strong>CP1 … CP7</strong></td><td>Control plane MVP items: package boundary, evidence schema and ledger, agent inventory, stage-gate engine, reconciler, platform evidence ingestion, gateway and access policy as code.</td></tr>
+<tr><td><strong>D-01 … D-23</strong></td><td>Decisions. Short design choices with a reason and an owner. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/DECISIONS.md"><code>DECISIONS.md</code></a>.</td></tr>
 <tr><td><strong>D1</strong></td><td>Builder residency (not the same as the <code>D-</code> decisions).</td></tr>
 <tr><td><strong>DP1 … DP11</strong></td><td>Delivery-process items in M10 to M12: this documentation (DP1), lane and standards policy files, the <code>lane</code> CLI, a spec-gap skill, the E2 priority change, the D-16 policy change, the lane-exit contract, a multi-agent template variant, identity integration, the runtime invocation contract, and the pilot. Not the same as the <code>P0 / P1 / P2</code> priorities.</td></tr>
 <tr><td><strong>E1 … E4</strong></td><td>Evals: live replay, reviewer defects, real template evals, evidence for skill and prompt changes.</td></tr>
@@ -265,7 +283,7 @@
 <tr><td><strong>M0 … M12</strong></td><td>Milestones (groups of work). M0 makes the gate trustworthy; M8 gets a generated agent ready for the pilot; M9 lets a person request an agent and get a governed PR; M10 builds the delivery process, M11 the platform scope, and M12 pilots them on real work.</td></tr>
 <tr><td><strong>O1 … O6</strong></td><td>Observability: traces and audit, metrics, shadow gate and phase promotion, advisory scorers, scorer calibration from disagreements, a findings ledger with recurrence counts.</td></tr>
 <tr><td><strong>P0 / P1 / P2</strong></td><td>Priority: before the agent discussion, before the pilot agent, after the pilot.</td></tr>
-<tr><td><strong>Q1 … Q35</strong></td><td>Open questions for this project. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/OPEN_QUESTIONS.md"><code>OPEN_QUESTIONS.md</code></a>.</td></tr>
+<tr><td><strong>Q1 … Q40</strong></td><td>Open questions for this project. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/OPEN_QUESTIONS.md"><code>OPEN_QUESTIONS.md</code></a>.</td></tr>
 <tr><td><strong>R1 … R9</strong></td><td>Runtime items: GitHub checks and CODEOWNERS, real GitHub client, durable workflow, ingress queue, controls, hardened ADK adapters, reviewer sees the diff, automations, the approved plan pinned by hash.</td></tr>
 <tr><td><strong>S / M / L</strong> (size)</td><td>Up to half a day, up to two days, more than two days.</td></tr>
 <tr><td><strong>S1 … S5</strong></td><td>Security items: scanners, Model Armor, new-capability detectors, Copilot environment, supply chain.</td></tr>
