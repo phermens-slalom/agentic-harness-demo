@@ -2,12 +2,18 @@
 
 Start here. Pick the path that matches why you are reading.
 
+This repo is becoming a governance control plane on top of Gemini Enterprise, built with ADK. Its three pillars
+are governance, observability, and auditability and accountability. The split into a control plane and an
+implementation plane is **proposed** (D-20 to D-23), and no code has moved yet. The canonical description is
+[Control plane](tech/CONTROL_PLANE.md). The other docs summarise it and link back to it.
+
 ## Reading paths
 
 | You are... | Read in this order |
 |---|---|
-| New and want the big picture | [Vision](VISION.md) → [Delivery process](DELIVERY.md) → [Examples](EXAMPLES.md) → [Glossary](GLOSSARY.md) |
+| New and want the big picture | [Vision](VISION.md) → [Control plane](tech/CONTROL_PLANE.md) → [Delivery process](DELIVERY.md) → [Examples](EXAMPLES.md) → [Glossary](GLOSSARY.md) |
 | A developer who wants to run it | [Getting started](GETTING_STARTED.md) → [Architecture](ARCHITECTURE.md) → [Contributing](CONTRIBUTING.md) |
+| Wants to know how governance, evidence and Google's platform fit together | [Control plane](tech/CONTROL_PLANE.md) → [Architecture](ARCHITECTURE.md) → [Decisions](DECISIONS.md) (D-20 to D-23) |
 | A reviewer or approver | [Vision](VISION.md) → [Personas](PERSONAS.md) → [Security](SECURITY.md) → [Decisions](DECISIONS.md) → [Open questions](OPEN_QUESTIONS.md) |
 | Looking for what is done and what is next | [Roadmap](ROADMAP.md) → [Changelog](CHANGELOG.md) → [Open questions](OPEN_QUESTIONS.md) |
 | Stuck | [FAQ](FAQ.md) |
@@ -19,10 +25,10 @@ Broad documents about the project as a whole. They live in this folder.
 
 | Document | What it is |
 |---|---|
-| [Vision](VISION.md) | The short summary: what the repo is for and what each folder holds |
-| [Delivery process](DELIVERY.md) | The proposed lanes from idea to production, their exit requirements and what enforces them, a proposed lane-aware RACI, reliability and standards |
+| [Vision](VISION.md) | The short summary: the control plane idea, the three layers, the stage × DDRR matrix, what the repo is for and what each folder holds |
+| [Delivery process](DELIVERY.md) | The proposed lanes from idea to production (the human journey that the control plane governs), their exit requirements and what enforces them, a proposed lane-aware RACI, reliability and standards |
 | [Personas](PERSONAS.md) | Who works in which lane, how they come in, and what they raise or approve |
-| [Architecture](ARCHITECTURE.md) | A technical breakdown in three levels (context, containers, components) |
+| [Architecture](ARCHITECTURE.md) | The two planes and the contract between them, then a technical breakdown in three levels (context, containers, components) |
 | [Examples](EXAMPLES.md) | Worked examples using insurance metaphors |
 | [Glossary](GLOSSARY.md) | Acronyms, roles, terms and roadmap codes in plain English |
 | [Getting started](GETTING_STARTED.md) | Install, run, test and try the bootstrap |
@@ -32,7 +38,7 @@ Broad documents about the project as a whole. They live in this folder.
 | [Open questions](OPEN_QUESTIONS.md) | What is blocked or unknown, and who owns the answer |
 | [FAQ](FAQ.md) | Common questions and fixes |
 | [Changelog](CHANGELOG.md) | What changed, by date, and the design choices behind the first version |
-| [Roadmap](ROADMAP.md) | The full backlog, decisions and acceptance criteria (the source of truth) |
+| [Roadmap](ROADMAP.md) | The full backlog, decisions and acceptance criteria (the source of truth), including the control plane milestone (CP1 to CP7) |
 | [Work log](WORKLOG.md) | The append-only log of what each PR changed and what was learned |
 
 ## Technical docs
