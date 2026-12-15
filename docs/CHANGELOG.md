@@ -8,8 +8,10 @@ attested releases are planned (S5).
 
 ## 2026-12-14
 
+- **Comparisons with OpenAI's Symphony and harness-engineering practices (docs only).** No code, policy, eval or threshold changed. A new folder, [`docs/tech/comparisons/`](tech/comparisons/README.md), now holds the comparison pages, and the [Open Factory Spec mapping](tech/comparisons/OPEN_FACTORY_SPEC.md) moved into it. Two pages are new: [Symphony](tech/comparisons/SYMPHONY.md) (an orchestrator that keeps one coding agent running per open task) and [Harness engineering](tech/comparisons/HARNESS_ENGINEERING.md). Each says what was read and when, maps the source's concepts to this harness with a status, and gives the reasons for the differences. They are reading aids, not claims that we follow either source. The main difference is plain: OpenAI's thin merge gates and agent self-merge rest on agent throughput far exceeding human attention, while this harness keeps a deterministic gate and named people accountable. Three roadmap items are added, none started: H5 (a disabled weekly automation that opens an issue about stale docs), H6 (tests that keep the gate's code free of adapter and AI-model imports, with fix messages) and H7 (checks that every technical page is listed and every finished item has a work-log entry). R3, R4 and R5 gain "Consider" notes from Symphony (recovery from tracker state, backoff, blocked-by, stall detection), which are not new work. Open questions Q31 and Q32 ask who owns the doc-gardening automation and whether agents may file follow-up issues. No existing item changed status.
+
 - **Open Factory Spec page brought up to date.** Docs only: no code, policy, eval or threshold changed. The spec's
-  JSON Schemas can now be read, so the [spec mapping](tech/OPEN_FACTORY_SPEC.md) says which revision was checked
+  JSON Schemas can now be read, so the [spec mapping](tech/comparisons/OPEN_FACTORY_SPEC.md) says which revision was checked
   (10 December 2026, still schema version 0.1) and states the scorer and automation fields as the schemas have them.
   It also records, as choices with reasons, where this harness is narrower than the spec: one target per scorer, no
   per-scorer model, runner or secrets, no `stages`, and one trigger per automation. SHA-pinned replay bases are now
@@ -42,7 +44,7 @@ attested releases are planned (S5).
   `policy/automations/` (tier 3). Alert text is untrusted, so only listed fields are used, each size-capped and scanned
   by the input guard (a new `alert` surface). `agentic-bootstrap automations check|fire` and
   `.github/workflows/automations.yml` only dry-run until the real GitHub client (R2) exists; alert ingress is R4. Two
-  examples ship disabled. See [Automations](tech/AUTOMATIONS.md) and the [Open Factory Spec mapping](tech/OPEN_FACTORY_SPEC.md).
+  examples ship disabled. See [Automations](tech/AUTOMATIONS.md) and the [Open Factory Spec mapping](tech/comparisons/OPEN_FACTORY_SPEC.md).
 
 - **Prompts and agent signals (H4).** The builder is now told the goal and what done looks like, with the plan as a
   suggested approach it may depart from if it says why in the PR. It sees "Attempt n of N" in each round of

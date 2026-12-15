@@ -148,7 +148,7 @@ rubric file is a configuration error (the run exits with a message), not a score
 ## Sources
 
 Open Factory Spec v0.1: `SPEC.md` section 5.7 (the scorer file and its rules), `docs/scorers.md` (an example), and
-section 5.8 (benchmarks). See the [spec mapping](OPEN_FACTORY_SPEC.md) for how far we follow it.
+section 5.8 (benchmarks). See the [spec mapping](comparisons/OPEN_FACTORY_SPEC.md) for how far we follow it.
 https://github.com/warpdotdev/open-factory-spec
 
 ## Related

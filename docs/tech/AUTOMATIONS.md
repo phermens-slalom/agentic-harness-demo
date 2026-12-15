@@ -3,7 +3,7 @@
 An automation starts work from a schedule or an alert instead of a person typing an issue. It does one thing: it opens a
 GitHub issue. Everything after that is the harness as it was. Roadmap item R8, decision D-18.
 
-Source idea: the Open Factory Spec's automations (see [the spec mapping](OPEN_FACTORY_SPEC.md)). We keep the idea and
+Source idea: the Open Factory Spec's automations (see [the spec mapping](comparisons/OPEN_FACTORY_SPEC.md)). We keep the idea and
 add the limits our governance needs.
 
 ## What and why
@@ -129,4 +129,4 @@ open-issue check was not made. The printed body holds template text and capped, 
 
 ## Related
 
-[Input guard](INPUT_GUARD.md) · [Open Factory Spec mapping](OPEN_FACTORY_SPEC.md) · [Roadmap R8](../ROADMAP.md#r8--automations-scheduled-and-alert-triggered-issues) · [Decisions](../DECISIONS.md)
+[Input guard](INPUT_GUARD.md) · [Open Factory Spec mapping](comparisons/OPEN_FACTORY_SPEC.md) · [Roadmap R8](../ROADMAP.md#r8--automations-scheduled-and-alert-triggered-issues) · [Decisions](../DECISIONS.md)
