@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Story · Agentic Harness Demo</title>
-<meta name="description" content="The control plane as a fleet of cars: a visual story, coming soon.">
+<meta name="description" content="The control plane told as a fleet of cars: five short scenes from one car to the whole road.">
 <meta property="og:title" content="Story · Agentic Harness Demo">
-<meta property="og:description" content="The control plane as a fleet of cars: a visual story, coming soon.">
+<meta property="og:description" content="The control plane told as a fleet of cars: five short scenes from one car to the whole road.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#f8faff">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/story.css">
 <script defer src="assets/js/main.js"></script>
 </head>
 <body>
@@ -50,9 +51,451 @@
     <div class="crumbs"><a href="index.html">Home</a> / Story</div>
     <div class="eyebrow">Story</div>
     <h1>A fleet, not one car</h1>
-    <p class="lede">Coming soon: a scroll-through story of the control plane, told as a fleet of cars. Until then, read the <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/CONTROL_PLANE.md">control plane page</a>.</p>
+    <p class="lede">Each agent is a car. One car is easy to watch. A fleet of them needs a control plane. Scroll through five scenes to see how the parts fit, from one car to the whole road.</p>
   </div>
 </div>
+
+<svg class="story-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="sg-indigo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C83FF"/><stop offset="1" stop-color="#5B5BF0"/></linearGradient>
+    <linearGradient id="sg-cyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19B6E6"/><stop offset="1" stop-color="#5B5BF0"/></linearGradient>
+    <linearGradient id="sg-mint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2FD3A0"/><stop offset="1" stop-color="#19B6E6"/></linearGradient>
+    <symbol id="s-car" viewBox="0 0 140 64">
+      <path d="M8 52V42Q8 34 16 32L34 28L48 12Q51 8 56 8H92Q97 8 100 12L114 28L126 31Q134 33 134 42V52Z" fill="currentColor"/>
+      <path d="M50 26L58 14H72V26ZM78 26V14H92L102 26Z" fill="#fff" opacity=".88"/>
+      <path d="M20 36H118" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>
+      <rect x="124" y="38" width="9" height="6" rx="3" fill="#FFD76A"/>
+      <rect x="8" y="38" width="5" height="6" rx="2" fill="#FF6B6B"/>
+      <circle cx="36" cy="52" r="11" fill="#0B1B3A"/><circle cx="36" cy="52" r="4.5" fill="#C9D3EA"/>
+      <circle cx="106" cy="52" r="11" fill="#0B1B3A"/><circle cx="106" cy="52" r="4.5" fill="#C9D3EA"/>
+    </symbol>
+    <symbol id="s-plate" viewBox="0 0 40 20">
+      <rect x="1" y="1" width="38" height="18" rx="4" fill="#fff" stroke="#0B1B3A" stroke-width="2"/>
+      <path d="M7 6V14M12 6V14M16 6V14M22 6V14M26 6V14M32 6V14" stroke="#5B5BF0" stroke-width="2.4"/>
+    </symbol>
+    <symbol id="i-order" viewBox="0 0 24 24"><path d="M9 4h6v3H9zM7 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-plate" viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 12h2M11 12h2M15 12h2"/></symbol>
+    <symbol id="i-garage" viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12M7 21v-7h10v7M7 17.5h10"/></symbol>
+    <symbol id="i-permit" viewBox="0 0 24 24"><path d="M12 3v18M6 5h10l3 3-3 3H6zM18 13H8l-3 3 3 3h10z"/></symbol>
+    <symbol id="i-build" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z"/></symbol>
+    <symbol id="i-verify" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-release" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol>
+    <symbol id="i-operate" viewBox="0 0 24 24"><path d="M3 20L8 4h8l5 16M12 6v3M12 12v3M12 18v2"/></symbol>
+  </defs>
+</svg>
+
+<section class="story-intro" aria-label="Labels used in this story">
+  <div class="wrap">
+    <p><strong>How to read the labels.</strong> The story uses the same four statuses as the <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/CONTROL_PLANE.md">control plane page</a>. Where nothing is built yet, it says so.</p>
+    <ul class="story-key">
+      <li><span class="chip built">built</span><br>In the code, tested, and usable today.</li>
+      <li><span class="chip fakes">against fakes</span><br>In the code and tested, but only against scripted stand-ins. Nothing is enforced live yet.</li>
+      <li><span class="chip proposed">proposed</span><br>On the roadmap, not in the code.</li>
+      <li><span class="chip platform">platform-provided</span><br>Google runs it. We configure it and read its evidence.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- Scene 1 -->
+<section class="scene" id="scene-car" aria-labelledby="h-car">
+  <div class="wrap">
+    <div class="scene-head">
+      <div class="eyebrow">Scene 1</div>
+      <h2 id="h-car">One car, taken apart</h2>
+      <p class="scene-cap">Every agent is a car built on the same chassis, with brakes, seatbelts and a black box fitted at the factory.</p>
+      <p class="scene-more">Read more: the <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/CONTROL_PLANE.md">fleet metaphor on the control plane page</a>.</p>
+    </div>
+    <div class="scene-body">
+      <div class="art">
+        <svg viewBox="0 0 640 420" role="img" aria-labelledby="t-car d-car">
+          <title id="t-car">An exploded view of one car</title>
+          <desc id="d-car">Four parts float above a chassis. The engine and the transmission sit at the front, and the driver sits at the back. The chassis has wheels with brake discs and amber calipers, a seat with a seatbelt, and an orange black box.</desc>
+          <ellipse cx="320" cy="404" rx="290" ry="11" fill="#0B1B3A" opacity=".08"/>
+          <use href="#s-car" x="12" y="131" width="616" height="282" style="color:#5B5BF0" opacity=".09"/>
+          <g fill="none" stroke="#5B5BF0" stroke-width="3" stroke-linecap="round" opacity=".55">
+            <path class="flow" d="M130 186V258"/>
+            <path class="flow" d="M360 256V316"/>
+            <path class="flow" d="M505 216V316"/>
+          </g>
+          <!-- chassis -->
+          <g transform="translate(40 290)">
+            <rect x="-10" y="-46" width="580" height="162" rx="24" fill="none" stroke="#5B5BF0" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round" opacity=".5"/>
+            <rect x="0" y="30" width="560" height="28" rx="14" fill="url(#sg-indigo)"/>
+            <rect x="40" y="38" width="120" height="6" rx="3" fill="#fff" opacity=".3"/>
+            <rect x="330" y="38" width="170" height="6" rx="3" fill="#fff" opacity=".3"/>
+            <g>
+              <rect x="70" y="-30" width="44" height="62" rx="14" fill="#8B5CF6"/>
+              <rect x="70" y="22" width="84" height="14" rx="7" fill="#8B5CF6"/>
+              <path d="M76 -24L134 26" stroke="#FFB020" stroke-width="9" stroke-linecap="round"/>
+              <rect x="124" y="16" width="16" height="14" rx="4" fill="#0B1B3A"/>
+            </g>
+            <g>
+              <rect x="220" y="-10" width="78" height="40" rx="9" fill="#FF7A59"/>
+              <rect x="220" y="4" width="78" height="6" fill="#fff" opacity=".85"/>
+              <path d="M230 20H244L250 14L258 26L264 18H288" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g transform="translate(20 0)">
+              <circle cx="110" cy="70" r="36" fill="#0B1B3A"/>
+              <circle cx="110" cy="70" r="22" fill="#223565"/>
+              <circle cx="110" cy="70" r="16" fill="#C9D3EA"/>
+              <circle cx="110" cy="70" r="5" fill="#0B1B3A"/>
+              <circle cx="110" cy="58" r="2.6" fill="#0B1B3A"/><circle cx="121" cy="74" r="2.6" fill="#0B1B3A"/><circle cx="99" cy="74" r="2.6" fill="#0B1B3A"/>
+              <rect x="96" y="40" width="30" height="16" rx="6" fill="#FFB020"/>
+            </g>
+            <g transform="translate(-12 0)">
+              <circle cx="450" cy="70" r="36" fill="#0B1B3A"/>
+              <circle cx="450" cy="70" r="22" fill="#223565"/>
+              <circle cx="450" cy="70" r="16" fill="#C9D3EA"/>
+              <circle cx="450" cy="70" r="5" fill="#0B1B3A"/>
+              <circle cx="450" cy="58" r="2.6" fill="#0B1B3A"/><circle cx="461" cy="74" r="2.6" fill="#0B1B3A"/><circle cx="439" cy="74" r="2.6" fill="#0B1B3A"/>
+              <rect x="436" y="40" width="30" height="16" rx="6" fill="#FFB020"/>
+            </g>
+          </g>
+          <!-- driver -->
+          <g transform="translate(70 20)"><g class="float">
+            <path d="M18 150Q18 90 60 86Q102 90 102 150Z" fill="url(#sg-cyan)"/>
+            <path d="M48 86L60 114L72 86Z" fill="#fff"/>
+            <rect x="48" y="62" width="24" height="26" rx="10" fill="#F2C9A5"/>
+            <circle cx="60" cy="44" r="30" fill="#F2C9A5"/>
+            <path d="M30 42Q28 8 62 8Q94 8 90 42Q82 26 60 28Q42 28 30 42Z" fill="#0B1B3A"/>
+            <circle cx="49" cy="50" r="3.6" fill="#0B1B3A"/><circle cx="71" cy="50" r="3.6" fill="#0B1B3A"/>
+            <path d="M51 62Q60 70 69 62" stroke="#0B1B3A" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <circle cx="60" cy="130" r="22" fill="none" stroke="#0B1B3A" stroke-width="6"/>
+            <path d="M60 108V130M40 140L60 130L80 140" stroke="#0B1B3A" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </g></g>
+          <!-- transmission -->
+          <g transform="translate(300 150)"><g class="float d2">
+            <rect x="0" y="8" width="120" height="92" rx="24" fill="#E3F6FD" stroke="#19B6E6" stroke-width="3"/>
+            <g class="spin">
+              <circle cx="42" cy="46" r="22" fill="none" stroke="#19B6E6" stroke-width="10" stroke-dasharray="5 4.87"/>
+              <circle cx="42" cy="46" r="18" fill="url(#sg-cyan)"/><circle cx="42" cy="46" r="6" fill="#fff"/>
+            </g>
+            <g class="spin rev">
+              <circle cx="88" cy="68" r="16" fill="none" stroke="#5B5BF0" stroke-width="9" stroke-dasharray="5.5 4.55"/>
+              <circle cx="88" cy="68" r="12.5" fill="url(#sg-indigo)"/><circle cx="88" cy="68" r="4.5" fill="#fff"/>
+            </g>
+          </g></g>
+          <!-- engine -->
+          <g transform="translate(440 120)"><g class="float d1">
+            <rect x="-14" y="48" width="16" height="22" rx="6" fill="#0B1B3A"/>
+            <rect x="0" y="22" width="130" height="72" rx="16" fill="url(#sg-indigo)"/>
+            <rect x="16" y="6" width="22" height="22" rx="6" fill="#0B1B3A"/><rect x="54" y="6" width="22" height="22" rx="6" fill="#0B1B3A"/><rect x="92" y="6" width="22" height="22" rx="6" fill="#0B1B3A"/>
+            <path d="M65 36Q69 56 90 60Q69 64 65 84Q61 64 40 60Q61 56 65 36Z" fill="#fff"/>
+          </g></g>
+          <!-- number badges -->
+          <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="22" font-weight="800" text-anchor="middle" fill="#fff">
+            <circle cx="590" cy="116" r="19" fill="#0B1B3A"/><text x="590" y="124">1</text>
+            <circle cx="436" cy="146" r="19" fill="#0B1B3A"/><text x="436" y="154">2</text>
+            <circle cx="22" cy="278" r="19" fill="#0B1B3A"/><text x="22" y="286">3</text>
+            <circle cx="210" cy="40" r="19" fill="#0B1B3A"/><text x="210" y="48">4</text>
+          </g>
+        </svg>
+      </div>
+      <ol class="legend">
+        <li><span class="num">1</span><div><strong>Engine: the Gemini models</strong>They do the thinking.</div></li>
+        <li><span class="num">2</span><div><strong>Transmission: ADK</strong>Google's open-source Agent Development Kit. It connects the engine to the wheels.</div></li>
+        <li><span class="num">3</span><div><strong>Chassis: <code>agent-template/</code> and the bootstrap</strong>Our part. The brakes, seatbelts and black box are fitted here, so every car has them.</div></li>
+        <li><span class="num">4</span><div><strong>Driver: the work-item requester</strong>They order the car and decide where it goes.</div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- Scene 2 -->
+<section class="scene alt" id="scene-line" aria-labelledby="h-line">
+  <div class="wrap">
+    <div class="scene-head">
+      <div class="eyebrow">Scene 2</div>
+      <h2 id="h-line">The factory line</h2>
+      <p class="scene-cap">A car goes from order to keys handover in eight stations. Nothing leaves the factory without passing the roadworthy inspection.</p>
+      <p class="scene-more">Read more: the <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/CONTROL_PLANE.md">stage matrix on the control plane page</a> and the <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/DELIVERY.md">delivery process</a>.</p>
+    </div>
+    <div class="strip art" aria-hidden="true">
+      <svg viewBox="0 0 960 176" focusable="false">
+        <rect x="20" y="108" width="920" height="16" rx="8" fill="#0B1B3A"/>
+        <path class="belt" d="M34 116H926" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+        <!-- crew at station 5 -->
+        <rect x="496" y="0" width="88" height="8" rx="4" fill="#0B1B3A"/>
+        <g class="swing"><path d="M520 8V38" stroke="#5B5BF0" stroke-width="8" stroke-linecap="round"/><circle cx="520" cy="44" r="8" fill="#FFB020"/></g>
+        <g class="swing rev"><path d="M560 8V38" stroke="#19B6E6" stroke-width="8" stroke-linecap="round"/><circle cx="560" cy="44" r="8" fill="#FFB020"/></g>
+        <!-- inspection gate at station 6 -->
+        <rect x="626" y="46" width="10" height="62" fill="url(#sg-indigo)"/><rect x="684" y="46" width="10" height="62" fill="url(#sg-indigo)"/>
+        <rect x="618" y="12" width="84" height="38" rx="13" fill="#0B1B3A"/>
+        <circle cx="640" cy="31" r="8" fill="#2FD3A0"/><circle cx="660" cy="31" r="8" fill="#FFB020"/><circle cx="680" cy="31" r="8" fill="#FF6B6B" opacity=".9"/>
+        <g class="build-car"><use href="#s-car" x="0" y="58" width="110" height="50" style="color:#19B6E6"/></g>
+        <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="800" text-anchor="middle" fill="#fff">
+          <g stroke="#0B1B3A" stroke-width="3" opacity=".25"><path d="M60 124V140M180 124V140M300 124V140M420 124V140M540 124V140M660 124V140M780 124V140M900 124V140"/></g>
+          <circle cx="60" cy="156" r="15" fill="url(#sg-indigo)"/><text x="60" y="162">1</text>
+          <circle cx="180" cy="156" r="15" fill="url(#sg-indigo)"/><text x="180" y="162">2</text>
+          <circle cx="300" cy="156" r="15" fill="url(#sg-indigo)"/><text x="300" y="162">3</text>
+          <circle cx="420" cy="156" r="15" fill="url(#sg-indigo)"/><text x="420" y="162">4</text>
+          <circle cx="540" cy="156" r="15" fill="url(#sg-indigo)"/><text x="540" y="162">5</text>
+          <circle cx="660" cy="156" r="15" fill="url(#sg-mint)"/><text x="660" y="162">6</text>
+          <circle cx="780" cy="156" r="15" fill="url(#sg-indigo)"/><text x="780" y="162">7</text>
+          <circle cx="900" cy="156" r="15" fill="url(#sg-indigo)"/><text x="900" y="162">8</text>
+        </g>
+      </svg>
+    </div>
+    <ol class="line">
+      <li><div class="station"><div class="st-top"><span class="st-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-order"/></svg></span><span class="st-n">1 of 8</span></div><h3>Frame</h3><span class="st-car">Order</span><p>The driver orders a car and says where it should go.</p></div></li>
+      <li><div class="station"><div class="st-top"><span class="st-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plate"/></svg></span><span class="st-n">2 of 8</span></div><h3>Register</h3><span class="st-car">Plates and registration</span><p>The car gets its number plate and goes in the vehicle register.</p></div></li>
+      <li><div class="station"><div class="st-top"><span class="st-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-garage"/></svg></span><span class="st-n">3 of 8</span></div><h3>Provision</h3><span class="st-car">Garage space</span><p>The car gets a place to live, in an allowed region.</p></div></li>
+      <li><div class="station"><div class="st-top"><span class="st-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-permit"/></svg></span><span class="st-n">4 of 8</span></div><h3>Connect</h3><span class="st-car">Road access permits</span><p>The car is told which roads, and which destinations, it may use.</p></div></li>
+      <li><div class="station crew"><div class="st-top"><span class="st-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-build"/></svg></span><span class="st-n">5 of 8</span></div><h3>Build</h3><span class="st-car">Factory line</span><p>The workshop crew builds the car: Antigravity and the GitHub Copilot coding agent.</p><span class="tag">Workshop crew</span></div></li>
+      <li><div class="station gate"><div class="st-top"><span class="st-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-verify"/></svg></span><span class="st-n">6 of 8</span></div><h3>Verify</h3><span class="st-car">Roadworthy inspection</span><p>The merge gate checks the facts. It is plain code and never calls an AI model.</p><span class="tag">Merge gate: no AI</span></div></li>
+      <li><div class="station"><div class="st-top"><span class="st-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-release"/></svg></span><span class="st-n">7 of 8</span></div><h3>Release</h3><span class="st-car">Handover</span><p>A person signs off, and the keys change hands.</p></div></li>
+      <li><div class="station"><div class="st-top"><span class="st-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-operate"/></svg></span><span class="st-n">8 of 8</span></div><h3>Operate</h3><span class="st-car">On the road, with servicing</span><p>The car runs under checks, and is serviced on a schedule.</p></div></li>
+    </ol>
+    <p class="note info line-note"><strong>The crew builds. The inspection decides.</strong> The workshop crew never signs off its own work. The roadworthy inspection is the merge gate, and it is deterministic: the same facts always give the same answer.</p>
+  </div>
+</section>
+
+<!-- Scene 3 -->
+<section class="scene" id="scene-fleet" aria-labelledby="h-fleet">
+  <div class="wrap">
+    <div class="scene-head">
+      <div class="eyebrow">Scene 3</div>
+      <h2 id="h-fleet">The fleet on the road</h2>
+      <p class="scene-cap">Many cars, each with its own number plate, all listed in one register, all stopping at the toll gates.</p>
+      <p class="scene-more">Read more: <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/CONTROL_PLANE.md">what the platform provides and what we build</a>.</p>
+    </div>
+    <div class="scene-body top">
+      <div class="art">
+        <svg viewBox="0 0 640 360" role="img" aria-labelledby="t-fleet d-fleet">
+          <title id="t-fleet">A fleet of cars on a road</title>
+          <desc id="d-fleet">A register board lists number plates. Two cars with plates drive through a toll gate. A grey car with no plate waits at a red barrier on the lower lane. A parked car with a large number plate sits beyond the gate.</desc>
+          <!-- register -->
+          <g transform="translate(24 18)">
+            <rect width="230" height="154" rx="18" fill="#0B1B3A"/>
+            <rect x="16" y="14" width="110" height="12" rx="6" fill="#fff" opacity=".6"/>
+            <g>
+              <use href="#s-plate" x="16" y="38" width="40" height="20"/><rect x="68" y="44" width="104" height="8" rx="4" fill="#fff" opacity=".28"/><circle cx="200" cy="48" r="7" fill="#2FD3A0"/>
+              <use href="#s-plate" x="16" y="64" width="40" height="20"/><rect x="68" y="70" width="84" height="8" rx="4" fill="#fff" opacity=".28"/><circle cx="200" cy="74" r="7" fill="#2FD3A0"/>
+              <use href="#s-plate" x="16" y="90" width="40" height="20"/><rect x="68" y="96" width="96" height="8" rx="4" fill="#fff" opacity=".28"/><circle cx="200" cy="100" r="7" fill="#2FD3A0"/>
+              <g class="blink"><use href="#s-plate" x="16" y="116" width="40" height="20"/><rect x="68" y="122" width="72" height="8" rx="4" fill="#fff" opacity=".28"/><circle cx="200" cy="126" r="7" fill="#FFB020"/></g>
+            </g>
+          </g>
+          <!-- road -->
+          <rect x="0" y="200" width="640" height="160" fill="#1A2B52"/>
+          <rect x="0" y="200" width="640" height="5" fill="#fff" opacity=".35"/>
+          <path class="belt" d="M0 278H640" stroke="#fff" stroke-opacity=".5" stroke-width="4"/>
+          <!-- toll gate -->
+          <rect x="304" y="104" width="16" height="256" fill="url(#sg-cyan)"/><rect x="412" y="104" width="16" height="256" fill="url(#sg-cyan)"/>
+          <rect x="290" y="82" width="152" height="52" rx="16" fill="#0B1B3A"/>
+          <circle cx="318" cy="108" r="8" fill="#2FD3A0"/><circle cx="414" cy="108" r="8" fill="#FF6B6B" opacity=".85"/>
+          <path class="pulse" d="M366 92L384 99V112Q384 122 366 127Q348 122 348 112V99Z" fill="#fff"/>
+          <path d="M358 109L364 115L375 102" stroke="#0B1B3A" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- moving cars, upper lane -->
+          <g class="drive" style="--d:13s;--delay:-2s">
+            <use href="#s-plate" x="30" y="190" width="40" height="20"/>
+            <use href="#s-car" x="0" y="218" width="110" height="50" style="color:#5B5BF0"/>
+          </g>
+          <g class="drive" style="--d:13s;--delay:-8.5s">
+            <use href="#s-plate" x="30" y="190" width="40" height="20"/>
+            <use href="#s-car" x="0" y="218" width="110" height="50" style="color:#2FD3A0"/>
+          </g>
+          <!-- stopped car, lower lane -->
+          <g>
+            <use href="#s-car" x="150" y="296" width="110" height="50" style="color:#8794AD"/>
+            <rect x="172" y="268" width="40" height="20" rx="4" fill="none" stroke="#FF6B6B" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <path d="M184 274L200 282M200 274L184 282" stroke="#FF6B6B" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <rect x="288" y="296" width="12" height="56" rx="3" fill="#fff"/>
+          <path d="M288 308H300M288 324H300M288 340H300" stroke="#EF5A5A" stroke-width="6"/>
+          <circle class="blink" cx="294" cy="288" r="7" fill="#FF6B6B"/>
+          <!-- parked car beyond the gate -->
+          <g>
+            <use href="#s-plate" x="460" y="262" width="64" height="32"/>
+            <use href="#s-car" x="450" y="296" width="130" height="59" style="color:#19B6E6"/>
+          </g>
+          <!-- badges -->
+          <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="22" font-weight="800" text-anchor="middle" fill="#fff">
+            <circle cx="534" cy="262" r="19" fill="#0B1B3A"/><text x="534" y="270">1</text>
+            <circle cx="262" cy="30" r="19" fill="#0B1B3A"/><text x="262" y="38">2</text>
+            <circle cx="456" cy="82" r="19" fill="#0B1B3A"/><text x="456" y="90">3</text>
+            <circle cx="232" cy="300" r="19" fill="#EF5A5A"/><text x="232" y="308">4</text>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <ol class="legend">
+          <li><span class="num">1</span><div><strong>Number plate: Agent Identity</strong>A strongly attested, cryptographic identity for each agent, tied to the agent's lifecycle.</div></li>
+          <li><span class="num">2</span><div><strong>Vehicle register: Agent Registry</strong>The central directory of approved agents, tools, MCP servers and endpoints.</div></li>
+          <li><span class="num">3</span><div><strong>Toll gates: Agent Gateway and IAM access policies</strong>The gateway is the entry and exit point for agent traffic. Screening by Model Armor is part of it.</div></li>
+          <li><span class="num">4</span><div><strong>Stopped at the barrier</strong>A connection is denied unless a policy allows it, so a car with no permit stays put.</div></li>
+        </ol>
+        <ul class="chips">
+          <li><span class="chip platform">platform-provided</span></li>
+          <li><span class="chip proposed">proposed: generating the settings as code (CP7)</span></li>
+        </ul>
+        <p class="src">Google's Gemini Enterprise Agent Platform provides these controls. We declare what should be set, then read the evidence that it is.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Scene 4 -->
+<section class="scene alt" id="scene-ops" aria-labelledby="h-ops">
+  <div class="wrap">
+    <div class="scene-head">
+      <div class="eyebrow">Scene 4</div>
+      <h2 id="h-ops">The fleet operations centre</h2>
+      <p class="scene-cap">The control plane keeps the logbook, checks the rules, reads the black box and runs spot checks. It does four things: declare, decide, record and reconcile.</p>
+      <p class="scene-more">Read more: the <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/CONTROL_PLANE.md">DDRR table on the control plane page</a>. DDRR is a name for the control plane's work. It does not replace the golden workflow.</p>
+    </div>
+    <div class="panels">
+      <article class="panel-ddrr">
+        <div class="pic"><svg viewBox="0 0 120 72" aria-hidden="true" focusable="false">
+          <rect x="10" y="12" width="50" height="52" rx="8" fill="#fff" stroke="#5B5BF0" stroke-width="3"/><rect x="60" y="12" width="50" height="52" rx="8" fill="#fff" stroke="#5B5BF0" stroke-width="3"/>
+          <path d="M20 26H50M20 36H50M20 46H42M70 26H100M70 36H100M70 46H92" stroke="#C9D3EA" stroke-width="4" stroke-linecap="round"/>
+          <path d="M80 8H92V30L86 25L80 30Z" fill="#FFB020"/>
+        </svg></div>
+        <div>
+          <span class="verb">Declare</span>
+          <h3>The logbook</h3>
+          <p>What each car is allowed to be: the agent inventory, and the rules in <code>policy/</code>. They change only through a reviewed pull request.</p>
+          <ul class="chips"><li><span class="chip built">built: <code>policy/</code></span></li><li><span class="chip proposed">proposed: agent inventory (CP3)</span></li></ul>
+        </div>
+      </article>
+      <article class="panel-ddrr">
+        <div class="pic"><svg viewBox="0 0 120 72" aria-hidden="true" focusable="false">
+          <rect x="28" y="10" width="64" height="58" rx="8" fill="#fff" stroke="#1FB98A" stroke-width="3"/><rect x="46" y="4" width="28" height="12" rx="5" fill="#0B1B3A"/>
+          <path d="M38 28L42 32L50 23M38 42L42 46L50 37M38 56L42 60L50 51" stroke="#1FB98A" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M58 28H82M58 42H82M58 56H76" stroke="#C9D3EA" stroke-width="4" stroke-linecap="round"/>
+        </svg></div>
+        <div>
+          <span class="verb">Decide</span>
+          <h3>The roadworthy rules</h3>
+          <p>Plain-code gates check the facts against the logbook. No AI, and they stop when evidence is missing. At run time, Google's gateway and access policies enforce the rules.</p>
+          <ul class="chips"><li><span class="chip fakes">against fakes: the merge gate</span></li><li><span class="chip platform">platform-provided: Agent Gateway and IAM access policies</span></li></ul>
+        </div>
+      </article>
+      <article class="panel-ddrr">
+        <div class="pic"><svg viewBox="0 0 120 72" aria-hidden="true" focusable="false">
+          <rect x="14" y="16" width="92" height="42" rx="11" fill="#FF7A59"/><rect x="14" y="26" width="92" height="6" fill="#fff" opacity=".85"/>
+          <polyline class="wave" points="24,46 38,46 46,38 54,52 62,40 70,48 76,46 96,46" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg></div>
+        <div>
+          <span class="verb">Record</span>
+          <h3>The black box and telematics</h3>
+          <p>What was decided, on what evidence, against which policy, written once and never edited. The platform's logs and traces add the record from the road.</p>
+          <ul class="chips"><li><span class="chip platform">platform-provided: Cloud Audit Logs, Cloud Trace</span></li><li><span class="chip proposed">proposed: evidence ledger (CP2)</span></li></ul>
+        </div>
+      </article>
+      <article class="panel-ddrr">
+        <div class="pic"><svg viewBox="0 0 120 72" aria-hidden="true" focusable="false">
+          <rect x="30" y="6" width="38" height="18" rx="4" fill="none" stroke="#EF5A5A" stroke-width="2.5" stroke-dasharray="5 4"/>
+          <use href="#s-car" x="8" y="28" width="84" height="38" style="color:#8794AD"/>
+          <circle cx="84" cy="28" r="17" fill="#fff" fill-opacity=".6" stroke="#0B1B3A" stroke-width="5"/><path d="M96 41L110 57" stroke="#0B1B3A" stroke-width="6" stroke-linecap="round"/>
+        </svg></div>
+        <div>
+          <span class="verb">Reconcile</span>
+          <h3>Spot checks</h3>
+          <p>Compare the logbook with the vehicle register and the gateway. Is there a car on the road with no plate, or outside its permit? Drift opens an issue. It never fixes anything on its own.</p>
+          <ul class="chips"><li><span class="chip proposed">proposed: the reconciler (CP5)</span></li></ul>
+        </div>
+      </article>
+    </div>
+    <div class="ground">
+      <svg viewBox="0 0 84 84" aria-hidden="true" focusable="false">
+        <circle cx="42" cy="42" r="38" fill="#EF5A5A"/><circle cx="42" cy="42" r="30" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
+        <g class="pulse"><path d="M28 30A20 20 0 1 0 56 30M42 20V42" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+      </svg>
+      <div>
+        <h3>It can also ground a car</h3>
+        <p>The kill switch (R5) would stop a deployed agent. It is on the roadmap and not built. <span class="chip proposed">proposed</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Scene 5 -->
+<section class="scene" id="scene-trims" aria-labelledby="h-trims">
+  <div class="wrap">
+    <div class="scene-head">
+      <div class="eyebrow">Scene 5</div>
+      <h2 id="h-trims">Trim levels</h2>
+      <p class="scene-cap">Each model year adds features. Some are built, some are proposed, and some are Google's to run.</p>
+      <p class="scene-more">Read more: the <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/ROADMAP.md">roadmap</a> holds the full backlog and what each item is done when.</p>
+    </div>
+    <ol class="trims">
+      <li><div class="trim">
+        <div class="t-art"><svg viewBox="0 0 160 62" aria-hidden="true" focusable="false"><path d="M6 60H154" stroke="#C9D3EA" stroke-width="3" stroke-linecap="round"/><use href="#s-car" x="25" y="8" width="110" height="50" style="color:#5B5BF0"/></svg></div>
+        <span class="year">This year</span>
+        <h3>The base model</h3>
+        <ul>
+          <li>The merge gate</li>
+          <li>Tamper and capability detectors</li>
+          <li>Policy validation</li>
+          <li>The input guard</li>
+        </ul>
+        <ul class="chips"><li><span class="chip built">built</span></li><li><span class="chip fakes">against fakes</span></li></ul>
+      </div></li>
+      <li><div class="trim">
+        <div class="t-art"><svg viewBox="0 0 160 62" aria-hidden="true" focusable="false"><path d="M6 60H154" stroke="#C9D3EA" stroke-width="3" stroke-linecap="round"/><use href="#s-car" x="25" y="8" width="110" height="50" style="color:#19B6E6"/><path d="M52 34H108" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+        <span class="year">Next</span>
+        <h3>Control plane MVP</h3>
+        <ul>
+          <li>CP1: ports and package split</li>
+          <li>CP2: evidence ledger</li>
+          <li>CP3: agent inventory</li>
+          <li>CP4: stage-gate engine</li>
+          <li>CP5: reconciler</li>
+          <li>CP6: platform evidence ingestion</li>
+          <li>CP7: generated gateway and access policy</li>
+        </ul>
+        <ul class="chips"><li><span class="chip proposed">proposed</span></li></ul>
+      </div></li>
+      <li><div class="trim">
+        <div class="t-art"><svg viewBox="0 0 160 62" aria-hidden="true" focusable="false"><path d="M6 60H154" stroke="#C9D3EA" stroke-width="3" stroke-linecap="round"/><use href="#s-car" x="25" y="8" width="110" height="50" style="color:#2FD3A0"/><path d="M52 34H108M52 38H108" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+        <span class="year">The platform's part</span>
+        <h3>Fitted by Google</h3>
+        <p>Google runs these. We configure them and read their evidence.</p>
+        <ul>
+          <li>Agent Identity</li>
+          <li>Agent Registry</li>
+          <li>Agent Gateway</li>
+          <li>Model Armor</li>
+          <li>Cloud Audit Logs</li>
+        </ul>
+        <ul class="chips"><li><span class="chip platform">platform-provided</span></li></ul>
+      </div></li>
+      <li><div class="trim">
+        <div class="t-art"><svg viewBox="0 0 160 62" aria-hidden="true" focusable="false"><path d="M6 60H154" stroke="#C9D3EA" stroke-width="3" stroke-linecap="round"/><use href="#s-car" x="25" y="8" width="110" height="50" style="color:#8B5CF6"/><path d="M52 31H108M52 35H108M52 39H108" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+        <span class="year">Later</span>
+        <h3>The top trim</h3>
+        <ul>
+          <li>O2: governance metrics</li>
+          <li>W3: the release review pack</li>
+          <li>O3: phase promotion</li>
+        </ul>
+        <ul class="chips"><li><span class="chip proposed">proposed</span></li></ul>
+      </div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- Where the metaphor stops -->
+<section class="scene alt" id="stops" aria-labelledby="h-stops">
+  <div class="wrap">
+    <div class="scene-head">
+      <div class="eyebrow">The limit of the picture</div>
+      <h2 id="h-stops">Where the metaphor stops</h2>
+      <p class="scene-cap">A fleet of cars is a handy picture. People are not passengers in this one.</p>
+    </div>
+    <div class="stops-grid">
+      <div class="card">
+        <h3>Drivers cannot remove the brakes</h3>
+        <p>A driver picks the destination. The brakes, seatbelts and black box come from the factory, and nobody asking for a car can take them out.</p>
+      </div>
+      <div class="card">
+        <h3>The inspectors stay accountable</h3>
+        <p>Human approvers are the inspectors. The operations centre decides what needs inspecting. It never decides whether a person signs off.</p>
+      </div>
+    </div>
+    <p class="scene-more" style="margin-top:24px">The picture lives on this page. For the plain description, read the <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/CONTROL_PLANE.md">control plane page</a>.</p>
+  </div>
+</section>
 </main>
 
 <footer>
