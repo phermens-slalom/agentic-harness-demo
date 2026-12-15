@@ -4,7 +4,10 @@ The backlog for the **harness** itself (not the agents built on it). It holds th
 made, the work grouped into milestones, and a ready-to-run Claude Code prompt for every item. The
 append-only work log is in [`WORKLOG.md`](WORKLOG.md).
 
-- **Scope:** `app/harness`, `policy/`, `evals/`, `agent-template/`, CI, and the harness's own infra.
+- **Scope:** `app/harness`, `policy/`, `evals/`, `agent-template/`, CI, and the harness's own infra. The repo is becoming a
+  governance **control plane** on top of Gemini Enterprise (declare, decide, record and reconcile; see
+  [Control plane](tech/CONTROL_PLANE.md)), with the harness as one reference **implementation plane** beside it. The
+  first milestone, CP, builds the control plane's first working slice. Both are proposed (D-20 to D-22).
 - **Inputs, in order of precedence:** repository requirements and the illustrative, adaptable RACI policy, then prior
   architecture notes, then public platform documentation, then industry practice.
 - **Baseline:** repository snapshot reviewed on 12 Nov 2026.
@@ -91,28 +94,338 @@ rules on it.
 
 | Milestone | Theme | Items | Target |
 |---|---|---|---|
+| **CP** | Control plane MVP | CP1–CP7 | P0 / P1 |
 | **M0** | Make the gate trustworthy | H0, G1–G7 | P0, this week |
-| **M1** | Real GitHub, enforced | R1, R2, R7, S4 | P1 |
-| **M2** | Durable, controllable runtime | R3, R4, R5, R6, R8, R9 | P1 |
+| **M1** | Real GitHub, enforced | R1, R2, R7, S4 | P1 (R1 no longer waits on R2, which stays blocked) |
+| **M2** | Durable, controllable runtime | R3, R4, R5, R6, R8, R9 | P1 for R5 (now grounds deployed agents, depends on CP3), R6, R8 and R9; P2 for R3 and R4 unless the demo needs hosting |
 | **M3** | Security: use what exists | S1, S2, S3, S5, D1 | P1 (D1 is a blocker check) |
-| **M4** | Observability, audit, learning loop | O1–O6 | P1 / P2 |
-| **M5** | Evals that measure the agents | E1–E4 | P1 / P2 |
-| **M6** | Golden-workflow coverage | W1–W5 | P2 |
-| **M7** | Hygiene | H1, H3–H7 | Any time |
+| **M4** | Observability, audit, learning loop | O1–O6 | P1 for O1 (tracing only), O2 (governance metrics) and O3; P2 for O4 to O6. The audit log moved to CP2 |
+| **M5** | Evals that measure the agents | E1–E4 | P1 for E1, E3 and E4; P2 for E2 |
+| **M6** | Golden-workflow coverage | W1–W5 | P1 for W3 (review pack from the ledger) and W5; P2 for the rest. W1 points to CP7 |
+| **M7** | Hygiene | H1, H3–H7 | Any time; H6 is P1 and is absorbed into CP1 |
 | **M8** | Generated agent ready for the pilot | E3, H2, A1–A3 | P1 |
-| **M9** | Agent intake and authoring | I1–I7 | P1 (offline prototype first; hosted trigger after R2–R4) |
+| **M9** | Agent intake and authoring | I1–I7 | P1 for I1, I2 and I7; P2 for I3 to I6 (authoring tools exist already; the control plane governs what they build). Hosted trigger after R2–R4 |
 | **M10** | Delivery process | DP1, DP2, DP3, DP6, DP7, DP8, DP10 | P1 (DP1 done; the rest wait on owner answers Q19 to Q23) |
-| **M11** | Platform scope | DP4, DP5, DP11 | P1 / P2 |
+| **M11** | Platform scope | DP4, DP5, DP11 | P1 / P2 (DP5 now integrates with Agent Identity and Agent Registry) |
 | **M12** | Pilot on real work | DP9 | P1 (needs M10, M11 and E3) |
 
-Recommended order: **H0 → G1 → G2 → G5 → G3 → G4 → G6 → G7**, then **R2 → R1 → D1**, then
-**R3 → R4 → R5**, then **O1** and the rest. **S4** can run in parallel after G6.
-Start the offline M9 work (**I1 → I2 → I3 → I4 → I5 → I6**) in parallel with M8. It runs against fakes and
-does not wait on R2; only **I7**, the hosted trigger, does.
-M10 (the delivery process) is documentation first (DP1). Its policy and CLI items wait on Q20, because nobody owns
-the delivery process yet. M12, the pilot, comes after M10, M11 and E3.
-Start the offline M8 work on the embedded template in parallel; it does not depend on W2 or on
-standing up the parent harness runtime.
+Recommended order, as parallel tracks. M0 (H0, G1 to G7) is done.
+
+1. **CP1 first, alone.** It moves code that every later item touches, so nothing else that edits `app/`, `tests/app/`
+   or `evals/` runs beside it. It absorbs H6.
+2. **Then CP2 and CP3 in parallel, together with R1.** CP2 and CP3 each depend only on CP1 and write to different
+   modules. R1 depends only on G1 and G2: publishing a check run needs an installation token, not R2's user token.
+3. **Then CP4, CP5 and CP7 in parallel** (each depends on CP2 and CP3), with **CP6** alongside (it depends on CP2 only,
+   and is mostly log sinks and ingestion). R5 can join this group once CP3 exists; its enforcement for deployed agents
+   needs CP7.
+4. **Then O2, O3 and W3.** All three read the ledger (CP2), and O2 also reads the inventory (CP3). E4 has no
+   control-plane dependency and can go at any time. O1 (tracing only) is independent of the ledger.
+5. **Later, at P2:** R3 and R4 (the durable runtime and webhook ingress), unless the demo needs the harness hosted: if it
+   does, move them back to P1 and say why here (`TODO(owner)`). R2 stays blocked on the user-token question (D-23
+   suggests a way round it); D1 follows R2. The intake agent's authoring items I3 to I6 are P2.
+6. **M9, offline work:** I1 and I2 run against fakes and do not wait on R2. I3 to I6 start after the control plane
+   tracks. Only I7, the hosted trigger, waits on R2, R3 and R4.
+7. **M10 (the delivery process)** is documentation first (DP1). Its policy and CLI items wait on Q20, because nobody
+   owns the delivery process yet. **M12, the pilot, comes after M10, M11 and E3.**
+8. **M8:** start the offline work on the embedded template in parallel; it does not depend on W2 or on standing up the
+   parent harness runtime. S4 is done.
+
+---
+
+## CP · Control plane MVP
+
+The first working slice of the control plane described in [Control plane](tech/CONTROL_PLANE.md): split the code into
+two planes, record evidence in a versioned insert-only ledger, keep an agent inventory with an accountable owner for each
+agent, decide at every golden-workflow stage, and reconcile what is declared with what is live in Agent Registry and
+Agent Gateway. The decisions behind it are [D-20, D-21 and D-22](#decisions). All three are **proposed**, and their owner is
+`TODO(owner)`, so every CP item is built behind a port or a config switch and can be reversed cheaply.
+
+Boundaries that hold for every CP item:
+
+- The merge gate keeps exactly its current rules and outputs. No gate, tier, approval, threshold, baseline or golden
+  task is weakened, and every existing eval keeps its expected outcome.
+- The control plane never imports, calls or waits on the implementation plane (D-20). Nothing in `app/` changes its
+  behaviour: CP1 moves code, and later items add to it.
+- Where Google provides a control, the control plane declares it as reviewed code and reads its evidence. It does not
+  rebuild it (D-21). Only claims linked from `docs/tech/CONTROL_PLANE.md` are made about Google products. Anything else is
+  a `TODO(owner)` and an open question.
+- No record holds a secret, a credential, a full issue body or a sensitive tool payload. No personal tokens.
+- Reconcile is read-only. It opens an issue through an automation (R8, D-18) and never fixes anything itself.
+- Paths and package names below are indicative. CP1's plan fixes the package names, and later items use them.
+
+### CP1 · Package boundary
+- **Status:** todo · **Priority:** P0 · **Size:** L · **Depends on:** none · **Decision:** D-20
+- **Model / effort:** Opus 5.5 · high · **plan first** (it moves tier 3 paths, including `app/harness/nodes/` and the policy loader, so it needs evals)
+- **Why:** Everything else in CP assumes the code is already split into a control plane (`policy/`, policy loading and
+  validation, the merge gate, the tamper and capability detectors, residency, the advisory scorers) and an implementation
+  plane (the workflow, the adapters, the bootstrap CLI, automations, `agent-template/`), with the shared types and ports
+  as the contract between them. Today one package holds both, and only convention keeps the nodes free of adapters.
+  Moving code is the riskiest step, so it goes first and alone. It also builds the import-boundary tests that
+  [H6](#h6--architecture-tests-with-remediation-messages) planned: **H6 is absorbed into CP1** (its status stays `todo`
+  until this PR merges, and it is set to `done` in the same PR).
+- **Done when:**
+  - [ ] The plan names the packages, the contract modules (`models.py`, `ports.py`) and the move order, and the PR moves the
+        code to match [Where today's code sits](tech/CONTROL_PLANE.md#where-todays-code-sits). It introduces `DecisionPort`
+        (today a direct call to `merge_gate.decide`) and `PolicyPort`. `AuditPort`, `InventoryPort` and
+        `PlatformStatePort` come with CP2, CP3 and CP5.
+  - [ ] Architecture tests fail if a control plane module imports the implementation plane, in any form (absolute or
+        relative), and if any module in `app/harness/nodes/`, `merge_gate.py` included, imports an adapter or a model SDK
+        (`google.adk`, `google.genai`, or any other client that calls a model). A second test imports the merge gate in a
+        fresh interpreter and fails if an adapter or SDK ends up loaded by a chain of imports. This takes over H6's boxes.
+  - [ ] Each failure message names the file and the import and says how to fix it. A fixture shows each check fails on a
+        module that breaks the rule, so a check that scans nothing cannot pass silently.
+  - [ ] Behaviour is unchanged: every existing test and golden and adversarial eval passes with its expected outcome, the
+        merge gate's outputs are identical, and the moved tests mirror the new source paths (`tests/test_layout.py`).
+  - [ ] A new or updated golden or adversarial eval covers the moved gate paths, as `AGENTS.md` requires for any change under
+        `app/harness/nodes/` or `policy/`. Thresholds and baselines are untouched.
+  - [ ] `docs/ARCHITECTURE.md`, `README.md`, `AGENTS.md` (layout) and `docs/tech/CONTROL_PLANE.md` ("Where today's code sits")
+        match the new layout. The boundaries are written once, in `docs/ARCHITECTURE.md`.
+  - [ ] [H6](#h6--architecture-tests-with-remediation-messages) is set to `done` in this PR, with a note that CP1 did the
+        work.
+- **Can run beside:** nothing that edits `app/`, `tests/app/`, `evals/` or `policy/`. Docs-only work and items that edit only
+  `agent-template/` can overlap. Run it alone, and merge it before CP2 to CP7 start.
+
+```text
+Read docs/ROADMAP.md item CP1, item H6 (which CP1 absorbs), decision D-20, docs/tech/CONTROL_PLANE.md (the plane table and
+"Where today's code sits"), docs/ARCHITECTURE.md, tests/test_layout.py and tests/app/harness/scorers/test_isolation.py.
+Start in plan mode.
+
+Plan: the package names, which modules are control plane, implementation plane or contract, the order of the moves (one
+small, reviewable commit per move), the DecisionPort and PolicyPort definitions, and the import-boundary tests with
+failure messages that say how to fix a violation. Do not change what any gate, tier, threshold, baseline, approval or
+golden task does. This touches tier 3 paths, so add or update a golden or adversarial eval and prove every existing task
+keeps its expected outcome. Keep each test file under 350 lines and where tests/test_layout.py expects it. Update the docs
+in the item, set H6 to done with a note that CP1 absorbed it, set CP1's status and add the work-log entry.
+```
+
+### CP2 · Evidence schema v1 and insert-only ledger
+- **Status:** todo · **Priority:** P0 · **Size:** M · **Depends on:** CP1 · **Decision:** D-07, D-20
+- **Model / effort:** Sonnet 5.5 · high
+- **Why:** Record is the third DDRR verb: what was decided, on what evidence, against which policy. Today trace events
+  stay in memory and are lost on exit. **This re-scopes [O1](#o1--opentelemetry-traces-and-an-append-only-audit-log-of-gate-decisions):
+  the append-only audit log moves out of O1 into CP2, and O1 keeps the tracing** (OpenTelemetry to Cloud Trace). CP2 does
+  **not** depend on R3: it records the decisions of the current workflow, and the R3 graph writes to the same port when it
+  lands. The schema is the sketch in [Evidence schema](tech/CONTROL_PLANE.md#evidence-schema-sketch), made real here.
+- **Done when:**
+  - [ ] An `AuditPort` in the control plane, with a local JSONL fake (the default, and the only one tests use) and a BigQuery
+        adapter in `australia-southeast2` behind an extra, with the client behind a fake in tests. D-07 holds: no real call
+        in CI.
+  - [ ] A strict Pydantic model (`extra="forbid"`) for `evidence/v1` with the fields in the sketch: `schema_version`,
+        `record_id`, `recorded_at`, `stage`, `verb`, `agent_id`, `subject`, `policy_sha`, `inputs`, `decision`, `actors`,
+        `platform_refs` and `supersedes`. A breaking change is a new version, never an edit. A correction is a new record
+        that points to the one it corrects.
+  - [ ] One record per gate decision, with the policy commit SHA and a hash of `policy/`, the tier, the decision and reason,
+        the approvers, the check names and states, the guard and tamper findings (by category) and the model IDs used. The
+        merge gate's decision is identical with the ledger on and off (a test shows it).
+  - [ ] Insert-only: the dataset's IAM gives the writer service account insert rights and no update or delete, and this is
+        documented in `deployment/terraform/README.md` with `TODO(platform_team)` for the dataset and account. The JSONL
+        fake refuses to rewrite or delete a record.
+  - [ ] No record holds a secret, a credential, a full issue body or a sensitive tool payload. Free text is size-capped
+        and redacted. A test proves it. Retention and read access are defined; their values are `TODO(AI governance team)`.
+  - [ ] Whether a failed ledger write blocks the step it records is decided in the plan, with the safe outcome as the
+        default (fail closed, D-01). `TODO(AI governance team)` if it needs an owner.
+  - [ ] Docs updated: `docs/tech/CONTROL_PLANE.md` (the schema, if it changed), the deployment README, `README.md` and
+        `docs/ARCHITECTURE.md`. A glossary entry for the ledger, in both glossary files and in sorted order.
+- **Can run beside:** CP3 (a different module and a different part of `policy/`) and R1 (check-run publishing in the GitHub
+  adapter), once CP1 has merged. CP4 to CP7 wait for it.
+
+```text
+Read docs/ROADMAP.md items CP2 and O1 (to see what moved out of it), decisions D-07 and D-20,
+docs/tech/CONTROL_PLANE.md (the "Evidence schema" sketch), app/harness/models.py (TraceEvent, TaskOutcome), the workflow
+and merge gate in their CP1 locations, and deployment/terraform/README.md.
+
+Add the evidence/v1 model, the AuditPort, a JSONL fake and a BigQuery adapter (australia-southeast2) behind an extra with
+a faked client. Write one insert-only record per gate decision. Redact and size-cap free text, and prove no secret, issue
+body or tool payload reaches a record. The gate's decision must be identical with the ledger on and off. Do not add
+the tracing exporter (that stays in O1) and do not depend on R3. Tests use the JSONL fake only. Update the deployment README,
+the docs in the item, the item status and the work log.
+```
+
+### CP3 · Agent inventory and accountability record
+- **Status:** todo · **Priority:** P0 · **Size:** M · **Depends on:** CP1 · **Decision:** D-20
+- **Model / effort:** Opus 5.5 · high · **plan first** (the inventory is declared policy, so it is tier 3)
+- **Why:** An agent that nobody is accountable for cannot be governed, however good the gates are. The inventory is the
+  control plane's "Declare" for each agent: one schema-validated record of who is accountable and what the agent may be and
+  do. Reconcile (CP5) compares it with what is live, and the stage gates (CP4) refuse to proceed without it.
+- **Done when:**
+  - [ ] A strict schema (`extra="forbid"`) and one YAML file per agent, with: the accountable owner, the RACI, the risk tier,
+        the lane or phase, the data classification, the allowed models, the allowed hosts and tools, the eval baseline,
+        the region and the access-review dates. Where the files live is decided in the plan, with a
+        `TODO(owner)` if it needs an owner.
+  - [ ] Cross-file checks in the style of G7: the owner and RACI roles exist in `policy/raci.yaml`, the tier is a known tier,
+        the region is in `policy/residency.yaml`, and hosts, models and tools are within `policy/capabilities.yaml`. An
+        entry with no accountable owner fails validation.
+  - [ ] An `InventoryPort` (read-only) with a fake and a loader. The lane is a declaration reviewed as tier 3: it never sets
+        an approver, and D-16 stays DP8.
+  - [ ] A field for the agent's platform identity exists but stays empty until Q39 is answered. This item does not choose how
+        agent identity and registration work.
+  - [ ] **`TODO(owner)`:** who owns the inventory, who may change it and who approves a change are Q38 (nobody is assigned).
+        The example entries use placeholders, never an invented owner. How the local-choice approach to identity and
+        registration relates to Agent Identity and Agent Registry is Q39, for the platform and security teams.
+  - [ ] Bad-file fixtures prove validation fails. A golden or adversarial eval shows a PR that adds or edits an inventory
+        entry is tier 3 and never auto-merges (`policy/` changes need one).
+- **Can run beside:** CP2 and R1, once CP1 has merged. It shares no module with CP2: CP2 adds the ledger, CP3 adds the
+  inventory. CP4, CP5 and CP7 wait for it.
+
+```text
+Read docs/ROADMAP.md item CP3, decision D-20, docs/tech/CONTROL_PLANE.md, docs/OPEN_QUESTIONS.md (Q38 and Q39),
+policy/raci.yaml, policy/risk_tiers.yaml, policy/residency.yaml, policy/capabilities.yaml and the policy validation code in
+its CP1 location. Start in plan mode.
+
+Design the per-agent inventory record, its schema and its cross-file checks. The accountable owner is TODO(owner) until
+Q38 is answered: do not invent one, and do not answer Q39. Add an InventoryPort with a fake, bad-file fixtures and a golden
+or adversarial eval for the policy change. Do not change any tier, approver, threshold or baseline. Update the docs in the
+item, the item status and the work log.
+```
+
+### CP4 · Stage-gate engine
+- **Status:** todo · **Priority:** P1 · **Size:** L · **Depends on:** CP2, CP3 · **Decision:** D-22
+- **Model / effort:** Opus 5.5 · high · **plan first** (it generalises the merge gate, which is tier 3 code)
+- **Why:** Only Build and Verify have deterministic decisions today. At every other stage people have to remember what to
+  check. One engine with the merge gate's rules (no LLM, fail closed on missing evidence, only decide) makes each of the
+  eight golden-workflow stages reviewable in the same way. The merge gate stays exactly as it is: it becomes the engine's
+  **Verify × Decide** cell, and property tests must prove it.
+- **Done when:**
+  - [ ] A pure, deterministic engine takes a stage, the facts and the declared policy, and returns an outcome, the reasons
+        and the required approvers, for all eight stages (frame, register, provision, connect, build, verify, release,
+        operate). Missing evidence escalates (D-01). It never calls an LLM.
+  - [ ] Property tests (hypothesis) prove the merge gate's decisions are identical before and after, for generated inputs
+        and for every golden and adversarial task. No rule, order of rules, tier, approver or threshold of the merge gate
+        changes.
+  - [ ] The first non-Build, non-Verify rules are the two in [Stage × DDRR matrix](tech/CONTROL_PLANE.md#stage--ddrr-matrix):
+        the Register stage refuses an agent with no accountable owner (CP3), and the Release stage requires explicit human
+        approval for deployment. Any more are chosen in the plan.
+  - [ ] Every decision is written to the ledger as `evidence/v1` (CP2). The engine only decides: GitHub and the platform
+        still enforce (D-03).
+  - [ ] Each new rule has unit tests, a benign case that must not trigger, and a golden or adversarial eval.
+  - [ ] Docs updated: `docs/tech/CONTROL_PLANE.md` statuses, `docs/ARCHITECTURE.md` and the golden-workflow description.
+- **Can run beside:** CP5, CP6 and CP7. It edits the gate code and `policy/golden_workflow.yaml`; they add new modules.
+  Do not run it beside any other item that edits `app/harness/nodes/`.
+
+```text
+Read docs/ROADMAP.md item CP4, decisions D-01, D-03 and D-22, docs/tech/CONTROL_PLANE.md (the stage matrix), the merge gate
+and nodes in their CP1 locations, policy/golden_workflow.yaml, the evidence model from CP2 and the inventory from CP3.
+Start in plan mode.
+
+Generalise gate decisions to the eight golden-workflow stages as a pure function with the merge gate as its Verify cell.
+Write property tests proving the merge gate's decisions are unchanged before and after, then add the Register and Release
+rules in the item. Never call an LLM, fail closed on missing evidence, and do not weaken any gate, tier, threshold,
+baseline or approval. Add golden and adversarial evals for each new rule. Update the docs in the item, the item status and
+the work log.
+```
+
+### CP5 · Reconciler
+- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** CP2, CP3 · **Decision:** D-18, D-20 · **Regions:** Q37
+- **Model / effort:** Sonnet 5.5 · high
+- **Why:** Reconcile is the fourth DDRR verb: compare what was declared with what is actually live. It is what finds an agent
+  with no entry, or a policy that no longer matches its declaration. It only looks. A difference opens an issue through an
+  automation, and people decide what to do ([R8](#r8--automations-scheduled-and-alert-triggered-issues), D-18).
+- **Done when:**
+  - [ ] A `PlatformStatePort` that is read-only by construction (no write method, and a test that checks this), with a fake
+        for tests. The first slice compares each inventory entry (CP3) with what Agent Registry and Agent Gateway hold for
+        it: the agent is registered, its destinations and access policy match its declared hosts and tools, and nothing is
+        live that the inventory does not list.
+  - [ ] A drift report with a fixed shape. Each finding is written to the ledger (CP2) with the `reconcile` verb.
+  - [ ] Drift opens one issue through an automation (R8): a new, disabled entry in `policy/automations.yaml` with its
+        template, with the same limits as any automation. It never sets a model, a phase, a tier or an approver, and it
+        never changes anything on the platform. Alert fields are allowlisted, size-capped and scanned (D-18).
+  - [ ] A golden task and an adversarial task for the automation (for example, injection text in a drift field never reaches
+        the issue). It is a `policy/` change, so it needs them.
+  - [ ] The real read client needs a read-only identity and the supported regions. Both are `TODO(platform_team)`, and
+        Agent Gateway in `australia-southeast2` is to be confirmed (Q37). The first PR is against fakes only. Comparing
+        the live version in Agent Runtime with the approved commit is later work, noted here and not built.
+  - [ ] Docs updated, including the Reconcile column of `docs/tech/CONTROL_PLANE.md`.
+- **Can run beside:** CP4, CP6 and CP7, once CP2 and CP3 have merged. It adds a reconciler module and one automation entry,
+  and does not edit the gate or the generators.
+
+```text
+Read docs/ROADMAP.md item CP5, decisions D-18 and D-20, item R8, docs/tech/AUTOMATIONS.md, docs/tech/CONTROL_PLANE.md,
+docs/OPEN_QUESTIONS.md (Q37), the inventory from CP3 and the evidence model from CP2.
+
+Build a read-only reconciler behind a PlatformStatePort with a fake: compare the inventory with Agent Registry and Agent
+Gateway state, write each finding to the ledger, and open one issue per drift through a new disabled automation. It never
+fixes anything and never writes to the platform. Keep R8's rules: the automation only opens an issue, with allowlisted,
+size-capped, guard-scanned fields. Do not rely on any Google capability that docs/tech/CONTROL_PLANE.md does not link: leave
+TODO(platform_team) and refer to Q37. Add the golden and adversarial tasks. Update the docs in the item, the item status
+and the work log.
+```
+
+### CP6 · Platform evidence ingestion
+- **Status:** todo · **Priority:** P1 · **Size:** L · **Depends on:** CP2 · **Decision:** D-21
+- **Model / effort:** Sonnet 5.5 · high
+- **Why:** Google already writes much of the evidence: Cloud Audit Logs for Agent Platform, Gemini Enterprise usage audit
+  logs, Antigravity's prompt-and-response audit logging and ADK traces in Cloud Trace. It is only useful for governance when
+  it can be joined to the control plane's own records. This item brings it into one place (D-21) and does not rebuild any
+  of it. See [Platform provides vs we build](tech/CONTROL_PLANE.md#platform-provides-vs-we-build).
+- **Done when:**
+  - [ ] Log sinks, declared as reviewed provisioning notes and contracts under `deployment/terraform/`, bring four sources
+        into BigQuery: Agent Platform Cloud Audit Logs (Admin Activity is always on; Data Access must be enabled, and who
+        enables it is `TODO(platform_team)`), Gemini Enterprise usage audit logs (the
+        `discoveryengine.googleapis.com/gemini_enterprise_user_activity` log in Cloud Logging), Antigravity audit logs and
+        ADK traces. How Antigravity's audit logs and Cloud Trace data reach BigQuery is not confirmed. Each is a
+        `TODO(security)` or `TODO(platform_team)` that refers to Q36, Q37 or Q40, not a guess.
+  - [ ] Views join the platform records to the ledger (CP2) by agent ID, commit SHA and policy SHA, through the ledger's
+        `platform_refs`. The SQL is exercised in CI against fixtures with DuckDB (dev only).
+  - [ ] What lands in BigQuery is limited: full prompt and response logging is a separate Google setting, and it stays off
+        unless the security team agrees (`TODO(security)`). No secret and no sensitive tool payload is stored. A test
+        proves the views expose no prompt text.
+  - [ ] Dataset location is `australia-southeast2`, or a recorded exception (`TODO(security)`).
+  - [ ] Docs updated: `docs/tech/CONTROL_PLANE.md` (status of the Record column) and the deployment README.
+- **Can run beside:** CP4, CP5 and CP7, once CP2 has merged. It adds provisioning notes and SQL views and does not edit
+  the gate, the inventory or the generators. It shares `deployment/terraform/README.md` with CP2 and CP7, so merge in
+  turn.
+
+```text
+Read docs/ROADMAP.md item CP6, decision D-21, docs/tech/CONTROL_PLANE.md ("Platform provides vs we build" and "Regions"),
+docs/OPEN_QUESTIONS.md (Q36, Q37, Q40), the evidence schema from CP2 and deployment/terraform/README.md. The two Google
+governance pages in the roadmap References are the sources for the sinks.
+
+Write the sink contracts and the BigQuery views that join Agent Platform Cloud Audit Logs, Gemini Enterprise usage audit
+logs, Antigravity audit logs and ADK traces to the ledger by agent ID, commit SHA and policy SHA. Run the SQL against
+fixtures in CI. Make no claim about a Google product that docs/tech/CONTROL_PLANE.md does not make: write TODO(owner) and
+refer to the open question. Keep prompt and response text out of every view. Update the docs in the item, the item status
+and the work log.
+```
+
+### CP7 · Gateway and access policy as code
+- **Status:** todo · **Priority:** P1 · **Size:** L · **Depends on:** CP2, CP3 · **Decision:** D-21 · **Regions:** Q37, Q39
+- **Model / effort:** Opus 5.5 · high · **plan first** (it generates access policy from `policy/`, so a mistake becomes a control failure)
+- **Why:** A destination must be registered in Agent Registry before an IAM access policy can reference it, and Agent Gateway
+  applies those policies at run time. Writing them by hand for every agent does not scale and drifts from what was
+  declared. This item generates them from the inventory (CP3) and `policy/capabilities.yaml`, as a reviewed PR. Agent
+  Gateway's audit-only (dry-run) mode is the shadow step: a new policy is logged for a while before it is enforced.
+  **This re-scopes [W1](#w1--checks-and-approvals-for-workload-prs-in-stage-3) and the Connect stage to point here.**
+- **Done when:**
+  - [ ] A pure generator turns the inventory and `policy/capabilities.yaml` into Agent Registry entries and Agent Gateway and
+        IAM access policy definitions. The output format and how it is applied (for example Terraform, `gcloud` or the API)
+        are decided in the plan from Google's current documentation, and anything unverified is marked `TODO(platform_team)`.
+  - [ ] The output is committed or generated into a reviewed PR. The generator never calls the platform, and nothing is
+        applied without the usual review and approvals (D-03).
+  - [ ] Shadow step: a new or changed policy is first deployed in Agent Gateway's audit-only mode (`iamEnforcementMode:
+        "DRY_RUN"`). The evaluations it logs (CP6) are compared with what the declaration expects, and the policy is
+        switched to enforcement only by a reviewed change. The report of the comparison is attached to that PR.
+  - [ ] An agent whose inventory entry is grounded (R5) generates a policy with no allow for it.
+  - [ ] Deny by default: a destination or tool in no declaration generates no allow. Tests cover an allowed path, a denied
+        path and a benign look-alike.
+  - [ ] Residency: the generator refuses a region outside `policy/residency.yaml`. Whether Agent Gateway and Model Armor
+        are fully available in `australia-southeast2` is Q37 and is not assumed. How an inventory entry refers to the
+        platform's agent identity depends on Q39.
+  - [ ] Golden and adversarial evals for the generated-policy checks. Thresholds and baselines are untouched.
+  - [ ] W1 and the stage descriptions are updated to point here.
+- **Can run beside:** CP4, CP5 and CP6, once CP2 and CP3 have merged. It reads `policy/capabilities.yaml` and does not edit
+  it. Do not run it beside W1 (both touch the Terraform and egress planning code).
+
+```text
+Read docs/ROADMAP.md item CP7 and W1, decision D-21, docs/tech/CONTROL_PLANE.md ("Platform provides vs we build" and
+"Regions"), docs/OPEN_QUESTIONS.md (Q37, Q39), policy/capabilities.yaml, the inventory from CP3 and
+app/harness/bootstrap/terraform_plan.py. Start in plan mode.
+
+Plan the pure generator from the inventory and capabilities to Agent Registry entries and Agent Gateway and IAM access
+policies, the output format (verify it in Google's current docs and cite them), the audit-only shadow step and how it is
+compared with the declaration, and the deny-by-default and residency checks. Do not call the platform from the generator.
+Do not weaken any gate, tier, threshold or approval. Leave TODO(platform_team) for anything unverified and refer to Q37 and
+Q39. Add the golden and adversarial evals. Update W1, the docs in the item, the item status and the work log.
+```
 
 ---
 
@@ -367,11 +680,20 @@ evals. Update the item status and the work log.
 ## M1 · Real GitHub, enforced
 
 ### R1 · Publish the gate as a required check run, and generate CODEOWNERS from policy
-- **Status:** todo · **Priority:** P1 · **Size:** L · **Depends on:** G1, G2, R2 (the client) · **Decision:** D-03
+- **Status:** todo · **Priority:** P1 · **Size:** L · **Depends on:** G1, G2 · **Decision:** D-03
 - **Model / effort:** Opus 5.5 · extra-high · **plan first**
 - **Why:** Today the gate's decision is advisory, so nothing stops a merge. The template's CODEOWNERS has
   already drifted from `risk_tiers.yaml` (e.g. `AGENTS.md` should go to `security`).
+- **Separate from R2:** R1 no longer depends on R2. Publishing a check run needs only a GitHub App installation token
+  (short-lived, scoped to one repository), which the no-PAT rule already allows. R2 is blocked on something else: the
+  Copilot issue-assignment API wants a user-to-server token. So R1 builds the small installation-token client it needs
+  (`adapters/github_app.py`: app JWT to installation token, plus the check-runs and rulesets calls), and R2 extends it
+  later. Verify against current docs.github.com pages in the plan that a check run can be created with an installation
+  token and which permission it needs.
 - **Done when:**
+  - [ ] A minimal installation-token client (app JWT, then a short-lived token for one repository, retry with backoff on
+        5xx and secondary rate limits, no PATs) sits behind the port, with a fake and recorded HTTP fixtures. No live
+        calls in CI.
   - [ ] The gate's result is posted as a check run named `harness/merge-gate`, with a summary of tier,
         reason and required approvers. Conclusion: `success` only for AUTO_MERGE, or for HUMAN_APPROVAL
         once the required approvals are present; otherwise `action_required` or `failure`.
@@ -402,7 +724,8 @@ drift check in CI; (4) a ruleset JSON for agent repos. Verify the GitHub REST en
 runs and rulesets against current docs.github.com pages and cite them in the plan; mark anything
 unverified.
 
-After approval, implement with fakes and tests only (the real HTTP client is R2). The gate stays
+After approval, implement with fakes and recorded fixtures only: the installation-token client for check runs is part of
+this item, and R2's Copilot assignment is not. The gate stays
 pure: posting the check run happens in the workflow, not in merge_gate.py. Update README layout
 table, the item status and the work log.
 ```
@@ -414,12 +737,18 @@ table, the item status and the work log.
   says the issue-assignment API requires a user token and lists GitHub App **user-to-server** tokens as
   an option. It does not accept the server-to-server installation token required by this roadmap's
   no-PAT contract. Do not silently switch auth models; resolve this with security team first.
+- **Option (D-23, proposed):** Antigravity's CLI as a builder instead of the Copilot coding agent would not need the Copilot
+  assignment call at all, so it would sidestep this blocker. That depends on builder residency (D1, Q36) and on limits seen
+  only in search excerpts (Q40), and the default builder stays Copilot until the owners decide. This item stays
+  `blocked`. The rest of the port (reading files, PR files, diffs) is still needed whichever builder is chosen.
+  R1 now builds the installation-token client and the check-runs calls in `adapters/github_app.py`; R2 extends it.
 - **Why:** The only `GitHubPort` today is a fake. Copilot PR workflows **wait for a human to approve them
   by default**, so `wait_for_checks` would hang forever. Assignment is now possible through REST
   `agent_assignment` (fields `target_repo`, `base_branch`, `custom_instructions`, `custom_agent`, `model`).
 - **Done when:**
   - [ ] `adapters/github_app.py`: app JWT → installation token (short-lived, scoped to one repo), retry
-        with backoff on 5xx and secondary rate limits, and no PATs anywhere.
+        with backoff on 5xx and secondary rate limits, and no PATs anywhere. If R1 has merged, extend its client rather
+        than writing a second one.
   - [ ] `assign_to_copilot` uses `agent_assignment` with `base_branch` and `custom_instructions`. `model`
         comes from builder residency policy (D1).
   - [ ] `wait_for_checks` has a timeout and returns a distinct state, `awaiting_workflow_approval`, which
@@ -510,8 +839,11 @@ and the work log.
 ## M2 · Durable, controllable runtime
 
 ### R3 · Port to an ADK 2.0 Workflow with persistent sessions
-- **Status:** todo · **Priority:** P1 · **Size:** L · **Depends on:** G1, G4, R2 · **Decision:** D-05
+- **Status:** todo · **Priority:** P2 · **Size:** L · **Depends on:** G1, G4, R2 · **Decision:** D-05
 - **Model / effort:** Opus 5.5 · extra-high · **plan first**
+- **Moved to P2:** the control plane governs agents on Gemini Enterprise and other builders, and does not need this
+  harness hosted to do it (CP1 to CP7 do not depend on R3). **Move it back to P1 if the demo needs the harness hosted**
+  (durable plan-approval pauses, webhook ingress), and say so here. `TODO(owner)`: confirm whether it does.
 - **Why:** State is held in memory today. A paused plan approval can't survive a restart, and
   `CopilotBuilder._pr` is lost if the process dies. ADK 2.0 (GA May 2026) has graph workflows that can
   pause durably for human input, but they're only durable if the session store is.
@@ -562,8 +894,9 @@ and the work log.
 ```
 
 ### R4 · Webhook ingress via a queue
-- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** R3 · **Decision:** D-06
+- **Status:** todo · **Priority:** P2 · **Size:** M · **Depends on:** R3 · **Decision:** D-06
 - **Model / effort:** Sonnet 5.5 · high
+- **Moved to P2:** with R3, unless the demo needs the harness hosted (then both go back to P1). `TODO(owner)`: confirm.
 - **Done when:**
   - [ ] A Cloud Run service (`app/harness/ingress/`) that verifies `X-Hub-Signature-256` with a
         constant-time comparison, rejects anything unsigned or stale, and dedupes on `X-GitHub-Delivery`
@@ -603,16 +936,27 @@ the deployment README, the item status and the work log.
 ```
 
 ### R5 · Operational controls: kill switch, allowlist, concurrency, time and budget caps
-- **Status:** todo · **Priority:** P1 · **Size:** S · **Depends on:** R3
-- **Model / effort:** Sonnet 5.5 · medium
+- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** CP3; R3 for the every-node check only
+- **Model / effort:** Sonnet 5.5 · high (`policy/harness_controls.yaml` is a policy file, so it is tier 3)
 - **Why:** There's no way to pause the harness, no limit on blast radius, and no wall-clock cap. The
   Copilot builder reports 0 tokens, so its budget can't be tracked.
+- **Extended to deployed agents:** the same kill switch must let the control plane **ground** an agent that is already
+  deployed, whichever tool built it. **Depends on CP3 instead of R3 for this part**, because the inventory is what names the
+  agents that can be grounded. R3 is still listed for the one box that needs it (the check at every node of a durable
+  workflow). R3 is now P2, so the harness's own caps start by checking at task start and between the steps of the current
+  workflow. Grounding is enforced through CP7 (a policy with no allow for the agent) and checked by CP5.
 - **Done when:**
   - [ ] `policy/harness_controls.yaml`: `enabled` (global kill switch), `repos_allowlist`,
         `max_concurrent_tasks_per_repo`, `max_task_wall_clock_minutes`, `max_copilot_requests_per_task`,
         `max_tasks_per_day`.
-  - [ ] Checked at task start and at every node. A breach escalates with a clear reason. A `harness:pause`
-        label on a repo or issue stops new work.
+  - [ ] Checked at task start and between steps (and at every node once R3 exists). A breach escalates with a clear
+        reason. A `harness:pause` label on a repo or issue stops new work.
+  - [ ] **Ground a deployed agent.** An inventory entry (CP3) can be marked grounded. CP7 then generates an access policy
+        with no allow for that agent, and CP5 reports drift if the platform still lets it through. Until CP7 exists, a
+        grounding is declared and detected, not enforced, and the docs say so. Grounding can only reduce access: lifting
+        one is a reviewed change approved by the accountable owner. Every grounding is written to the ledger (CP2).
+  - [ ] `TODO(security)`: who may ground an agent, and whether an emergency grounding may happen before its PR is reviewed.
+        Do not decide this here. How a deployed agent is stopped in Agent Runtime itself is `TODO(platform_team)`.
   - [ ] `BuildResult` gains `premium_requests`, which the Copilot builder counts per loop.
   - [ ] The caps apply to automation-created tasks as they do to human ones (R8). An automation only opens an issue,
         so `max_tasks_per_day`, the concurrency cap and the repo allowlist count its issues with no special case, and
@@ -634,12 +978,13 @@ the deployment README, the item status and the work log.
     item, so only the source is worth taking.
 
 ```text
-Read docs/ROADMAP.md item R5, app/harness/workflow.py, policy/routing.yaml and
-adapters/copilot_builder.py.
+Read docs/ROADMAP.md item R5, docs/tech/CONTROL_PLANE.md, app/harness/workflow.py, policy/routing.yaml,
+adapters/copilot_builder.py and the inventory from CP3.
 
 Add policy/harness_controls.yaml with the controls in the item, loaded with schema validation (G7
 style), and enforce them at task start and between nodes, escalating with explicit reasons. Add the
-harness:pause label. Track premium_requests per Copilot loop and enforce the cap. Tests for each
+harness:pause label. Add a grounded state to the inventory so a deployed agent can be grounded; leave who may ground
+it as TODO(security). Track premium_requests per Copilot loop and enforce the cap. Tests for each
 control. Run ruff, ty, pytest and evals. Update the item status and the work log.
 ```
 
@@ -741,8 +1086,8 @@ item status and the work log.
         trace). `HumanGate.approve_plan` receives it, so a real gate can show it to the approver.
   - [ ] Before the build and again before the review, the workflow recomputes the hash of the plan it is about to use. A
         mismatch escalates with a fixed reason and never continues. A test changes the plan between approval and build.
-  - [ ] Where the hash is stored for a resumed run (the session state of R3, the issue comment of W5, or the audit row of
-        O1) is decided in the plan and written here. `TODO(AI governance team)` if the answer needs an owner.
+  - [ ] Where the hash is stored for a resumed run (the session state of R3, the issue comment of W5, or the ledger record of
+        CP2) is decided in the plan and written here. `TODO(AI governance team)` if the answer needs an owner.
   - [ ] A golden task and an adversarial task (a plan altered after approval). Thresholds are unchanged.
 - **Out of scope:** signing the hash, and any rule about the plan's content (that is G4).
 
@@ -870,7 +1215,7 @@ work log.
 ```
 
 ### D1 · Builder residency: check Copilot first, keep a fallback ready
-- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** R2 · **Decision:** D-10
+- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** R2 · **Decision:** D-10, D-23
 - **Model / effort:** Opus 5.5 · high (half research, half code)
 - **Why:** As of April 2026, Copilot's in-region processing covered the US and EU, with Australia on
   GitHub's roadmap for "later 2026". Re-checked on 26 November 2026: GitHub's [Copilot with data residency](https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/github-copilot-with-data-residency)
@@ -883,6 +1228,10 @@ work log.
   - [ ] `policy/residency.yaml` gains `builders:` with the residency status of each builder and the spec
         classifications it is allowed for. Bootstrap and the workflow refuse a builder that isn't allowed
         for the repo's classification.
+  - [ ] Antigravity (its CLI) is recorded as a candidate builder beside Copilot (D-23). Its residency in `australia-southeast2`
+        is not confirmed (Q36), and two enterprise limits seen only in search excerpts are open (Q40). `docs/RESIDENCY.md`
+        records what Google's pages say, with URLs and the date checked, and what is not known. Nothing about it is
+        assumed, and it is not added to `policy/residency.yaml` as allowed until the security team answers.
   - [ ] `CloudRunJobBuilder` is no longer a stub: the job runs a pinned headless coding agent in Melbourne
         against the plan. The real Cloud Run call stays behind a port.
 
@@ -895,6 +1244,9 @@ and the coding agent on GHE.com in Australia. Write docs/RESIDENCY.md with what 
 date), what is not, and the questions for GitHub and security team. Stop and show me the summary
 before part 2.
 
+Also research Antigravity's residency and enterprise limits for D-23 (see Q36 and Q40) and record what is and is not
+confirmed; do not mark it allowed.
+
 Part 2: add per-builder residency to policy/residency.yaml (keyed by spec classification), enforce
 it in bootstrap and in the workflow, and implement CloudRunJobBuilder behind a CloudRunPort (fake in
 tests) plus the sandbox entrypoint. Update the item status and the work log.
@@ -905,63 +1257,73 @@ tests) plus the sandbox entrypoint. Update the item status and the work log.
 ## M4 · Observability, audit and the learning loop
 
 ### O1 · OpenTelemetry traces and an append-only audit log of gate decisions
-- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** R3 · **Decision:** D-07
+- **Status:** todo · **Priority:** P1 · **Size:** S · **Depends on:** none (traces the current workflow; if R3 has landed, its nodes) · **Decision:** D-07
 - **Model / effort:** Sonnet 5.5 · high
+- **Re-scoped:** O1 keeps the **tracing** (OpenTelemetry to Cloud Trace). The append-only audit log of gate decisions has
+  moved to [CP2](#cp2--evidence-schema-v1-and-insert-only-ledger), which does not depend on R3. The heading keeps its old
+  name so links to it still work.
 - **Done when:**
   - [ ] Traces exported to Cloud Trace using ADK's GCP exporter, with `OTEL_SERVICE_NAME=agentic-harness`.
         Each harness node, model call, tool call/result, retry, handoff and human approval is traced
         with its golden-workflow stage ID and applicable model, policy, prompt and skill revisions.
         Use OpenTelemetry GenAI conventions where stable; label custom attributes.
-  - [ ] An `AuditPort` with a BigQuery adapter (`australia-southeast2`) and a local JSONL fake. One row
-        per gate decision: task key, PR, policy git SHA plus a hash of `policy/`, tier, decision, reason,
-        approvers, checks, guard and tamper findings, and model IDs used.
-  - [ ] Insert-only: the dataset's IAM gives the harness service account `dataEditor` but no delete.
-        Documented in the deployment README.
-  - [ ] The trace and audit payloads never contain secrets or full issue bodies (size-capped, redacted).
-        A test proves it. Define retention and read-access controls; capture latency, errors,
-        token/premium-request use and cost without storing sensitive prompt or tool payloads.
+  - [ ] The trace payloads never contain secrets or full issue bodies (size-capped, redacted). A test proves it.
+        Capture latency, errors, token and premium-request use and cost without storing sensitive prompt or tool
+        payloads. Trace IDs are carried into the ledger record (CP2, `platform_refs`) so CP6 can join them.
+  - Moved to CP2: the `AuditPort`, the BigQuery and JSONL adapters, the insert-only dataset, and the audit payload's
+    redaction, retention and read-access rules.
 - **Consider** (an idea from the [internal-factory comparison](tech/comparisons/INTERNAL_FACTORY.md). It is not a "Done when" box): telemetry reads decisions and never takes part in them.
-  The exporter and the audit write would be best-effort, and a failure would be visible in the run's outcome without
-  changing a decision or letting a step proceed. Write the audit row for a decision before acting on it.
+  The exporter would be best-effort, and a failure would be visible in the run's outcome without
+  changing a decision or letting a step proceed. (Writing the ledger record before acting is CP2's question.)
 
 ```text
 Read docs/ROADMAP.md item O1 and decision D-07, app/harness/models.py (TraceEvent, TaskOutcome),
-workflow.py (or the R3 graph) and the ADK observability docs at adk.dev (cite them).
+the workflow (or the R3 graph) and the ADK observability docs at adk.dev (cite them).
 
-Add OpenTelemetry tracing (ADK's GCP exporter, behind config) and an AuditPort with BigQuery and
-JSONL adapters writing one insert-only row per gate decision with the fields in the item. Include
-the policy git SHA and a content hash of policy/. Redact and size-cap free text. Tests use the JSONL
-fake only. Update deployment/terraform/README.md, the item status and the work log.
+Add OpenTelemetry tracing (ADK's GCP exporter, behind config) with the fields in the item. Do not add an audit store: the
+ledger is CP2. Redact and size-cap free text. Tests use fakes only. Update deployment/terraform/README.md, the item status
+and the work log.
 ```
 
 ### O2 · Emit prior requirements success metrics
-- **Status:** todo · **Priority:** P2 · **Size:** S · **Depends on:** O1
-- **Model / effort:** Sonnet 5.5 · medium
+- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** CP2, CP3 · **Decision:** D-20
+- **Model / effort:** Sonnet 5.5 · high
+- **Re-scoped:** O2 now reports **governance metrics**: the numbers an AI governance reviewer needs to see whether the control
+  plane is working. The original delivery metrics stay in the item as a second group, read from the ledger (CP2) in place of
+  the audit table O1 would have held. The heading keeps its old name so links to it still work.
 - **Done when:**
-  - [ ] Saved SQL views over the audit table for: share of agent PRs passing required checks first time;
-        AI governance team review turnaround against the 2-business-day SLA; PRs waiting on AI governance team; escalation rate
-        by reason; premium requests per merge; time from issue to merge.
-  - [ ] `docs/METRICS.md` maps each view to the agreed success criteria, and names what we
-        can't measure yet.
+  - [ ] Saved SQL views over the ledger (CP2) and the inventory (CP3) for: agents with no accountable owner (unowned
+        agents); open drift findings from the reconciler (CP5), with their age; access reviews past their due date; and gate
+        overrides. What counts as a gate override (for example a human approval where the gate had escalated) is defined in
+        the plan, with `TODO(AI governance team)` if it needs an owner. The views show counts and agent IDs only.
+  - [ ] Saved SQL views for the original delivery metrics: the share of agent PRs passing required checks first time; AI
+        governance team review turnaround against the 2-business-day SLA; PRs waiting on AI governance team; escalation
+        rate by reason; premium requests per merge; time from issue to merge.
+  - [ ] `docs/METRICS.md` maps each view to the agreed success criteria and to the three pillars, and names what we can't
+        measure yet (for example, anything that needs data CP6 has not yet ingested).
+  - [ ] A test runs each view's logic against the JSONL fake and an inventory fixture via DuckDB (dev-only), so the SQL is
+        exercised in CI. No view exposes an issue body, a prompt or a secret.
 - **Consider** (an idea from the [internal-factory comparison](tech/comparisons/INTERNAL_FACTORY.md). It is not a "Done when" box): report the cost of a retry apart from the first attempt,
   as the number of build iterations after the first, once usage is read from a source the builder cannot influence (see
   the note on R5).
+- **Can run beside:** O3 and W3, which also read the ledger and add views or commands of their own. All three wait for CP2, and
+  O2 also waits for CP3.
 
 ```text
-Read docs/ROADMAP.md item O2 and the audit schema from O1. Write BigQuery SQL views
-(deployment/bigquery/views/*.sql) for each metric in the item, plus docs/METRICS.md mapping them to
-the agreed success measures and listing gaps. Add a test that runs each view's logic against the JSONL
-fake via DuckDB (dev-only dependency) so the SQL is exercised in CI. Update the item status and the
-work log.
+Read docs/ROADMAP.md item O2, docs/tech/CONTROL_PLANE.md, the evidence schema from CP2 and the inventory from CP3. Write
+BigQuery SQL views (deployment/bigquery/views/*.sql) for the governance metrics in the item and for the original delivery
+metrics, plus docs/METRICS.md mapping them to the agreed success measures and listing gaps. Add a test that runs each view's
+logic against the JSONL fake and an inventory fixture via DuckDB (dev-only dependency) so the SQL is exercised in CI. Define a
+gate override in the plan and leave any owner as TODO. Update the item status and the work log.
 ```
 
 ### O3 · Shadow the gate at the next phase, capture human decisions, set promotion criteria
-- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** O1 · **Decision:** D-11
+- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** CP2 · **Decision:** D-11
 - **Model / effort:** Opus 5.5 · high
 - **Why:** Without evidence, the conversation about raising the phase rests on opinion. Every human
   override is also a free eval case.
 - **Done when:**
-  - [ ] The gate also computes the result at `phase + 1` and records it in the audit row (`shadow_decision`).
+  - [ ] The gate also computes the result at `phase + 1` and records it in the ledger record (CP2, `shadow_decision`).
         It never affects the real result.
   - [ ] Human outcomes are captured: approved, changes requested, closed, or reverted within 14 days,
         each with reason text where available.
@@ -983,12 +1345,12 @@ work log.
 
 ```text
 Read docs/ROADMAP.md item O3 and decision D-11, nodes/merge_gate.py, policy/risk_tiers.yaml,
-evals/run_evals.py and the O1 audit schema.
+evals/run_evals.py and the CP2 evidence schema.
 
-Add shadow decisions at phase+1 (recorded, never acted on), human-outcome capture from GitHub events,
+Add shadow decisions at phase+1 (recorded in the ledger, never acted on), human-outcome capture from GitHub events,
 a "golden harvest" command that drafts golden tasks from disagreements and reverts, the
 promotion_criteria block in risk_tiers.yaml marked TODO(owner), and a "phase report" command
-that evaluates the criteria from audit data. The gate's real decision must be provably unaffected
+that evaluates the criteria from ledger data. The gate's real decision must be provably unaffected
 (add a test). Update the item status and the work log.
 ```
 
@@ -1044,7 +1406,7 @@ change. Update the item status and the work log.
 ```
 
 ### O5 · Scorer calibration from disagreements
-- **Status:** todo · **Priority:** P2 · **Size:** M · **Depends on:** O3 (human outcomes), O1 (stored scores), E1 (real runs) · **Decision:** D-19
+- **Status:** todo · **Priority:** P2 · **Size:** M · **Depends on:** O3 (human outcomes), CP2 (stored scores), E1 (real runs) · **Decision:** D-19
 - **Model / effort:** Opus 5.5 · high · **plan first** (rubrics are tier 3 files)
 - **Why:** D-19 says a scorer must agree with human outcomes before anyone relies on it, and O4 left that calibration
   step as `TODO(ai_governance)` behind Q30. A judge that reads well can still be wrong: in SkillLens a model picked the
@@ -1076,7 +1438,7 @@ change. Update the item status and the work log.
 
 ```text
 Read docs/ROADMAP.md items O3, O4 and O5 and decision D-19, docs/tech/SCORERS.md,
-docs/tech/comparisons/AGENTOPT.md, app/harness/scorers.py, evals/scorers/ and the O1 audit schema.
+docs/tech/comparisons/AGENTOPT.md, app/harness/scorers.py, evals/scorers/ and the CP2 evidence schema.
 Start in plan mode.
 
 Design how runs where a scorer and the human outcome disagree are queued for human labelling, with a random
@@ -1091,7 +1453,7 @@ work log.
 ---
 
 ### O6 · A findings ledger with recurrence counts
-- **Status:** todo · **Priority:** P2 · **Size:** M · **Depends on:** O1, O3 · **Decision:** D-11
+- **Status:** todo · **Priority:** P2 · **Size:** M · **Depends on:** CP2, O3 · **Decision:** D-11
 - **Model / effort:** Opus 5.5 · high · **plan first** (a promotion rule decides what binds the agents, so it is policy-shaping)
 - **Why:** [O3](#o3--shadow-the-gate-at-the-next-phase-capture-human-decisions-set-promotion-criteria) turns one
   disagreement or revert into one draft golden task. It does not say whether the same defect keeps coming back, and a
@@ -1118,7 +1480,7 @@ work log.
 
 ```text
 Read docs/ROADMAP.md item O6, items O3, O4 and E4, decision D-19, docs/tech/SCORERS.md, app/harness/scorers.py and
-the O1 audit schema. Start in plan mode.
+the CP2 evidence schema. Start in plan mode.
 
 Design the findings ledger and its report with a local fake store first. Record the store's home (BigQuery table,
 issues, or a file) in the plan and leave the threshold as TODO(AI governance team). Do not let a finding change a gate,
@@ -1220,7 +1582,9 @@ credentials are available; otherwise say so. Update the item status and the work
 ```
 
 ### E4 · Evidence for skill and prompt changes
-- **Status:** todo · **Priority:** P2 · **Size:** M · **Depends on:** none for the dry-run plumbing; E1 for live runs and E3 for the holdout set
+- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** none for the dry-run plumbing; E1 for live runs and E3 for the holdout set
+- **Moved to P1:** prompts and skills are behaviour-changing inputs that the control plane governs, and a change to one
+  should come with evidence before the pilot agent. The dry-run plumbing needs nothing else.
 - **Model / effort:** Opus 5.5 · high · **plan first** (skills and prompts are tier 3 inputs, and the step reads them)
 - **Why:** A skill or a prompt can make an agent worse as well as better, and a reasonable-looking edit can do it
   quietly. Today a change to one needs a tier 3 review and a behaviour eval, but nothing compares the current text with
@@ -1268,15 +1632,19 @@ plumbing with fakes and add tests. Update the item status and the work log.
 ## M6 · Golden-workflow coverage
 
 ### W1 · Checks and approvals for workload PRs in stage 3
-- **Status:** todo · **Priority:** P2 · **Size:** S · **Depends on:** none
+- **Status:** todo · **Priority:** P2 · **Size:** S · **Depends on:** none (the Agent Registry and gateway part is in CP7)
 - **Model / effort:** Sonnet 5.5 · medium
+- **Re-scoped:** the Connect stage's Agent Registry entries and Agent Gateway and IAM access policies are generated by
+  [CP7](#cp7--gateway-and-access-policy-as-code) from the inventory and `policy/capabilities.yaml`. W1 keeps the per-folder
+  checks, the approvals per egress host and the cloud platform module baseline. Do not run W1 beside CP7.
 - **Why:** Prior requirements call for schema, format and plan checks per folder, plus an identity/access
   dry run, and distinguish registering a host from approving egress. `terraform_plan.py` includes neither.
   `workload-infrastructure` and `platform.tf` are illustrative names; the actual repository layout is unknown.
 - **Done when:**
   - [ ] Each `PRPlan` lists its `required_checks` and any separate approval needed per egress host,
         with `security` and `ai_governance` as applicable.
-  - [ ] Egress PRs include Agent Registry entries for each exact host.
+  - [ ] Egress PRs reference the Agent Registry entries and access policies that CP7 generates for each exact host. W1 does
+        not generate them.
   - [ ] The infrastructure repository layout assumption is moved into config, marked `TODO(owner)`.
   - [ ] Define a cloud platform module contract and generate a reviewed, placeholder-valued baseline for the
         standard runtime, service identity/IAM and WIF, secrets, network/egress, telemetry and
@@ -1315,12 +1683,15 @@ the item status and the work log.
 ```
 
 ### W3 · Release review pack
-- **Status:** todo · **Priority:** P2 · **Size:** S · **Depends on:** O1
+- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** CP2
 - **Model / effort:** Sonnet 5.5 · medium
+- **Re-scoped:** the pack is **generated from the ledger** (CP2): the gate decisions, approvers and findings come from its
+  records for the agent and commit, and are not re-derived. This supports the Release stage's evidence in
+  [Control plane](tech/CONTROL_PLANE.md#stage--ddrr-matrix).
 - **Done when:** `agentic-bootstrap pack <agent-repo>` produces a markdown and JSON pack for Architecture,
   the Product Owner and AI governance team: the Mission Brief, eval results against the baseline and thresholds, the
-  security check report, the reviewer checklist report, open risks, and the runbook's completeness
-  (placeholders flagged).
+  security check report, the reviewer checklist report, the ledger's decisions for the release commit, open risks, and the
+  runbook's completeness (placeholders flagged).
   The pack is also one immutable bundle, with this format (from the
   [internal-factory comparison](tech/comparisons/INTERNAL_FACTORY.md)): a machine-readable manifest, a readable report, a
   SHA-256 of the manifest, and the exact bytes of every attached report, with attachment sizes bounded. A value that
@@ -1329,10 +1700,10 @@ the item status and the work log.
   manifest digest changes when one attached byte changes.
 
 ```text
-Read docs/ROADMAP.md item W3, policy/golden_workflow.yaml (release stage),
+Read docs/ROADMAP.md item W3, the evidence schema from CP2, policy/golden_workflow.yaml (release stage),
 agent-template/docs/ and app/harness/bootstrap/. Add `agentic-bootstrap pack` producing the review pack
-described, failing (non-zero exit) when the runbook or mission brief still contains PLACEHOLDER.
-Tests with a rendered template fixture. Update the item status and the work log.
+described, taking the gate decisions from the JSONL ledger fake, and failing (non-zero exit) when the runbook or mission
+brief still contains PLACEHOLDER. Tests with a rendered template fixture and a ledger fixture. Update the item status and the work log.
 ```
 
 ### W4 · Register stage: pre-fill the CMDB and ServiceNow record
@@ -1519,8 +1890,11 @@ adversarial eval tasks. Update the docs the item lists, the item status and the 
 ```
 
 ### H6 · Architecture tests with remediation messages
-- **Status:** todo · **Priority:** P2 · **Size:** S · **Depends on:** none
+- **Status:** todo · **Priority:** P1 · **Size:** S · **Depends on:** none · **Decision:** D-20
 - **Model / effort:** Sonnet 5.5 · high (the tests protect the merge gate, so lean towards more effort)
+- **Absorbed into CP1:** these import-boundary tests are part of [CP1](#cp1--package-boundary), because CP1 moves the files
+  they check and adds the rule that the control plane never imports the implementation plane. Do not build H6 on its own
+  first. The item stays `todo` until CP1 is done, and the CP1 PR sets both to `done`.
 - **Why:** The [harness engineering post](tech/comparisons/HARNESS_ENGINEERING.md) enforces its architecture with structural
   tests and writes each lint message so it tells the agent how to fix the violation. We say the merge gate never calls an
   LLM, and keep the nodes free of adapters, but only convention holds the second rule. The one existing import-boundary
@@ -1776,8 +2150,10 @@ use recorded fakes. Do not add another agent framework.
 ```
 
 ### I3 · Intake agent: the Q&A loop (local prototype)
-- **Status:** todo · **Priority:** P1 · **Size:** L · **Depends on:** I1, I2, R6 · **plan first**
+- **Status:** todo · **Priority:** P2 · **Size:** L · **Depends on:** I1, I2, R6 · **plan first**
 - **Model / effort:** Opus 5.5 · high
+- **Moved to P2:** Gemini Enterprise and Antigravity already cover authoring, and the control plane governs whatever tool built
+  the agent, so building our own authoring path is no longer on the critical path. I1 and I2 stay at P1.
 - **Why:** The core of the feature. It turns a rough request into a complete, consistent brief by asking
   only what it needs, in the requester's language.
 - **Done when:**
@@ -1806,8 +2182,10 @@ eval tasks.
 ```
 
 ### I4 · Authoring: `agentic-bootstrap add` and agent generation
-- **Status:** todo · **Priority:** P1 · **Size:** L · **Depends on:** I1, I2, I3 · **plan first**
+- **Status:** todo · **Priority:** P2 · **Size:** L · **Depends on:** I1, I2, I3 · **plan first**
 - **Model / effort:** Opus 5.5 · high
+- **Moved to P2:** Gemini Enterprise and Antigravity already cover authoring, and the control plane governs whatever tool built
+  the agent, so building our own authoring path is no longer on the critical path. I1 and I2 stay at P1.
 - **Why:** The Q&A is worthless unless it ends in a reviewable PR. `agentic-bootstrap new` makes a whole repo,
   but prior requirements specify one agent repository per division, so a new command must add an agent to an existing one.
 - **Done when:**
@@ -1831,8 +2209,10 @@ folder and that generated agents pass the template's own checks.
 ```
 
 ### I5 · Cross-model review and eval generation
-- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** I4, E3, D1 · **plan first**
+- **Status:** todo · **Priority:** P2 · **Size:** M · **Depends on:** I4, E3, D1 · **plan first**
 - **Model / effort:** Opus 5.5 · high
+- **Moved to P2:** Gemini Enterprise and Antigravity already cover authoring, and the control plane governs whatever tool built
+  the agent, so building our own authoring path is no longer on the critical path. I1 and I2 stay at P1.
 - **Why:** D-15. LLM-authored code needs an independent check beyond tests the same model wrote.
 - **Done when:**
   - [ ] A reviewer role built on a different model family from the generator (Q15) runs against the
@@ -1852,8 +2232,10 @@ Do not weaken or bypass `agentic-bootstrap check`.
 ```
 
 ### I6 · Tailoring through issue and PR comments, and `AgentChange`
-- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** I3, I4, I5, R5
+- **Status:** todo · **Priority:** P2 · **Size:** M · **Depends on:** I3, I4, I5, R5
 - **Model / effort:** Opus 5.5 · high
+- **Moved to P2:** Gemini Enterprise and Antigravity already cover authoring, and the control plane governs whatever tool built
+  the agent, so building our own authoring path is no longer on the critical path. I1 and I2 stay at P1.
 - **Why:** Most real value is in the second and third iteration. Requesters should say what they want
   changed, and the agent should turn that into a safe revision.
 - **Done when:**
@@ -1886,7 +2268,7 @@ implement against fakes. Every path that could widen access must end at a human 
   - [ ] Verify the human issue author's current repository access using trusted metadata and the
         `RequesterAccess` port. Enforce the agreed sponsorship rule (Q17) before spending budget
         or creating a branch.
-  - [ ] Traces and audit rows (O1) record who raised the request, what was asked, what was generated
+  - [ ] Traces (O1) and ledger records (CP2) record who raised the request, what was asked, what was generated
         and who approved, without issue bodies or secrets.
   - [ ] If R3/R4 slip, record a decision on whether a thin GitHub Actions trigger is an acceptable
         interim. It needs security-team sign-off on secrets, WIF and residency first.
@@ -2092,12 +2474,16 @@ agent-template/. Plan the variant and the detector, then implement. Add golden a
 ```
 
 ### DP5 · Identity integration
-- **Status:** todo · **Priority:** P2 · **Size:** L · **Depends on:** DP1, Q2, Q19 · **plan first**
+- **Status:** todo · **Priority:** P2 · **Size:** L · **Depends on:** DP1, CP3, Q2, Q19, Q39 · **plan first**
 - **Model / effort:** Opus 5.5 · high
 - **Why:** The platform scope includes identity: the harness's own identity and an identity and registry entry
-  for each agent. Which identity system applies is not recorded.
+  for each agent. Which identity system applies was not recorded. It now has a platform product to integrate with:
+  **Agent Identity** (a cryptographic identity for each agent) and **Agent Registry** (the directory of approved agents,
+  tools and endpoints), described in [Control plane](tech/CONTROL_PLANE.md#platform-provides-vs-we-build). Whether the
+  local-choice approach still holds is Q39, for the platform and security teams. This item does not answer it.
 - **Done when:**
-  - [ ] The identity system and its owner are recorded. `TODO(owner)` until then.
+  - [ ] The identity system and its owner are recorded. `TODO(owner)` until Q39 is answered. The inventory (CP3) holds the
+        reference to the agent's identity, and CP7 generates the registry entries.
   - [ ] The register stage pre-fills the identity request from the Mission Brief (relates to W4).
   - [ ] No personal tokens. The GitHub App and Workload Identity Federation only.
 
@@ -2195,6 +2581,11 @@ These block or shape items above. Ask them in the session with the agent teams n
 | Q33 | Does Vertex AI's prompt optimiser run in an allowed Australian region (`australia-southeast1` or `australia-southeast2`), and with which models? Google's pages list no regions: the data-driven page's examples are `us-central1` and `europe-central2`. It is unknown, not assumed. | Nothing yet (an option for the Curate rung if automatic prompt rewriting is ever wanted; see the [AgentOpt comparison](tech/comparisons/AGENTOPT.md)) | security team, platform team |
 | Q34 | Should Freehand, Microsoft Research's alpha agent harness with no sandbox of its own, be in D1's fallback-builder test drive, only inside the Cloud Run sandbox? It would need a model endpoint in an allowed region, and a ruling on whether a builder counts under the "Google ADK only" rule. | D1 | security team, AI governance team |
 | Q35 | How many recurrences of the same defect class should earn a review of a binding file (`AGENTS.md`, `policy/`, a prompt), and where should the findings ledger live? No threshold or store is chosen. | O6 | AI governance team |
+| Q36 | Does Antigravity (desktop app, CLI and IDE extensions, under Gemini Enterprise) process and store prompts, code and logs only in an allowed Australian region? Google's announcement says nothing about regions, and search excerpts of its enterprise docs suggest some model inference runs in `global`, `us` or `eu`. Not confirmed either way. | D-23, D1 | security team |
+| Q37 | Which governance products are fully available in `australia-southeast2`? Google's location pages list Agent Identity (GA), Agent Registry, Agent Runtime, Agent Gateway and Model Armor there, but Model Armor's feature level in Melbourne is unclear, Agent Gateway needs confirming before anyone relies on it, the Gemini Enterprise app's locations page lists no Australian location, and per-model Gemini availability was not checked. See [Control plane](tech/CONTROL_PLANE.md#regions). | CP5, CP6, CP7, DP5 | platform team, security team |
+| Q38 | Who owns the agent inventory (CP3), including its schema and the accountable-owner field for each agent, and who approves a change to it? | CP3, CP5, O2 | Unassigned |
+| Q39 | Does the local-choice approach to agent identity and registration (the spec's fields, W4's record and DP5's integration) still hold now that Agent Identity and Agent Registry exist? This is for the platform and security teams to answer; the docs do not answer it. | DP5, W4, CP3, CP7 | platform team, security team |
+| Q40 | Two limits of Antigravity under Gemini Enterprise were seen only in search excerpts of its enterprise docs, not read directly: that the standalone Antigravity IDE is not supported for enterprise use, and that the admin browser URL allowlist is not yet honoured. Are they true today? | D-23 | security team |
 
 Resolved: Q6's contact is the AI governance team; W2 still needs the actual template and bootstrap access.
 Q13's requester eligibility is any person with repository access; the separate sponsorship question is Q17.
@@ -2227,6 +2618,8 @@ Q8's starter marks are 80% coverage and eval pass mark, with baseline approval b
 - Copilot agent risks and mitigations: https://docs.github.com/en/copilot/concepts/agents/cloud-agent/risks-and-mitigations
 - Assigning issues to Copilot via the API: https://github.blog/changelog/2025-12-03-assign-issues-to-copilot-using-the-api/
 - Governing agents in GitHub Enterprise: https://wellarchitected.github.com/library/governance/recommendations/governing-agents/
+- Google Cloud, *Govern agents* (Agent Identity, Agent Registry, Agent Gateway, IAM access policies, Model Armor), the source of the control plane items CP5 to CP7: https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern
+- Google Cloud, *Set up usage audit logs* for Gemini Enterprise, the source of CP6's usage-log sink: https://docs.cloud.google.com/gemini/enterprise/docs/set-up-usage-audit-logs
 
 ---
 
