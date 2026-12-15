@@ -91,8 +91,8 @@ rules on it.
 | **M1** | Real GitHub, enforced | R1, R2, R7, S4 | P1 |
 | **M2** | Durable, controllable runtime | R3, R4, R5, R6, R8 | P1 |
 | **M3** | Security: use what exists | S1, S2, S3, S5, D1 | P1 (D1 is a blocker check) |
-| **M4** | Observability, audit, learning loop | O1–O4 | P1 / P2 |
-| **M5** | Evals that measure the agents | E1, E2, E3 | P1 / P2 |
+| **M4** | Observability, audit, learning loop | O1–O5 | P1 / P2 |
+| **M5** | Evals that measure the agents | E1–E4 | P1 / P2 |
 | **M6** | Golden-workflow coverage | W1–W5 | P2 |
 | **M7** | Hygiene | H1, H3–H7 | Any time |
 | **M8** | Generated agent ready for the pilot | E3, H2, A1–A3 | P1 |
@@ -914,6 +914,10 @@ work log.
   - [ ] Advisory scorer scores (O4, D-19) are an input to the harvest: a low-scoring run can become a draft golden
         task for review (`TODO(O3)` in `scorers.py`). A score is never a promotion criterion until it has been
         calibrated against these human outcomes (Q30).
+- **Consider** (an idea from the [AgentOpt comparison](tech/comparisons/AGENTOPT.md). It is not a "Done when" box and
+  it is not planned yet): a skill change proposed from production traces, as in SkillOpt-Sleep, would arrive only as an
+  issue opened by an automation (R8, D-18), for a human to decide. The evidence step for it would be
+  [E4](#e4--evidence-for-skill-and-prompt-changes).
 
 ```text
 Read docs/ROADMAP.md item O3 and decision D-11, nodes/merge_gate.py, policy/risk_tiers.yaml,
@@ -975,6 +979,51 @@ score never changes a decision, approval, tier or CI result, and the merge gate 
 ask_structured. No new dependency. Validate definitions against Open Factory Spec section 5.7. Prove isolation with
 tests. Do not change the merge gate, thresholds or baselines. Add a golden or adversarial eval for the policy
 change. Update the item status and the work log.
+```
+
+### O5 · Scorer calibration from disagreements
+- **Status:** todo · **Priority:** P2 · **Size:** M · **Depends on:** O3 (human outcomes), O1 (stored scores), E1 (real runs) · **Decision:** D-19
+- **Model / effort:** Opus 5.5 · high · **plan first** (rubrics are tier 3 files)
+- **Why:** D-19 says a scorer must agree with human outcomes before anyone relies on it, and O4 left that calibration
+  step as `TODO(ai_governance)` behind Q30. A judge that reads well can still be wrong: in SkillLens a model picked the
+  better of two skills 46.4% of the time. EvalOpt spends limited human labelling where the existing signals disagree
+  and keeps a random sample, and accepts an evaluator change only when agreement with held-out human preferences
+  improves. This item takes that discipline for our scorers, with one difference: the disagreement here is between a
+  score and what a person decided, not between evaluator signals. See the
+  [AgentOpt comparison](tech/comparisons/AGENTOPT.md). Scores stay advisory (D-19).
+- **Done when:**
+  - [ ] The runs where a scorer's result and the human outcome (O3: approved, changes requested, closed, reverted)
+        disagree are queued for human labelling, with a random sample as well, so that an error every signal shares is
+        found. What counts as a disagreement is defined in the plan, for example a pass on a run a person sent back, or
+        a fail on one approved unchanged.
+  - [ ] A person labels a queued run without seeing the scorer's label. The queue holds run IDs and scorer names, and no
+        artefact text reaches a trace, an audit row or a report (the O4 rule).
+  - [ ] Labelled runs are split into train, validation and test sets before any rubric change, and the test set is
+        used once per proposed change.
+  - [ ] A report gives, per scorer, agreement with the human labels on the held-out split, with the counts. A rubric
+        change, written by a person as a tier 3 change, is accepted only when held-out agreement improves. Nothing
+        edits a rubric automatically.
+  - [ ] The agreement needed before a score is relied on for anything, and the number of labels needed to trust it, are
+        left as `TODO(ai_governance)` (Q30). No threshold is invented, and until one is agreed the report shows
+        agreement only.
+  - [ ] Isolation holds: the merge gate never calls an LLM, no score is a promotion criterion before it is calibrated,
+        and the existing isolation tests still pass.
+- **Needs from others:** Q30 (how much agreement is enough, and how many labels), O3 for the human outcomes, and E1 for
+  runs worth scoring. The calibration `TODO(ai_governance)` in `scorers.py` and Q30 close only when the owner agrees
+  the thresholds, so if the rest is built first the item stays `doing` or `blocked`.
+
+```text
+Read docs/ROADMAP.md items O3, O4 and O5 and decision D-19, docs/tech/SCORERS.md,
+docs/tech/comparisons/AGENTOPT.md, app/harness/scorers.py, evals/scorers/ and the O1 audit schema.
+Start in plan mode.
+
+Design how runs where a scorer and the human outcome disagree are queued for human labelling, with a random
+sample as well, how a labeller works blind to the scorer's label, how labelled runs are split into train,
+validation and test sets, and how held-out agreement is reported per scorer. A rubric change is accepted only
+when held-out agreement improves, and no rubric is edited automatically. Leave the agreement threshold as
+TODO(ai_governance); do not invent one. Scores stay advisory: do not change the merge gate, thresholds or
+baselines, and keep artefact text out of traces, audit rows and reports. Update the item status and the
+work log.
 ```
 
 ---
@@ -1071,6 +1120,50 @@ CLI's current flags with --help and cite them in the PR). Add coverage and quali
 checks in both the template and risk_tiers.yaml (G7's cross-file check must still pass). Add the
 holdout job reading from a location outside the repo via WIF. Run the e2e script with --live-evals if
 credentials are available; otherwise say so. Update the item status and the work log.
+```
+
+### E4 · Evidence for skill and prompt changes
+- **Status:** todo · **Priority:** P2 · **Size:** M · **Depends on:** none for the dry-run plumbing; E1 for live runs and E3 for the holdout set
+- **Model / effort:** Opus 5.5 · high · **plan first** (skills and prompts are tier 3 inputs, and the step reads them)
+- **Why:** A skill or a prompt can make an agent worse as well as better, and a reasonable-looking edit can do it
+  quietly. Today a change to one needs a tier 3 review and a behaviour eval, but nothing compares the current text with
+  the candidate, and the template's skill eval only ever runs with the skill. Microsoft Research's AgentOpt series
+  accepts such a change only when held-out data supports it, and records why each one was made or rejected. This item
+  takes the evidence step and leaves the editing to people. See the
+  [AgentOpt comparison](tech/comparisons/AGENTOPT.md).
+- **Done when:**
+  - [ ] A CLI step runs the current and the candidate version of one skill or prompt against the dry-run golden tasks,
+        and for a skill also a run with no skill. The dry-run tasks are scripted, so the report says that it proves the
+        plumbing and not how a model responds to the wording.
+  - [ ] Once E3 provides the holdout set, the step also runs the held-out cases. Its report holds scores, counts and case
+        IDs only, never a holdout prompt, expected answer or hidden test. Until then the report says the held-out
+        result is not available.
+  - [ ] It writes a comparison report to attach to the pull request: per set, the score of each variant, the number of
+        runs and the spread, a flag where a skill scores below the no-skill run, and the model-and-harness pair for each
+        run (model, thinking setting and builder or harness version; for a dry run, "scripted, no model").
+  - [ ] A change is accepted only if it is no worse than the current version on the held-out cases, and the report
+        states whether it is. A missing or incomplete held-out result is reported as no evidence, never as a pass. What
+        counts as "no worse" when model runs are noisy is `TODO(ai_governance)`, and no tolerance is invented here.
+  - [ ] A report is written for every candidate, rejected ones included, and kept with the pull request, so the reason a
+        change was rejected is not lost.
+  - [ ] The step edits no skill, prompt, policy or threshold. It is advisory evidence for the reviewers: the merge gate
+        never calls an LLM and does not read it. A test shows the report holds no holdout text and that the step
+        changes no file.
+- **Needs from others:** live and holdout runs need E1 (blocked on pilot repositories) and E3 (the holdout runner and
+  its isolation design, Q18), so if the dry-run plumbing is built first the item stays `doing` or `blocked`. Whether the
+  report becomes a required check is `TODO(ai_governance)`, and is not decided here.
+
+```text
+Read docs/ROADMAP.md items E4, E1 and E3, docs/tech/comparisons/AGENTOPT.md, docs/tech/PROMPTS.md,
+skills/README.md, app/harness/skills.py, policy/skills.lock.yaml, evals/run_evals.py, evals/golden_tasks/ and
+agent-template/evals/ (garage-skill.json and holdout/README.md). Start in plan mode.
+
+Design a CLI step that runs the current and a candidate skill or prompt (and a no-skill baseline for a skill)
+against the dry-run golden tasks and, once E3 provides it, the holdout set, and writes a comparison report for
+the pull request. The report records the model-and-harness pair, and never holdout text. A change is accepted
+only if it is no worse on the held-out cases; leave the noise tolerance as TODO(ai_governance). The step must
+not edit any skill or prompt. Do not change the merge gate, thresholds or baselines. Implement the dry-run
+plumbing with fakes and add tests. Update the item status and the work log.
 ```
 
 ---
@@ -1987,6 +2080,8 @@ These block or shape items above. Ask them in the session with the agent teams n
 | Q30 | How do we calibrate a scorer against human outcomes, and what agreement is enough before a score is used for anything? No threshold is set. | O4, O3 | AI governance team |
 | Q31 | Who owns the doc-gardening automation (H5), and does it get its own route label (`agent:docs`) or reuse an existing one? Adding a label is a change to `policy/routing.yaml`, so it is tier 3. | H5 | AI governance team |
 | Q32 | Should agents be allowed to file follow-up issues, as Symphony's agents do? If so, how does such an issue stay unrouted until a person labels it? Today no agent has a tool that creates an issue, and the harness ignores an issue with no `agent:*` label. | Nothing yet (see the [Symphony comparison](tech/comparisons/SYMPHONY.md)) | AI governance team, security team |
+| Q33 | Does Vertex AI's prompt optimiser run in an allowed Australian region (`australia-southeast1` or `australia-southeast2`), and with which models? Google's pages list no regions: the data-driven page's examples are `us-central1` and `europe-central2`. It is unknown, not assumed. | Nothing yet (an option for the Curate rung if automatic prompt rewriting is ever wanted; see the [AgentOpt comparison](tech/comparisons/AGENTOPT.md)) | security team, platform team |
+| Q34 | Should Freehand, Microsoft Research's alpha agent harness with no sandbox of its own, be in D1's fallback-builder test drive, only inside the Cloud Run sandbox? It would need a model endpoint in an allowed region, and a ruling on whether a builder counts under the "Google ADK only" rule. | D1 | security team, AI governance team |
 
 Resolved: Q6's contact is the AI governance team; W2 still needs the actual template and bootstrap access.
 Q13's requester eligibility is any person with repository access; the separate sponsorship question is Q17.
@@ -2006,6 +2101,8 @@ Q8's starter marks are 80% coverage and eval pass mark, with baseline approval b
 - Warp, *Open Factory Spec* v0.1 (README, `SPEC.md` sections 5.4, 5.7 and 5.8, `docs/automations.md`, `docs/scorers.md`), the source of R8's automations idea and O4's scorer files: https://github.com/warpdotdev/open-factory-spec
 - OpenAI, *An open-source spec for Codex orchestration: Symphony* (27 Apr 2026): https://openai.com/index/open-source-codex-orchestration-symphony/ · its `SPEC.md`: https://github.com/openai/symphony/blob/main/SPEC.md. The source of the [Symphony comparison](tech/comparisons/SYMPHONY.md) and of the "Consider" notes on R3 to R5
 - OpenAI, *Harness engineering: leveraging Codex in an agent-first world* (11 Feb 2026): https://openai.com/index/harness-engineering/. The source of the [harness engineering comparison](tech/comparisons/HARNESS_ENGINEERING.md) and of H5 to H7
+- Microsoft Research, *AgentOpt* series (SkillLens, SkillOpt, Resource2Skill, EnvOpt, EvalOpt and Freehand), the source of the [AgentOpt comparison](tech/comparisons/AGENTOPT.md), E4 and O5: https://microsoft.github.io/SkillOpt/agentopt/ · SkillOpt post (30 Jun 2026): https://www.microsoft.com/en-us/research/blog/skillopt-agent-skills-as-trainable-parameters/ · Freehand: https://github.com/microsoft/FreeHand
+- Google Cloud, *Prompt optimizer* and *Data-driven optimizer*: https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/prompts/prompt-optimizer · https://docs.cloud.google.com/gemini/platform/models/prompts/data-driven-optimizer
 - Anthropic, *Effective harnesses for long-running agents*: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
 - Addy Osmani, *Agent harness engineering*: https://addyosmani.com/blog/agent-harness-engineering/
 - EvilGenie, a reward-hacking benchmark: https://arxiv.org/abs/2511.21654

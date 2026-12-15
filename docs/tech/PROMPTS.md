@@ -42,6 +42,26 @@ A `problem` has a category (`missing_context`, `ambiguous_or_contradictory_issue
 - **The builder's "Problems" section is not parsed yet.** `TODO(R2)`: read it from the PR when the real GitHub client
   exists, scan it, and escalate on it.
 
+## Changing a prompt or a skill
+
+A prompt or a skill can make an agent worse as well as better, and a reasonable-looking edit can do it quietly. These
+rules come from the [AgentOpt comparison](comparisons/AGENTOPT.md) and are the standard a reviewer holds a change to:
+
+- **Accept a change only when held-out evidence supports it.** Cases the agent was tuned on do not count. Today the
+  evidence is a tier 3 review and a behaviour eval. A step that compares the current and the candidate text, with a
+  no-skill run for a skill, is planned in [E4](../ROADMAP.md#e4--evidence-for-skill-and-prompt-changes) and is not built.
+  Held-out cases are the holdout set from E3, which is not built either.
+- **Re-run the skill and prompt evals when the model changes.** The same skill can help one model and hurt another, so
+  a result for the old model says little about the new one.
+- **Record the model-and-harness pair with every result.** That means the model, its thinking setting and the builder
+  or harness version. A result without them cannot be compared later.
+- **Gains differ by model.** A stronger model can be left more decisions, which is what the goal-and-reasons wording in
+  the table above does, and a weaker one may need more guidance. Which decisions to leave is a question for evidence
+  (E1, E4), not for taste. The gate, the tiers and the approvers are never among them.
+
+Nothing here edits a prompt or a skill automatically. A person proposes the change, and the evidence is attached to the
+pull request.
+
 ## Measuring it
 
 Three questions are open and are to be measured with E1, not changed now: whether triage and planning as two
