@@ -11,11 +11,12 @@ docs, then the site. Fix the site.
 
 | Path | What it is |
 |---|---|
-| `index.html` | The main page: vision, the two layers (harness and delivery lanes), a persona switcher, how it works, a merge-gate replay, architecture, safety, status and blockers, comparison, getting started, FAQ and sources |
+| `index.html` | The main page: the control plane on Gemini Enterprise and its three pillars, the two layers (harness and delivery lanes), a persona switcher, the stage × DDRR matrix (with the merge gate as the Verify × Decide cell) and the issue-to-merge loop, a merge-gate replay, architecture (the three layers, then C1 to C3), safety, status and blockers, comparison, getting started, FAQ and sources |
 | `roadmap.html` | The roadmap in plain language: what each milestone is worth, the next few steps, what is waiting on people |
 | `glossary.html` | The glossary, mirroring [`GLOSSARY.md`](../GLOSSARY.md) with a filter box |
-| `story.html` | A visual story of the control plane, told as a fleet of cars (see [Control plane](CONTROL_PLANE.md#the-fleet-metaphor)). A placeholder for now; the scenes, `assets/css/story.css` and `assets/img/story-*.svg` arrive in a later PR. Every page's primary nav links to it |
+| `story.html` | A visual story of the control plane, told as a fleet of cars in five scenes (one car, the factory line, the fleet on the road, the operations centre, trim levels) with a "where the metaphor stops" note. Styled by `assets/css/story.css`; all its art is inline SVG. CSS-only motion, switched off under `prefers-reduced-motion`. See [Control plane](CONTROL_PLANE.md#the-fleet-metaphor) |
 | `assets/css/styles.css` | All styling. Light theme, system fonts, no external requests |
+| `assets/css/story.css` | Extra styling for `story.html` only. No external requests |
 | `assets/js/main.js` | Small, dependency-free: scroll reveal, tabs (architecture views and the persona switcher), copy buttons, the gate replay |
 | `assets/img/` | Hand-drawn SVG art: hero scene, four characters, backgrounds, favicon |
 | `.nojekyll` | Tells GitHub Pages to serve the folder as it is |
