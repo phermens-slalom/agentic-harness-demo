@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roadmap · Agentic Harness Demo</title>
-<meta name="description" content="What each Agentic Harness milestone is worth, where it stands, what is next and what is waiting on a decision.">
+<meta name="description" content="What each milestone of the governance control plane on Gemini Enterprise is worth, where it stands, what is next and what is waiting on a decision.">
 <meta property="og:title" content="Roadmap · Agentic Harness Demo">
-<meta property="og:description" content="What each Agentic Harness milestone is worth, where it stands, what is next and what is waiting on a decision.">
+<meta property="og:description" content="What each milestone of the governance control plane on Gemini Enterprise is worth, where it stands, what is next and what is waiting on a decision.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#f8faff">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
@@ -50,8 +50,8 @@
     <div class="crumbs"><a href="index.html">Home</a> / <a href="index.html#status">Status</a> / Roadmap</div>
     <div class="eyebrow">Roadmap</div>
     <h1>Where we are going, and what each step is worth</h1>
-    <p class="lede">Thirteen milestones, in plain language. Each says what it is for, where it stands on 26 November 2026, and what it is waiting on. No dates are committed: the roadmap orders work by priority and by what depends on what. The full backlog is in <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/ROADMAP.md">docs/ROADMAP.md</a>.</p>
-    <div class="track" role="list" aria-label="Milestones in order"><a class="tk st-done" href="#m0"><span class="c">M0</span><small>Trusted gate</small><span class="tag">DONE</span></a><a class="tk st-blocked" href="#m1"><span class="c">M1</span><small>Real GitHub</small><span class="tag">BLOCKED</span></a><a class="tk st-blocked" href="#m2"><span class="c">M2</span><small>Durable runtime</small><span class="tag">BLOCKED</span></a><a class="tk st-mostly" href="#m3"><span class="c">M3</span><small>Security</small><span class="tag">MOSTLY</span></a><a class="tk st-now" href="#m4"><span class="c">M4</span><small>Audit</small><span class="tag">STARTED</span></a><a class="tk st-now" href="#m5"><span class="c">M5</span><small>Real evals</small><span class="tag">NOW</span></a><a class="tk st-later" href="#m6"><span class="c">M6</span><small>More stages</small><span class="tag">LATER</span></a><a class="tk st-now" href="#m7"><span class="c">M7</span><small>Hygiene</small><span class="tag">NOW</span></a><a class="tk st-now" href="#m8"><span class="c">M8</span><small>Pilot-ready agent</small><span class="tag">NOW</span></a><a class="tk st-next" href="#m9"><span class="c">M9</span><small>Agent intake</small><span class="tag">NEXT</span></a><a class="tk st-blocked" href="#m10"><span class="c">M10</span><small>Delivery process</small><span class="tag">WAITING</span></a><a class="tk st-later" href="#m11"><span class="c">M11</span><small>Platform scope</small><span class="tag">LATER</span></a><a class="tk st-later" href="#m12"><span class="c">M12</span><small>Real-work pilot</small><span class="tag">LATER</span></a></div>
+    <p class="lede">Fourteen milestones, in plain language: the new <strong>Control plane MVP</strong> at the top, then M0 to M12. Each says what it is for, where it stands, and what it is waiting on. The control plane is proposed (D-20 to D-23), so every item in it is still to do. No dates are committed: the roadmap orders work by priority and by what depends on what. The full backlog is in <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/ROADMAP.md">docs/ROADMAP.md</a>.</p>
+    <div class="track" role="list" aria-label="Milestones in order"><a class="tk st-next" href="#cp"><span class="c">CP</span><small>Control plane</small><span class="tag">NEXT</span></a><a class="tk st-done" href="#m0"><span class="c">M0</span><small>Trusted gate</small><span class="tag">DONE</span></a><a class="tk st-blocked" href="#m1"><span class="c">M1</span><small>Real GitHub</small><span class="tag">PARTLY</span></a><a class="tk st-blocked" href="#m2"><span class="c">M2</span><small>Durable runtime</small><span class="tag">RESCOPED</span></a><a class="tk st-mostly" href="#m3"><span class="c">M3</span><small>Security</small><span class="tag">MOSTLY</span></a><a class="tk st-now" href="#m4"><span class="c">M4</span><small>Audit</small><span class="tag">STARTED</span></a><a class="tk st-now" href="#m5"><span class="c">M5</span><small>Real evals</small><span class="tag">NOW</span></a><a class="tk st-later" href="#m6"><span class="c">M6</span><small>More stages</small><span class="tag">LATER</span></a><a class="tk st-now" href="#m7"><span class="c">M7</span><small>Hygiene</small><span class="tag">NOW</span></a><a class="tk st-now" href="#m8"><span class="c">M8</span><small>Pilot-ready agent</small><span class="tag">NOW</span></a><a class="tk st-next" href="#m9"><span class="c">M9</span><small>Agent intake</small><span class="tag">NEXT</span></a><a class="tk st-blocked" href="#m10"><span class="c">M10</span><small>Delivery process</small><span class="tag">WAITING</span></a><a class="tk st-later" href="#m11"><span class="c">M11</span><small>Platform scope</small><span class="tag">LATER</span></a><a class="tk st-later" href="#m12"><span class="c">M12</span><small>Real-work pilot</small><span class="tag">LATER</span></a></div>
     <div class="tk-legend">
       <span class="st-done"><i></i>Done</span><span class="st-now"><i></i>In progress now</span><span class="st-next"><i></i>Next</span>
       <span class="st-blocked"><i class="hollow"></i>Waiting on a decision</span><span class="st-later"><i class="hollow"></i>Later</span>
@@ -67,36 +67,36 @@
       <p class="lede">These can move without waiting for an outside decision, apart from where noted.</p>
     </div>
     <div class="focus">
-      <article class="fcard st-now reveal">
-        <span class="ribbon">NOW</span>
-        <h3>A pilot-ready agent</h3><span class="code">M8</span>
-        <p>A generated agent that a team can run, check and understand offline.</p>
+      <article class="fcard st-next reveal">
+        <span class="ribbon">NEXT · P0</span>
+        <h3>Split the planes</h3><span class="code">CP1</span>
+        <p>Separate the control plane from the implementation plane and write down the contract between them, so everything after it has one place to start. It goes first and alone. The merge gate’s decisions must stay identical.</p>
         <h4>Next up</h4>
-        <ul><li>A command that checks the setup before anything runs</li><li>An end-to-end test of a freshly generated agent</li><li>Two live runs, once a safe non-production setup is approved</li></ul>
-      </article>
-      <article class="fcard st-now reveal">
-        <span class="ribbon">NOW · PARTLY WAITING</span>
-        <h3>Evals that measure agents</h3><span class="code">M5</span>
-        <p>Real quality evidence for each generated agent, with a pass mark nobody can quietly lower.</p>
-        <h4>Next up</h4>
-        <ul><li>Switch on the baseline comparison once the baseline is approved</li><li>Agree where live evals run and how hidden test cases stay hidden</li></ul>
+        <ul><li>The ports: decisions, evidence, policy, inventory and platform state</li><li>Import-boundary tests that keep the planes apart (H6 is merged into this)</li><li>Prompt and skill change reports (E4 is merged into this)</li></ul>
       </article>
       <article class="fcard st-next reveal">
-        <span class="ribbon">NEXT</span>
-        <h3>Ask for an agent with a form</h3><span class="code">M9</span>
-        <p>Start from a business problem, not from Python. The first piece, the request form, is done.</p>
+        <span class="ribbon">THEN · P0 AND P1</span>
+        <h3>Ledger, inventory, and the gate as a required check</h3><span class="code">CP2 · CP3 · R1</span>
+        <p>Every decision written to an insert-only ledger. Every agent with a named accountable owner. And GitHub itself refusing a merge the gate says needs people.</p>
         <h4>Next up</h4>
-        <ul><li>A fixed library of approved connectors to other systems</li><li>A prototype that asks the requester questions</li><li>Generating the agent into a pull request, always for people to approve</li></ul>
+        <ul><li>The evidence schema and a first ledger store (CP2)</li><li>The agent inventory, once an owner is named (CP3, Q38)</li><li>Publish the gate as a required check; R1 needs only an installation token</li></ul>
+      </article>
+      <article class="fcard st-later reveal">
+        <span class="ribbon">AFTER · P1</span>
+        <h3>Stage gates, reconciler and generated policy</h3><span class="code">CP4 · CP5 · CP7 · CP6</span>
+        <p>Deterministic gates for all eight stages, a check of what is live against what was approved, and Agent Gateway and IAM access policies generated as reviewed code. Platform evidence ingestion (CP6) runs beside them. Then governance metrics (O2, O3) and the release review pack (W3) from the ledger.</p>
+        <h4>Waiting on</h4>
+        <ul><li>Regional support for the governance products in Melbourne (Q37)</li><li>Whether the local-choice approach to identity and registration holds (Q39)</li></ul>
       </article>
     </div>
-    <div class="note blocker reveal" style="margin-top:26px"><strong>The one that unlocks the most (M1).</strong> Real GitHub is waiting on a security team decision about how the harness may ask Copilot for work. Until then the runtime, audit and hosted intake milestones cannot start. See the <a href="index.html#status">blockers</a>.</div>
+    <div class="note blocker reveal" style="margin-top:26px"><strong>What changed (M1).</strong> Publishing the gate as a required check (R1) is now separate from the real Copilot client (R2), and needs only an installation token, so it no longer waits on the security team’s decision about R2. R2 still blocks the Copilot builder. D-23 (proposed) adds Antigravity as another builder, but its residency is not confirmed (Q36). See the <a href="index.html#status">blockers</a>.</div>
     <h3 style="margin:44px 0 6px">How the pieces depend on each other</h3>
     <div class="chain reveal">
-      <div class="stop"><b>Decision</b>Security team rules on GitHub access (R2)</div>
-      <div><b>Real GitHub</b>M1: gate enforced by GitHub</div>
-      <div><b>Durable runtime</b>M2: approvals survive restarts</div>
-      <div><b>Audit trail</b>M4: explain every decision</div>
-      <div><b>Hosted intake</b>M9: requests start the work</div>
+      <div><b>CP1</b>Planes and ports, alone, first</div>
+      <div><b>CP2, CP3 and R1</b>Ledger, inventory, gate as a required check</div>
+      <div><b>CP4, CP5, CP7 and CP6</b>Stage gates, reconciler, generated policy, ingestion</div>
+      <div><b>O2, O3 and W3</b>Governance metrics and the release review pack</div>
+      <div class="stop"><b>Decision</b>Security team rules on GitHub access (R2), for the Copilot builder only</div>
     </div>
   </div>
 </section>
@@ -109,6 +109,12 @@
       <p class="lede">The codes at the foot of each card are the backlog items. They are explained in the <a href="glossary.html#roadmap-codes">glossary</a>.</p>
     </div>
     <div class="ms-grid">
+<article class="msc st-next reveal" id="cp">
+  <div class="top"><span class="code">CP</span><span class="sbadge st-next">NEXT · PROPOSED</span></div>
+  <h3>Control plane MVP</h3>
+  <dl><div><dt>Value</dt><dd>One governance layer over every agent, however it is built: in Gemini Enterprise, with Antigravity or with this repo’s workflow. It declares what must be true, decides at each stage with plain code and no LLM, records the evidence in an insert-only ledger, and compares what is live in Agent Registry and Agent Gateway with what was approved. Google’s controls are configured and read, not rebuilt.</dd></div><div><dt>Where it is</dt><dd>Proposed (D-20 to D-23). Nothing is built: CP1 to CP7 are all to do. CP1 splits the planes and adds the ports (E4 and H6 are merged into it). CP2 is the evidence ledger and CP3 the agent inventory; these and CP1 are P0. CP4 is the stage-gate engine, CP5 the reconciler, CP6 platform evidence ingestion and CP7 the generated gateway and access policy; these are P1. The merge gate keeps exactly its current behaviour as the Verify × Decide cell.</dd></div><div><dt>Waiting on</dt><dd class="wait">Owners for D-20 to D-23, who owns the agent inventory (Q38), regional support for the governance products in Melbourne (Q37), and whether the local-choice approach to agent identity and registration still holds (Q39).</dd></div></dl>
+  <p class="refs">CP1 to CP3 P0 · CP4 to CP7 P1 · all to do</p>
+</article>
 <article class="msc st-done reveal" id="m0">
   <div class="top"><span class="code">M0</span><span class="sbadge st-done">DONE</span></div>
   <h3>Make the gate trustworthy</h3>
@@ -116,46 +122,46 @@
   <p class="refs">H0, G1 to G7</p>
 </article>
 <article class="msc st-blocked reveal" id="m1">
-  <div class="top"><span class="code">M1</span><span class="sbadge st-blocked">WAITING ON A DECISION</span></div>
+  <div class="top"><span class="code">M1</span><span class="sbadge st-blocked">R2 WAITING ON A DECISION</span></div>
   <h3>Real GitHub, enforced</h3>
-  <dl><div><dt>Value</dt><dd>The harness stops being a demo against fakes. It works on real GitHub issues and pull requests, and GitHub itself refuses to merge a change the gate says needs people.</dd></div><div><dt>Where it is</dt><dd>The Copilot setup for generated repos is done. Everything else waits on how the harness is allowed to ask Copilot for work.</dd></div><div><dt>Waiting on</dt><dd class="wait">A security team decision: GitHub says Copilot assignment needs a user token, and the harness rule allows only installation tokens (R2).</dd></div></dl>
-  <p class="refs">S4 done · R2, R1, R7 waiting</p>
+  <dl><div><dt>Value</dt><dd>The harness stops being a demo against fakes. It works on real GitHub issues and pull requests, and GitHub itself refuses to merge a change the gate says needs people.</dd></div><div><dt>Where it is</dt><dd>The Copilot setup for generated repos is done. Publishing the gate as a required check and generating CODEOWNERS (R1) is now separate from the Copilot client. It needs only an installation token, so it moved up to P1 and is part of the recommended order. The real Copilot client (R2) still waits on how the harness is allowed to ask Copilot for work, and is re-scoped: D-23 (proposed) adds Antigravity as a possible builder.</dd></div><div><dt>Waiting on</dt><dd class="wait">For R2, a security team decision: GitHub says Copilot assignment needs a user token, and the harness rule allows only installation tokens (R2). Antigravity’s residency is not confirmed (Q36, Q40).</dd></div></dl>
+  <p class="refs">S4 done · R1 up (P1) · R2 re-scoped, waiting · R7 waiting</p>
 </article>
 <article class="msc st-blocked reveal" id="m2">
-  <div class="top"><span class="code">M2</span><span class="sbadge st-blocked">WAITING ON M1</span></div>
+  <div class="top"><span class="code">M2</span><span class="sbadge st-blocked">RE-PRIORITISED</span></div>
   <h3>Durable, controllable runtime</h3>
-  <dl><div><dt>Value</dt><dd>The harness can run on its own. Approvals survive a restart, a repeated webhook cannot start duplicate work, and someone can pause it or cap what it spends.</dd></div><div><dt>Where it is</dt><dd>The AI roles now return checked answers, retry once and stop safely. Automations (a schedule or an alert) can open an issue, dry-run only, and get no extra trust (R8). The hosted runtime, queue and kill switch come after real GitHub.</dd></div><div><dt>Waiting on</dt><dd class="wait">Real GitHub (M1), and a hosting decision from the platform team (Q5).</dd></div></dl>
-  <p class="refs">R6, R8 done · R3, R4, R5 waiting · R9 planned</p>
+  <dl><div><dt>Value</dt><dd>The harness can run on its own. Approvals survive a restart, a repeated webhook cannot start duplicate work, and someone can pause it or cap what it spends.</dd></div><div><dt>Where it is</dt><dd>The AI roles now return checked answers, retry once and stop safely. Automations (a schedule or an alert) can open an issue, dry-run only, and get no extra trust (R8). The kill switch (R5) moved up to P1 and now covers deployed agents. The durable runtime (R3) and the webhook queue (R4) moved down to P2: the control plane governs agents however they are built.</dd></div><div><dt>Waiting on</dt><dd class="wait">Real GitHub (M1) for what still depends on it, and a hosting decision from the platform team (Q5).</dd></div></dl>
+  <p class="refs">R6, R8 done · R5 up (P1) · R3, R4 down (P2) · R9 planned</p>
 </article>
 <article class="msc st-mostly reveal" id="m3">
   <div class="top"><span class="code">M3</span><span class="sbadge st-mostly">MOSTLY DONE</span></div>
   <h3>Security: use what exists</h3>
-  <dl><div><dt>Value</dt><dd>Known security tools do the scanning, and the harness adds only what is specific to it. New models, hosts, regions, data stores and dependencies get extra approvers instead of slipping through.</dd></div><div><dt>Where it is</dt><dd>Secret and code scanning in CI, new-capability detection and the Model Armor input scanner are in. Model Armor has run on a fixture only.</dd></div><div><dt>Waiting on</dt><dd class="wait">Protecting the harness repo itself needs M1. The builder residency check needs real GitHub. GitHub lists Copilot data residency in the US and EU only, so Australian use is a security team call (Q3).</dd></div></dl>
-  <p class="refs">S1 to S3 done · S5, D1 waiting</p>
+  <dl><div><dt>Value</dt><dd>Known security tools do the scanning, and the harness adds only what is specific to it. New models, hosts, regions, data stores and dependencies get extra approvers instead of slipping through.</dd></div><div><dt>Where it is</dt><dd>Secret and code scanning in CI, new-capability detection and the Model Armor input scanner are in. Model Armor has run on a fixture only. The builder residency item (D1) is re-scoped: it now also covers Antigravity.</dd></div><div><dt>Waiting on</dt><dd class="wait">Protecting the harness repo itself needs M1. The builder residency check needs real GitHub. GitHub lists Copilot data residency in the US and EU only, so Australian use is a security team call (Q3). Antigravity’s residency is not confirmed (Q36).</dd></div></dl>
+  <p class="refs">S1 to S3 done · S5 waiting · D1 re-scoped</p>
 </article>
 <article class="msc st-now reveal" id="m4">
   <div class="top"><span class="code">M4</span><span class="sbadge st-now">IN PROGRESS</span></div>
   <h3>Observability and audit</h3>
-  <dl><div><dt>Value</dt><dd>Anyone can see why a decision was made, without secrets in the record. The evidence also lets us decide, on facts, when the gate can be trusted with more.</dd></div><div><dt>Where it is</dt><dd>Advisory scorers are in (O4): an LLM applies a written rubric to a sample of finished runs and shows where they go wrong. A score never changes a decision, and nothing is stored or calibrated against human outcomes yet. Checking scorers against people is planned (O5), and so is a ledger that counts how often the same defect recurs (O6). Traces, the audit log and the shadow gate follow the durable runtime.</dd></div><div><dt>Waiting on</dt><dd class="wait">The durable runtime (M2) for traces, audit and the shadow gate. People to own and calibrate the rubrics (Q29, Q30).</dd></div></dl>
-  <p class="refs">O4 done · O1 to O3 waiting · O5, O6 planned</p>
+  <dl><div><dt>Value</dt><dd>Anyone can see why a decision was made, without secrets in the record. The evidence also lets us decide, on facts, when the gate can be trusted with more.</dd></div><div><dt>Where it is</dt><dd>Advisory scorers are in (O4): an LLM applies a written rubric to a sample of finished runs and shows where they go wrong. A score never changes a decision, and nothing is stored or calibrated against human outcomes yet. Checking scorers against people is planned (O5), and so is a ledger that counts how often the same defect recurs (O6). The audit log (O1) is taken over by the evidence ledger (CP2). Governance metrics (O2) and the items fed from the ledger (O3) moved up to P1.</dd></div><div><dt>Waiting on</dt><dd class="wait">The evidence ledger (CP2) and platform evidence ingestion (CP6). People to own and calibrate the rubrics (Q29, Q30).</dd></div></dl>
+  <p class="refs">O4 done · O2, O3 up (P1) · O1 taken over by CP2 · O5, O6 planned</p>
 </article>
 <article class="msc st-now reveal" id="m5">
   <div class="top"><span class="code">M5</span><span class="sbadge st-now">IN PROGRESS</span></div>
   <h3>Evals that measure agents</h3>
-  <dl><div><dt>Value</dt><dd>We can show how good a generated agent actually is, not only that its checks ran, and a change cannot make it worse without someone noticing.</dd></div><div><dt>Where it is</dt><dd>Coverage and quality are now required checks, a safe first-pass scan runs before anything else, and the starter pass mark is 80%. A comparison against an accepted baseline is written but not switched on. A report comparing a skill or prompt change with the current version is planned (E4).</dd></div><div><dt>Waiting on</dt><dd class="wait">An accepted baseline, an approved evaluation project, region and identity, and a design that keeps hidden test cases hidden (Q18). Live replay also needs pilot repositories.</dd></div></dl>
-  <p class="refs">E3 in progress · E1 blocked · E2 later · E4 planned</p>
+  <dl><div><dt>Value</dt><dd>We can show how good a generated agent actually is, not only that its checks ran, and a change cannot make it worse without someone noticing.</dd></div><div><dt>Where it is</dt><dd>Coverage and quality are now required checks, a safe first-pass scan runs before anything else, and the starter pass mark is 80%. A comparison against an accepted baseline is written but not switched on. A report comparing a skill or prompt change with the current version (E4) is merged into CP1.</dd></div><div><dt>Waiting on</dt><dd class="wait">An accepted baseline, an approved evaluation project, region and identity, and a design that keeps hidden test cases hidden (Q18). Live replay also needs pilot repositories.</dd></div></dl>
+  <p class="refs">E3 in progress · E1 blocked · E2 later · E4 merged into CP1</p>
 </article>
 <article class="msc st-later reveal" id="m6">
   <div class="top"><span class="code">M6</span><span class="sbadge st-later">LATER</span></div>
   <h3>Golden-workflow coverage</h3>
-  <dl><div><dt>Value</dt><dd>The harness helps with more of the eight stages: checks for infrastructure changes, reuse of an existing reference template, a release review pack, registration and approvals inside GitHub.</dd></div><div><dt>Where it is</dt><dd>Not started. Lower priority than the pilot.</dd></div><div><dt>Waiting on</dt><dd class="wait">Access to the reference template (W2).</dd></div></dl>
-  <p class="refs">W1 to W5</p>
+  <dl><div><dt>Value</dt><dd>The harness helps with more of the eight stages: checks for infrastructure changes, reuse of an existing reference template, a release review pack, registration and approvals inside GitHub.</dd></div><div><dt>Where it is</dt><dd>Not started. The release review pack (W3) moved up to P1: it is generated from the ledger. The rest is lower priority than the pilot.</dd></div><div><dt>Waiting on</dt><dd class="wait">Access to the reference template (W2).</dd></div></dl>
+  <p class="refs">W3 up (P1) · W1 to W5</p>
 </article>
 <article class="msc st-now reveal" id="m7">
   <div class="top"><span class="code">M7</span><span class="sbadge st-now">IN PROGRESS</span></div>
   <h3>Hygiene</h3>
-  <dl><div><dt>Value</dt><dd>The repo stays easy to work in. Formatting, spelling and docs links are now checked on every change.</dd></div><div><dt>Where it is</dt><dd>Last piece of H1: run the end-to-end script in CI on Linux and Windows. Three small items are queued and not started: a weekly automation that opens an issue about stale docs (H5), tests that keep the merge gate's code free of adapter and AI-model imports, with messages that say how to fix a failure (H6), and checks that every technical page is listed and every finished item has a work-log entry (H7).</dd></div></dl>
-  <p class="refs">H1 in progress · H3, H4 done · H5 to H7 not started</p>
+  <dl><div><dt>Value</dt><dd>The repo stays easy to work in. Formatting, spelling and docs links are now checked on every change.</dd></div><div><dt>Where it is</dt><dd>Last piece of H1: run the end-to-end script in CI on Linux and Windows. Three small items are queued and not started: a weekly automation that opens an issue about stale docs (H5), tests that keep the merge gate's code free of adapter and AI-model imports (H6, now merged into CP1), and checks that every technical page is listed and every finished item has a work-log entry (H7).</dd></div></dl>
+  <p class="refs">H1 in progress · H3, H4 done · H6 merged into CP1 · H5, H7 not started</p>
 </article>
 <article class="msc st-now reveal" id="m8">
   <div class="top"><span class="code">M8</span><span class="sbadge st-now">IN PROGRESS</span></div>
@@ -166,8 +172,8 @@
 <article class="msc st-next reveal" id="m9">
   <div class="top"><span class="code">M9</span><span class="sbadge st-next">NEXT</span></div>
   <h3>Agent intake and authoring</h3>
-  <dl><div><dt>Value</dt><dd>A person who owns a business problem can ask for an agent with a form, answer plain-language questions, and get a tested, governed pull request without writing Python. People still approve everything.</dd></div><div><dt>Where it is</dt><dd>The request form and an offline parser that turns it into an untrusted draft are done. Next: a fixed library of approved connectors, then a prototype that asks the questions, then agent authoring. All offline, against fakes.</dd></div><div><dt>Waiting on</dt><dd class="wait">The hosted version needs real GitHub and the runtime (M1, M2), a hosting route and an owner for who sponsors a request (Q17).</dd></div></dl>
-  <p class="refs">I1 done · I2 next · I3 to I6 · I7 blocked</p>
+  <dl><div><dt>Value</dt><dd>A person who owns a business problem can ask for an agent with a form, answer plain-language questions, and get a tested, governed pull request without writing Python. People still approve everything.</dd></div><div><dt>Where it is</dt><dd>The request form and an offline parser that turns it into an untrusted draft are done. Next: a fixed library of approved connectors (I2). The prototype that asks the questions, agent authoring and the hosted trigger (I3 to I6) moved down to P2. All offline, against fakes.</dd></div><div><dt>Waiting on</dt><dd class="wait">The hosted version needs real GitHub and the runtime (M1, M2), a hosting route and an owner for who sponsors a request (Q17).</dd></div></dl>
+  <p class="refs">I1 done · I2 next · I3 to I6 down (P2) · I7 blocked</p>
 </article>
 <article class="msc st-blocked reveal" id="m10">
   <div class="top"><span class="code">M10</span><span class="sbadge st-blocked">WAITING</span></div>
@@ -178,8 +184,8 @@
 <article class="msc st-later reveal" id="m11">
   <div class="top"><span class="code">M11</span><span class="sbadge st-later">LATER</span></div>
   <h3>Platform scope</h3>
-  <dl><div><dt>Value</dt><dd>The system is a full multi-agent platform, not small experimental agents. This covers the pieces beyond one agent’s code: a multi-agent template, agent identity, and how agents are invoked at runtime.</dd></div><div><dt>Where it is</dt><dd>Planned only. Google services and the connector library are covered elsewhere (M2, M3, M9).</dd></div><div><dt>Waiting on</dt><dd class="wait">How agents are invoked at runtime (Q22), which identity system applies and who owns it, and the security reviewers (Q19).</dd></div></dl>
-  <p class="refs">DP4, DP5 todo · DP11 blocked</p>
+  <dl><div><dt>Value</dt><dd>The system is a full multi-agent platform, not small experimental agents. This covers the pieces beyond one agent’s code: a multi-agent template, agent identity, and how agents are invoked at runtime.</dd></div><div><dt>Where it is</dt><dd>Planned only. Google services and the connector library are covered elsewhere (M2, M3, M9). Agent identity (DP5) is re-scoped to integrate Google’s Agent Identity.</dd></div><div><dt>Waiting on</dt><dd class="wait">How agents are invoked at runtime (Q22), whether the local-choice approach to identity and registration still holds now that Agent Identity and Agent Registry exist (Q39), and the security reviewers (Q19).</dd></div></dl>
+  <p class="refs">DP4 todo · DP5 re-scoped · DP11 blocked</p>
 </article>
 <article class="msc st-later reveal" id="m12">
   <div class="top"><span class="code">M12</span><span class="sbadge st-later">LATER</span></div>
@@ -201,13 +207,18 @@
     <div class="tbl-wrap reveal"><table class="tbl">
       <thead><tr><th>What is needed</th><th>Suggested owner</th><th>It unlocks</th></tr></thead>
       <tbody>
-        <tr><td>A ruling on how Copilot assignment fits the “no personal tokens” rule (R2)</td><td>Security team</td><td>M1, and through it M2, M4 and the hosted part of M9</td></tr>
+        <tr><td>Owners for the pivot decisions D-20 to D-23 (the two planes, platform-first governance, the stage-gate engine, Antigravity as a candidate builder)</td><td><code>TODO(owner)</code>: not yet assigned</td><td>The Control plane MVP</td></tr>
+        <tr><td>Who owns the agent inventory, its schema and the accountable-owner field (Q38)</td><td>Not yet assigned</td><td>CP3, and through it CP5 and O2</td></tr>
+        <tr><td>Whether the local-choice approach to agent identity and registration still holds now that Agent Identity and Agent Registry exist (Q39)</td><td>Platform team; security team</td><td>CP3, CP7, W4 and DP5</td></tr>
+        <tr><td>Which governance products are fully available in <code>australia-southeast2</code>: Agent Gateway, Model Armor’s features, the Gemini Enterprise app, Gemini models (Q37)</td><td>Platform team; security team</td><td>CP5, CP6, CP7 and DP5</td></tr>
+        <tr><td>Whether Antigravity keeps prompts, code and logs in an allowed Australian region, and whether two limits seen in search excerpts are true (Q36, Q40)</td><td>Security team</td><td>D-23, and the builder residency item D1</td></tr>
+        <tr><td>A ruling on how Copilot assignment fits the “no personal tokens” rule (R2)</td><td>Security team</td><td>The real Copilot client in M1. R1 no longer waits on it</td></tr>
         <tr><td>A ruling on whether Copilot is acceptable for each data classification, given it is listed for US and EU residency only (Q3)</td><td>Security team</td><td>The builder residency check in M3</td></tr>
         <tr><td>Baseline approval, and an approved evaluation project, region and identity (Q18)</td><td>AI governance team; security and platform teams</td><td>Live evals in M5</td></tr>
         <tr><td>Access to the existing reference agent template</td><td>AI governance team</td><td>The template work in M6</td></tr>
         <tr><td>Pilot repositories with history</td><td>Not yet assigned</td><td>Live eval replay in M5</td></tr>
-        <tr><td>Where the harness is hosted, and the webhook route (Q5)</td><td>Platform team</td><td>The durable runtime in M2</td></tr>
-        <tr><td>Who sponsors a request before budget is spent (Q17)</td><td>Not yet assigned</td><td>The hosted trigger in M9</td></tr>
+        <tr><td>Where the harness is hosted, and the webhook route (Q5)</td><td>Platform team</td><td>The durable runtime in M2 (now P2)</td></tr>
+        <tr><td>Who sponsors a request before budget is spent (Q17)</td><td>Not yet assigned</td><td>The hosted trigger in M9 (now P2)</td></tr>
         <tr><td>Who the security-team reviewers are, and the escalation process (Q19)</td><td>Not yet assigned</td><td>Tier-3 approvals, and the pilot in M12</td></tr>
         <tr><td>Whether the delivery lanes and the lane-aware RACI proposal stand, and who owns the delivery process (Q20)</td><td>Not yet assigned</td><td>Lane policy files in M10 and the pilot in M12</td></tr>
         <tr><td>Whether long human waits live in the harness or in an external process orchestrator (Q21)</td><td>Not yet assigned</td><td>The lane-exit contract in M10</td></tr>
@@ -222,9 +233,10 @@
   <div class="wrap">
     <div class="section-head reveal">
       <div class="eyebrow">Recently delivered</div>
-      <h2>The last two days</h2>
+      <h2>Recent changes</h2>
     </div>
     <ul class="recent">
+      <li><time>15 December 2026</time><b>Pivot to a governance control plane on Gemini Enterprise</b>, in the docs and on this site: the two planes, DDRR, a stage by DDRR table, a new top milestone and re-ordered priorities. Four proposed decisions, D-20 to D-23, with owners still to name. No code, policy or eval changed.</li>
       <li><time>27 November 2026</time><b>Harness and delivery process separated</b> in the docs and on this site: proposed lanes, demo-ready and MVP-ready, roles, an external process orchestrator, what enforces each exit today, platform scope and an explicit maturity statement. No policy changed.</li>
       <li><time>26 November 2026</time><b>Required coverage and quality checks</b> for generated agents, a safe first-pass scan, and a baseline comparison that is written but not yet switched on.</li>
       <li><time>26 November 2026</time><b>Agent request form</b> and an offline parser that turns a request into an untrusted draft. Anyone with repository access may ask; a draft grants nothing.</li>
@@ -241,7 +253,7 @@
   <div class="wrap">
     <div>
       <a class="brand" href="index.html#top" style="margin-bottom:12px"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agentic Harness</a>
-      <p>The golden workflow for taking an agent live on a cloud platform, as code. Humans stay accountable.</p>
+      <p>A governance control plane on top of Gemini Enterprise, built with ADK. Governance, observability, and auditability and accountability. Humans stay accountable.</p>
     </div>
     <div>
       <h4>Explore</h4>
