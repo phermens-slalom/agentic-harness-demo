@@ -5,6 +5,36 @@ anything learned that should change this plan. Never rewrite old entries; correc
 
 The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
 
+### 2026-12-15 · Comparison with Microsoft Research's AgentOpt series (docs only)
+- **Changed (docs only):** new `docs/tech/comparisons/AGENTOPT.md`, with a row in the comparisons README, `docs/tech/README.md`
+  and `docs/README.md`. It maps the series' four parts (harness, skills, evaluators, training environments) and Vertex AI's
+  prompt optimiser onto the harness. Decision: nothing is adopted as a package. Freehand is noted as a possible candidate
+  for D1's fallback builder, only inside a sandbox, and is not adopted. Short sections were added to `PROMPTS.md`
+  ("Changing a prompt or a skill"), `SCORERS.md` ("Calibration (planned, not built)") and `skills/README.md`.
+- **Roadmap:** E4 (M5, evidence for skill and prompt changes) and O5 (M4, scorer calibration from disagreements) added as
+  `todo`, with the M4 and M5 rows, the references and a "Consider" note on O3 (SkillOpt-Sleep, only as an
+  automation-opened issue, not planned yet). Q33 and Q34 added to the roadmap and to `OPEN_QUESTIONS.md`. The glossary's code
+  ranges (E1 to E4, O1 to O5, Q1 to Q34) and the M4 and M5 cards on the site were updated to match. No existing item's status
+  changed.
+- **Read:** the six projects' repositories were cloned (read-only) and read at the commits named on the page, because
+  `microsoft.github.io` and `arxiv.org` are outside the cloud session's network allowlist. The series page, SkillLens's project
+  page and EvalOpt's technical page were read from their source files in those repositories, not from the deployed pages. No
+  paper was read. The SkillOpt post and the two Vertex AI pages were read through a fetch tool that summarises, so only wording
+  confirmed by a second query is relied on.
+- **Checked against the code and docs:** `sandbox_builder.py` raises `NotImplementedError`; `skills.lock.yaml` is empty and
+  `skills.py` accepts only the `instructions` capability; the template pins its skill in `agent/prompts.py`, and
+  `garage-skill.json` has one rubric case with no run without the skill; the holdout README says a reviewed isolation design
+  is still needed and E3 is `doing` with the holdout box unticked; the builder sees "Attempt n of N" and R5 plans the caps;
+  `policy/residency.yaml` allows `australia-southeast1` and `australia-southeast2`; `PROMPTS.md` and `skills/README.md` match the
+  tier 3 patterns (`**/*prompt*.md`, `**/skills/**`), so this PR needs AI governance and security approval.
+- **Could not verify:** every figure in the series is the authors' own. The "skills can reduce performance by 5 to 10%" claim
+  from a secondary summary is not in any primary source I could read (SkillLens's project page says 75% of pairs help and 25%
+  show negative transfer, which is what the page uses). The brief named arXiv 2611.07372 for EnvOpt, while the series page and
+  the repository give 2611.41901: neither paper was read. Resource2Skill's +11.9 and EnvOpt's +16.2 are from the series page
+  only. Whether either Vertex AI optimiser runs in an Australian region (neither page lists one) is Q33, not a fact. The
+  baselines SkillOpt compares against (GEPA, TextGrad, Trace2Skill, EvoSkill) are named from the post and were not evaluated.
+- **Not changed:** no code, policy, eval, gate, threshold, baseline or golden task, and no dependency.
+
 ### 2026-12-14 · Comparisons with OpenAI's Symphony and harness engineering (docs only)
 - **Changed (docs only):** new `docs/tech/comparisons/` folder with a README, `SYMPHONY.md` and `HARNESS_ENGINEERING.md`.
   `OPEN_FACTORY_SPEC.md` moved there from `docs/tech/`: its own relative links were adjusted, and every link to it was

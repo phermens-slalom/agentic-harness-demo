@@ -27,6 +27,25 @@ short rationale.
 
 The roadmap has the full wording and the reason. A wrong rubric should cost a misleading chart, not a bad merge.
 
+## Calibration (planned, not built)
+
+No scorer has been compared with what people decided, so no score is relied on. The plan is roadmap item
+[O5](../ROADMAP.md#o5--scorer-calibration-from-disagreements). It is an idea from the
+[AgentOpt comparison](comparisons/AGENTOPT.md) (EvalOpt), and none of it exists yet:
+
+- The runs where a scorer's result and the human outcome (approved, changes requested, closed, reverted) disagree would
+  be queued for a person to label, together with a random sample so that an error every signal shares is found.
+- The person labels without seeing the scorer's label. Labelled runs are split into train, validation and test sets,
+  and the test set is used once per proposed change.
+- A person writes any rubric change, as a tier 3 change. It is accepted only when agreement with the human labels on the
+  held-out split improves. Nothing edits a rubric automatically.
+- How much agreement is enough, and how many labels are needed to trust it, is `TODO(ai_governance)` (Q30). No threshold
+  is set, and scores stay advisory whatever the agreement (D-19).
+
+The reason is plain: a rubric that reads well is not necessarily right. In SkillLens, an LLM judge asked which of two
+skills was better chose the better one 46.4% of the time, which is worse than chance. EvalOpt's disagreement is between
+evaluator signals before any person has labelled; here it would be between a score and a person's decision.
+
 ## How a scorer differs from the other checks
 
 | | Deterministic gate | Seeded-defect evals (E2) | Scorers (O4) |
@@ -141,7 +160,7 @@ rubric file is a configuration error (the run exits with a message), not a score
 |---|---|---|
 | Attach each score to the audit row for the run | `scorers.py`, `TODO(O1)` | O1 |
 | Turn low-scoring runs into draft golden tasks for review | `scorers.py`, `TODO(O3)` | O3 |
-| A calibration step comparing scores with human outcomes before any threshold is set | `scorers.py`, `TODO(ai_governance)` (Q30) | AI governance team |
+| A calibration step comparing scores with human outcomes before any threshold is set (planned as [O5](../ROADMAP.md#o5--scorer-calibration-from-disagreements)) | `scorers.py`, `TODO(ai_governance)` (Q30) | AI governance team |
 | Add the diff to the scorer's input | `scorers.py`, `TODO(R7)` | R7 |
 | Who owns the rubrics | Q29 | AI governance team |
 
@@ -153,4 +172,4 @@ https://github.com/warpdotdev/open-factory-spec
 
 ## Related
 
-[Roadmap O4](../ROADMAP.md#o4--advisory-scorers-for-finished-runs) · [Prompts](PROMPTS.md) · [ADK port notes](ADK_PORT.md)
+[Roadmap O4](../ROADMAP.md#o4--advisory-scorers-for-finished-runs) · [Roadmap O5](../ROADMAP.md#o5--scorer-calibration-from-disagreements) · [AgentOpt comparison](comparisons/AGENTOPT.md) · [Prompts](PROMPTS.md) · [ADK port notes](ADK_PORT.md)

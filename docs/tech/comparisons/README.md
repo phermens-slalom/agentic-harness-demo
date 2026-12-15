@@ -9,6 +9,7 @@ records where we chose a different design and why.
 | [Open Factory Spec](OPEN_FACTORY_SPEC.md) | Warp's Open Factory Spec v0.1 | Factory, blueprints, gates, workers, automations, scorers and benchmarks, with the narrowings we chose |
 | [Symphony](SYMPHONY.md) | OpenAI's Symphony orchestrator post and its `SPEC.md` | The tracker as control plane, dispatch and retries, workspaces, hand-off to review, and what Symphony leaves to each implementation |
 | [Harness engineering](HARNESS_ENGINEERING.md) | OpenAI's "harness engineering" post | Short `AGENTS.md` files, docs as the record, architecture tests, doc-gardening, thin merge gates and autonomy |
+| [AgentOpt](AGENTOPT.md) | Microsoft Research's AgentOpt series: Freehand, SkillOpt, SkillLens, Resource2Skill, EvalOpt and EnvOpt, plus Vertex AI's prompt optimiser | A minimal builder harness, evidence before a skill, prompt or rubric changes, calibrating a judge against people, and why nothing is adopted as a package |
 
 ## Rules for a comparison page
 
