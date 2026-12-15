@@ -32,6 +32,7 @@
 - Keep every table in `docs/GLOSSARY.md` and `site/glossary.html` in alphabetical order by its first column (ignoring case, bold marks, backticks and leading punctuation). Insert a new term in its sorted place, in both files. A test enforces this.
 - Changes under `policy/` or `app/harness/nodes/` require a new or updated adversarial/golden eval.
 - Prompts and skills are behaviour-changing inputs: preserve approved provenance and revisions, review changes, and add behaviour evals. Prompts are not authorisation; enforce tool permissions and side-effect checks in code/platform IAM.
+- Observation is not action. Reading state (a status, a log, a finding, a ledger row) does not authorise changing anything. A commit, a push, a merge, a dispatch, an approval or an answer to an escalation each needs its own instruction from the person.
 - Do not place secrets, credentials, full issue bodies, or sensitive tool payloads in source, traces, or audit records. Use the GitHub App and Workload Identity Federation, never personal tokens.
 - Every change is a reviewed PR; do not assume console-only changes. Keep residency and egress restrictions intact.
 - If a `TODO(<owner>)` blocks a decision, do not invent the owner's answer. Record the dependency and ask the appropriate role or owner.

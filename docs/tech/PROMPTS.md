@@ -62,6 +62,20 @@ rules come from the [AgentOpt comparison](comparisons/AGENTOPT.md) and are the s
 Nothing here edits a prompt or a skill automatically. A person proposes the change, and the evidence is attached to the
 pull request.
 
+## From the internal-factory comparison
+
+Three short points from the [internal-factory comparison](comparisons/INTERNAL_FACTORY.md). None changes a prompt today.
+
+- **A lesson reaches an agent only through a reviewed change.** What a person learns about a recurring defect binds no
+  agent until it is written into a binding file (`AGENTS.md`, `policy/`, a prompt, a skill) by a pull request. A ledger of
+  recurring defects that would show when that is earned is planned in [O6](../ROADMAP.md#o6--a-findings-ledger-with-recurrence-counts)
+  and is not built.
+- **A question is not a problem report.** A report stops the run and asks a person, with a fixed category and no model
+  text. A question that waits for knowledge and costs no attempt is a possible later addition, not planned (a note on
+  [H4](../ROADMAP.md#h4--unhobble-prompts-and-agent-signals)).
+- **Observation is not action.** `AGENTS.md` now says that reading state authorises no change. It is guidance for the
+  people and agents who work on this repository, and review enforces it.
+
 ## Measuring it
 
 Three questions are open and are to be measured with E1, not changed now: whether triage and planning as two

@@ -14,6 +14,7 @@ decisions, roadmap), see the [documentation index](../README.md).
 | [Symphony](comparisons/SYMPHONY.md) | How OpenAI's Symphony orchestrator maps onto the harness: the tracker as control plane, dispatch, retries, workspaces, hand-off to review and trust posture |
 | [Harness engineering](comparisons/HARNESS_ENGINEERING.md) | How OpenAI's harness-engineering practices map onto the harness: `AGENTS.md` as a map, docs as the record, architecture tests, doc-gardening, thin merge gates and autonomy |
 | [AgentOpt](comparisons/AGENTOPT.md) | How Microsoft Research's AgentOpt series maps onto the harness: a minimal harness (Freehand), skills (SkillOpt, SkillLens, Resource2Skill), evaluators (EvalOpt) and training environments (EnvOpt), and the two ideas taken as roadmap items |
+| [Internal factory](comparisons/INTERNAL_FACTORY.md) | How a private, spec-driven software factory maps onto the harness (anonymous): a graph of work, pinned criteria, a findings ledger, observation versus action, evidence bundles, and the ideas taken as roadmap items |
 | [Prompts and agent signals](PROMPTS.md) | The principles behind the agents' instructions (goal, reasons, limits, problem reports, effort as config), where each lives in the code, and what a problem report can and cannot do |
 | [Project site](SITE.md) | The static GitHub Pages site: what it holds, how to deploy and update it, and its sources |
 

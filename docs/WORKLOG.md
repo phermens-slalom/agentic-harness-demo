@@ -5,6 +5,27 @@ anything learned that should change this plan. Never rewrite old entries; correc
 
 The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
 
+### 2026-12-15 · Comparison with an internal, spec-driven software factory (docs only, anonymous)
+- **Changed (docs only):** new `docs/tech/comparisons/INTERNAL_FACTORY.md`, with a row in the comparisons README, `docs/tech/README.md`
+  and `docs/README.md`. Publication mode: anonymous (the project is not named, and nothing is quoted or copied). Short entries
+  were added to `PROMPTS.md` ("From the internal-factory comparison") and one invariant line to `AGENTS.md` (observation is not
+  action).
+- **Roadmap:** R9 (M2, pin the approved plan by content hash) and O6 (M4, a findings ledger with recurrence counts, linked from
+  O3) added as `todo`. W3's "Done when" gained the evidence-bundle format, and H7 gained a check that the commands and paths in
+  `AGENTS.md` exist (both still `todo`). "Consider" notes were added to R1, R3, R4, R5, H4 (which stays `done`), O1, O2 and D-15.
+  Q35 was added to the roadmap and to `OPEN_QUESTIONS.md`. R9 went in M2 and not M0, because M0 is shown as finished on the site.
+  The glossary's code ranges (O1 to O6, R1 to R9, Q1 to Q35) and the M2 and M4 cards on the site were updated to match. No
+  existing item's status changed.
+- **Read:** a private repository, read-only, at commit `e704645`: its architecture description, vocabulary file, operations
+  note on evidence packets, operator guidance, and the headings of its standards document and decision log. No code and no test
+  was read and nothing was run, so every statement about the factory is what its own documents say.
+- **Checked against the code and docs:** the reviewer runs only after the build's checks pass, and review findings go to the builder
+  after an input-guard scan (`workflow.py`, with `test_ci_failure_feeds_back_then_succeeds`); `merge_gate.decide` calls no model and
+  takes the reviewer's `approved` flag as input; `HumanGate.approve_plan` has no expiry; the Copilot builder reports 0 tokens; a
+  search found no merge queue or `merge_group` anywhere in this repository; `tests/docs/test_links.py` checks links and anchors
+  only; `AGENTS.md` and `PROMPTS.md` are tier 3 paths, so this PR needs AI governance and security approval.
+- **Could not verify:** whether any statement in the factory's own documents is true of its code. The page says so.
+
 ### 2026-12-15 · Comparison with Microsoft Research's AgentOpt series (docs only)
 - **Changed (docs only):** new `docs/tech/comparisons/AGENTOPT.md`, with a row in the comparisons README, `docs/tech/README.md`
   and `docs/README.md`. It maps the series' four parts (harness, skills, evaluators, training environments) and Vertex AI's
