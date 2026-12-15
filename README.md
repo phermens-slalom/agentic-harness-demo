@@ -8,9 +8,9 @@ an agent whatever tool built it. See [`docs/tech/CONTROL_PLANE.md`](docs/tech/CO
 
 The repo has two planes. The **control plane** is `policy/` (policy and role assignments as adaptable data), the
 deterministic merge gate and its detectors, and the checks that prove the controls work. The **implementation
-plane** is one reference way to build agents: the golden workflow for taking an agent live on a cloud platform,
-an issue-to-merge loop for the Build and Verify stages, a staged bootstrap CLI and the agent template. Evals gate
-changes to both. Humans stay accountable; `policy/raci.yaml` is an illustrative, adaptable starting point for
+plane** is one reference way to build agents: an issue-to-merge loop for the Build and Verify stages, a staged
+bootstrap CLI and the agent template. The golden workflow (eight stages, from idea to an agent running live) is the
+journey people take, and the control plane governs each stage of it. Evals gate changes to both. Humans stay accountable; `policy/raci.yaml` is an illustrative, adaptable starting point for
 roles and responsibilities.
 
 **Status.** The split into two planes and the platform-first approach are **proposed** (D-20 to D-23), and no code
