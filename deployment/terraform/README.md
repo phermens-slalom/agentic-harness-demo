@@ -18,12 +18,12 @@ The generated agent workflow grants `id-token: write` only to `evals_no_regressi
 runs in the GitHub environment `agent-evals-nonprod`. Configure its WIF provider to require the
 exact repository, the `pull_request` event, and that environment in the provider attribute
 condition. Bind only the non-production evaluation service account to that provider. Grant that
-account Gemini models on [Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) (formerly Vertex AI) inference/evaluation permissions only; it must not deploy agents, change IAM, or
+account permissions for Gemini model inference and evaluation on [Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) (formerly Vertex AI) only; it must not deploy agents, change IAM, or
 access production resources.
 
 Use the GitHub OIDC claims for repository, event name, and environment as the condition inputs.
 **TODO(platform_team):** confirm the landing-zone provider's claim mapping, repository identity,
-service-account name, and minimum Vertex role(s) (the IAM role names still use the old product name); keep all values environment-specific. Never put
+service-account name, and minimum Vertex role(s); keep all values environment-specific. Never put
 service-account keys or personal tokens in the workflow.
 
 Agent Registry entries and Agent Gateway and IAM access policies will be generated as code and reviewed as PRs here (CP7, proposed; see the [roadmap](../../docs/ROADMAP.md)). For the plane split and the platform table, see the [control plane](../../docs/tech/CONTROL_PLANE.md).
