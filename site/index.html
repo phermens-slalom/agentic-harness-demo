@@ -688,7 +688,7 @@ agent repo
       <div class="card p reveal"><h3><span class="chip p">Planned</span> in the roadmap only</h3><ul>
         <li><b>Control plane MVP</b>: the plane split and ports (CP1), evidence ledger (CP2), agent inventory (CP3), stage-gate engine (CP4), reconciler (CP5), platform evidence ingestion (CP6), generated gateway and access policy (CP7)</li>
         <li><b>Gate as a required check</b> and generated CODEOWNERS (R1), which now needs only an installation token</li>
-        <li><b>Kill switch</b> for deployed agents (R5), governance metrics (O2, O3), release review pack from the ledger (W3)</li>
+        <li><b>Kill switch</b> for deployed agents (R5), governance metrics (O2), shadow-gate evidence for phase promotion (O3), release review pack from the ledger (W3)</li>
         <li><b>Real GitHub client</b> for the Copilot builder (R2, blocked; Antigravity is an option, D-23)</li>
         <li><b>Later (P2)</b>: durable ADK 2.0 workflow, webhook ingress and queue (R3, R4); intake agent, authoring and hosted trigger (I3 to I6)</li>
         <li><b>Live evals</b> and the generated-project preflight command (E1, H2)</li>
@@ -701,7 +701,7 @@ agent repo
       <thead><tr><th>Change</th><th>Items</th><th>Why</th></tr></thead>
       <tbody>
         <tr><td><strong>New top milestone</strong></td><td><strong>Control plane MVP</strong>, CP1 to CP7, all to do. CP1, CP2 and CP3 are <strong>P0</strong>. CP4 to CP7 are <strong>P1</strong>.</td><td>The control plane is what the pivot adds. CP1 first, because everything else needs the plane split and its ports.</td></tr>
-        <tr><td><strong>Moved up</strong> (all P1)</td><td>R1, R5, O2, O3, W3, and E4 and H6 (merged into CP1)</td><td>R1 is separated from R2 and needs only an installation token. R5 extends the kill switch to deployed agents. O2 is governance metrics. O3 and W3 come from the ledger.</td></tr>
+        <tr><td><strong>Moved up</strong> (all P1)</td><td>R1, R5, O2, O3, W3, E4, and H6 (merged into CP1)</td><td>R1 is separated from R2 and needs only an installation token. R5 extends the kill switch to deployed agents. O2 is governance metrics. O3 and W3 come from the ledger.</td></tr>
         <tr><td><strong>Moved down</strong> (to P2)</td><td>I3 to I6, R3 and R4</td><td>The control plane governs agents however they are built, so the intake agent and the durable runtime can wait.</td></tr>
         <tr><td><strong>Re-scoped</strong></td><td>R2, D1, DP5</td><td>R2 gains an Antigravity option (D-23). D1 also covers Antigravity’s residency. DP5 becomes Agent Identity integration.</td></tr>
       </tbody></table></div>
@@ -739,7 +739,7 @@ agent repo
       <div class="ms st-blocked"><b>M2</b><span>Durable runtime</span><small>R6, R8 done · R5 up (P1) · R3, R4 down (P2) · R9 planned</small></div>
       <div class="ms st-mostly"><b>M3</b><span>Security: use what exists</span><small>S1–S3 done · S5 waits · D1 re-scoped (Antigravity)</small></div>
       <div class="ms st-now"><b>M4</b><span>Observability and audit</span><small>O4 done · O2, O3 up (P1) · O1 taken over by CP2 · O5, O6 planned</small></div>
-      <div class="ms st-now"><b>M5</b><span>Evals that measure agents</span><small>E3 in progress · E1 blocked · E4 merged into CP1</small></div>
+      <div class="ms st-now"><b>M5</b><span>Evals that measure agents</span><small>E3 in progress · E1 blocked · E4 now P1</small></div>
       <div class="ms st-later"><b>M6</b><span>Golden-workflow coverage</span><small>W3 up (P1) · W2 blocked</small></div>
       <div class="ms st-now"><b>M7</b><span>Hygiene</span><small>H1 in progress · H3, H4 done · H6 merged into CP1 · H5, H7 queued</small></div>
       <div class="ms st-now"><b>M8</b><span>Agent ready for pilot</span><small>A2 done · H2 next · E3 open</small></div>
