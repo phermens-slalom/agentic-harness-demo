@@ -8,6 +8,9 @@ accountability**. Every other doc and the site copy from this page. Where they d
 Everything here is **proposed** ([D-20](../ROADMAP.md#decisions) to [D-23](../ROADMAP.md#decisions)). No code
 has moved. The split is documented now so later work (CP1 onwards) has one place to start from.
 
+The project site's [How it works](../../site/how.html) page shows this page's content for readers who do not open
+the repo. Keep the two in step.
+
 Sections: [Two planes](#two-planes) · [DDRR](#ddrr-declare-decide-record-reconcile) ·
 [Stage × DDRR matrix](#stage--ddrr-matrix) · [The fleet metaphor](#the-fleet-metaphor) ·
 [Evidence schema](#evidence-schema-sketch) · [Platform provides vs we build](#platform-provides-vs-we-build) ·

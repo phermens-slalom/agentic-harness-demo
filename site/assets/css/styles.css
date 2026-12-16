@@ -597,3 +597,11 @@ footer a:hover { color: var(--indigo); }
   .js .reveal { opacity: 1; transform: none; }
   section { padding: 24px 0; }
 }
+
+/* ---------- sub-page contents strip and link cards ---------- */
+.page-toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.page-toc a { font-size: 14px; font-weight: 600; padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.page-toc a:hover { border-color: var(--indigo); color: var(--indigo); }
+.link-card { display: block; color: inherit; text-decoration: none; transition: transform 0.15s, box-shadow 0.15s; }
+.link-card:hover { transform: translateY(-2px); }
+.link-card h3 { color: var(--ink); }

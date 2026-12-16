@@ -11,22 +11,29 @@ docs, then the site. Fix the site.
 
 | Path | What it is |
 |---|---|
-| `index.html` | The main page: the control plane on [Gemini Enterprise](https://docs.cloud.google.com/gemini/enterprise/docs) and its three pillars, the two layers (harness and delivery lanes), a persona switcher, the stage × DDRR matrix (with the merge gate as the Verify × Decide cell) and the issue-to-merge loop, a merge-gate replay, architecture (the three layers, then C1 to C3), safety, status and blockers, comparison, getting started, FAQ and sources |
-| `roadmap.html` | The roadmap in plain language: what each milestone is worth, the next few steps, what is waiting on people |
+| `index.html` | The home page, kept short: the control plane on [Gemini Enterprise](https://docs.cloud.google.com/gemini/enterprise/docs) and its three pillars, what it is not, links to the deeper pages, the persona switcher and getting started. The headline figures that `tests/site/test_pages.py` checks live here |
+| `how.html` | How it works, and the site's full description of the control plane, so readers need not open [Control plane](CONTROL_PLANE.md): the two planes, the contract and its ports, the four verbs (DDRR) and where today's code sits; the stage × DDRR matrix (with the merge gate as the Verify × Decide cell) and the issue-to-merge loop; what Google provides and what we build, the regions and the platform scope; the merge-gate replay; the code layout (C1 to C3); the delivery lanes; and the evidence-record sketch |
+| `roadmap.html` | Status and roadmap: what is built, a stub or blocked, then each milestone in plain language, the next few steps and what is waiting on people |
+| `trust.html` | Safety controls and stated limits, sources, and the validation log |
+| `faq.html` | Quick answers, and the comparison with the alternatives |
 | `glossary.html` | The glossary, mirroring [`GLOSSARY.md`](../GLOSSARY.md) with a filter box |
 | `story.html` | A visual story of the control plane, told as a fleet of cars in five scenes (one car, the factory line, the fleet on the road, the operations centre, trim levels) with a "where the metaphor stops" note. Styled by `assets/css/story.css`; all its art is inline SVG. CSS-only motion, with a "Pause animations" checkbox, and switched off under `prefers-reduced-motion`. Every page's primary nav links to it. See [Control plane](CONTROL_PLANE.md#the-fleet-metaphor) |
 | `assets/css/styles.css` | All styling. Light theme, system fonts, no external requests |
 | `assets/css/story.css` | Extra styling for `story.html` only. No external requests |
-| `assets/js/main.js` | Small, dependency-free: scroll reveal, tabs (architecture views and the persona switcher), copy buttons, the gate replay |
+| `assets/js/main.js` | Small, dependency-free, shared by every page: scroll reveal, tabs (architecture views on `how.html`, the persona switcher on `index.html`), copy buttons, the gate replay (`how.html`) |
 | `assets/img/` | Hand-drawn SVG art: hero scene, four characters, backgrounds, favicon |
 | `.nojekyll` | Tells GitHub Pages to serve the folder as it is |
+
+Every page shares one primary nav, which a test checks: How it works, Story, Roadmap, Trust, FAQ, Glossary and Get
+started. Keep the home page short. Put detail on the page it belongs to, and the control-plane description on
+`how.html`, which mirrors [Control plane](CONTROL_PLANE.md): change both in the same PR.
 
 Design choices: no framework, no build step, no third-party scripts, fonts or analytics. Every page works
 without JavaScript except the gate replay, the tabs and the copy buttons.
 
 ### The gate replay is a replay
 
-The "merge gate" section does not reimplement the gate in the browser. Each scenario is a documented output
+The "merge gate" section on `how.html` does not reimplement the gate in the browser. Each scenario is a documented output
 of the real code, taken from [`EXAMPLES.md`](../EXAMPLES.md) (examples 2 to 7), from a task in
 `evals/golden_tasks/` run through `evals/run_evals.py`, or (reviewer lockout) from the literal reason string in
 `merge_gate.py`, which `tests/app/harness/workflow/` checks. If the gate's rules or outputs change, update the
@@ -117,7 +124,7 @@ Pins used by `pages.yml` (tags resolved to commit SHAs with `git ls-remote` on 2
 
 ### Checked against external sources (26 November 2026)
 
-The site carries the same list as a [validation log](../../site/index.html#validation), one row per statement with
+The site carries the same list as a [validation log](../../site/trust.html#validation), one row per statement with
 the page it was checked against. Summary:
 
 - GitHub: the [Copilot cloud agent API guide](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/use-cloud-agent-via-the-api)
