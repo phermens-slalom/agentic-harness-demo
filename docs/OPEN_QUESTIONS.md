@@ -48,6 +48,7 @@ From the [Roadmap](ROADMAP.md). "Suggested owner" shows a generic role where one
 | Q38 | Who owns the agent inventory (CP3), including its schema and the accountable-owner field for each agent, and who approves a change to it? | CP3, CP5, O2 | Unassigned |
 | Q39 | Does the local-choice approach to agent identity and registration (the spec's fields, W4's record and DP5's integration) still hold now that Agent Identity and Agent Registry exist? This is for the platform and security teams to answer; the docs do not answer it. | DP5, W4, CP3, CP7 | platform team, security team |
 | Q40 | Two limits of Antigravity under Gemini Enterprise were seen only in search excerpts of its enterprise docs, not read directly: that the standalone Antigravity IDE is not supported for enterprise use, and that the admin browser URL allowlist is not yet honoured. Are they true today? | D-23 | security team |
+| Q41 | Which RACI role is each agent's accountable owner? CP3 needs a per-agent owner, but `policy/raci.yaml` has no role for it. Who holds the role is Q38; this question is about which role it is. The docs do not answer it. | CP3, CP8, CP9 | AI governance team |
 
 Resolved: Q6's access contact is the AI governance team, though access is still needed. Q13's requester
 eligibility is any person with repository access; the separate sponsorship decision is tracked as Q17.
@@ -62,7 +63,7 @@ approve a project, region or identity.
 |---|---|---|
 | **R2** Real GitHub client | GitHub's Copilot issue-assignment API needs a user-to-server token. The harness rule allows installation tokens only. | A security team decision. Do not switch auth models quietly. |
 | **I7** Hosted trigger | Needs the real GitHub client (R2), the durable runtime (R3, R4), the hosting route (Q5) and a sponsorship rule for requests (Q17). The offline request parser (I1) is done. | R2, platform team, Q17 owner unassigned |
-| R3, R4, R7, W5 | Depend on R2, directly or through R3. R1, R5, O1 and the control plane items (CP1 to CP7) no longer wait on R2 (see the roadmap) | R2 |
+| R3, R4, R7, W5 | Depend on R2, directly or through R3. R1, R5, O1 and the control plane items (CP0 to CP9) no longer wait on R2 (see the roadmap) | R2 |
 | **W2** Template from existing reference agent template | No access yet | AI governance team |
 | **E1** Live eval replay | No pilot repos or history yet | Pilot repos |
 | **E3** Live and holdout evals | No accepted baseline, approved evaluation setup or reviewed holdout isolation | AI Governance baseline approval; Q18 |
@@ -98,6 +99,8 @@ Each `TODO(owner)` means "ask the appropriate role or owner; do not invent the a
 | `.github/workflows/ci.yml`, template workflow | Enable GHAS for private repos and set `GHAS_ENABLED=true` | AI governance team |
 | `docs/ROADMAP.md` (D-20, D-21, D-22) | Name the owner of the control-plane split, platform-first governance and the stage-gate engine | Unassigned |
 | `docs/ROADMAP.md` (D-23) | Decide whether Antigravity may be a builder, and whether it may become the default (needs Q36 and D1) | security team |
+| `docs/ROADMAP.md` (CP0) | Name the sandbox project, billing account and who may create and apply it; confirm Agent Gateway and the Gemini Enterprise app in `australia-southeast2` (Q37) | platform team |
+| `docs/ROADMAP.md` (CP3, CP8, CP9) | Say which RACI role is each agent's accountable owner (Q41); do not add one until answered | AI governance team |
 | `docs/tech/CONTROL_PLANE.md` | Confirm Agent Gateway, Model Armor features and the Gemini Enterprise app in `australia-southeast2` (Q37) | platform team, security team |
 
 ## Unconfirmed items in these docs
