@@ -2115,24 +2115,28 @@ it is a correction. Do not use an allowlist. Run the commands in AGENTS.md. Upda
         which must stay.
   - [ ] `agent-template/` sample data, prompts, tools and evals use the document-processing scenario. The generated
         project's acceptance test (H2) still passes.
-  - [ ] The example sensitive paths in `policy/risk_tiers.yaml` are replaced with neutral ones (for example a
-        `**/documents/**` path). **No tier is lowered**: every path that matched a tier before still matches the same tier,
-        or a stricter one, and the tier of each other path is unchanged.
+  - [ ] A neutral example sensitive path (for example `**/documents/**`) is added to `policy/risk_tiers.yaml` at the same
+        tier as the old example. The existing `**/claims/**` matcher stays: removing it would lower the tier of every
+        path it matches today, which is a tier change and out of scope here. **No tier is lowered**: every path that
+        matched a tier before still matches the same tier, or a stricter one, and the tier of each other path is unchanged.
+        Removing the old matcher, if anyone wants it, is a separate reviewed policy change for the security owner.
   - [ ] Evals and golden tasks that used the old examples are rewritten to the new scenario with the same expected outcome.
         An adversarial or golden eval proves the renamed sensitive path still routes to the same tier and still never
         auto-merges. No threshold, baseline or golden task is weakened or deleted to make this pass.
   - [ ] `tests/` and the docs that quote the old names are updated, and `grep` finds none of them outside the history
-        (`docs/CHANGELOG.md`, `docs/WORKLOG.md`) and quoted third-party names.
+        (`docs/CHANGELOG.md`, `docs/WORKLOG.md`), quoted third-party names and the retained `**/claims/**` matcher and
+        the tests that prove it still routes to tier 3.
 - **Out of scope:** any change to a gate, tier, approver, threshold or baseline, and any change to what the merge gate decides.
 
 ```text
 Read docs/ROADMAP.md item H8, decision D-20, AGENTS.md, policy/risk_tiers.yaml, agent-template/ and evals/golden_tasks/.
 Start in plan mode.
 
-Plan the replacement of the template's older sample data, the claims path example in policy/risk_tiers.yaml and the
-industry-specific placeholders with the neutral document-processing scenario. List every occurrence first. Do not lower any tier or
-weaken any gate, approval, threshold, baseline or golden task. Add or update a golden or adversarial eval that proves the
-renamed example paths keep their tier, because this touches policy/. Keep each test file under 350 lines and where
+Plan the replacement of the template's older sample data and the industry-specific placeholders with the neutral
+document-processing scenario, and the addition of a neutral example path to policy/risk_tiers.yaml. Keep the existing
+**/claims/** matcher: removing it would lower a tier. List every occurrence first. Do not lower any tier or weaken any gate,
+approval, threshold, baseline or golden task. Add or update a golden or adversarial eval that proves the new example path
+and the old one both route to tier 3 and never auto-merge, because this touches policy/. Keep each test file under 350 lines and where
 tests/test_layout.py expects it. Run the commands in AGENTS.md. Update the item status and the work log.
 ```
 
