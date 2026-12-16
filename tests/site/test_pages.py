@@ -204,8 +204,11 @@ class SiteTests(unittest.TestCase):
         checks = yaml.safe_load((ROOT / "policy/risk_tiers.yaml").read_text(encoding="utf-8"))[
             "required_checks"
         ]
-        self.assertIn(f"<b>{len(checks)}</b><span>required checks", index)
-        self.assertIn("Run the six checks", index)  # AGENTS.md lists six commands
+        # The figure may sit inside markup, such as <b>6</b><span>required checks.
+        self.assertRegex(index, rf"\b{len(checks)}\b(?:\s|<[^>]+>)*required checks")
+        # AGENTS.md lists six commands. Getting started moves from the home page to start.html.
+        start = (SITE / "start.html").read_text(encoding="utf-8")
+        self.assertIn("Run the six checks", index + start)
 
     def test_pages_workflow_is_pinned_and_least_privilege(self) -> None:
         wf = (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8")
