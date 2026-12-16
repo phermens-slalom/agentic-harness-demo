@@ -54,7 +54,7 @@
     <div class="crumbs"><a href="index.html">Home</a> / Trust</div>
     <div class="eyebrow">Safety, sources and checks</div>
     <h1>Controls you can read, and where every claim comes from</h1>
-    <p class="lede">What protects the harness and the agents it governs, what is not yet protected, where each claim on this site comes from, and what was checked.</p>
+    <p class="lede">What protects the reference implementation and the agents it builds, what is not yet protected, where each claim on this site comes from, and what was checked.</p>
     <nav class="page-toc" aria-label="On this page"><a href="#safety">Safety</a> <a href="#sources">Sources</a> <a href="#validation">Validation</a></nav>
   </div>
 </div>
@@ -92,7 +92,7 @@
     </div>
 
     <h3 style="margin:56px 0 6px">What the controls do not cover</h3>
-    <p style="color:var(--muted)">The repo is explicit about these limits. They are listed here because a harness that hides them is not trustworthy.</p>
+    <p style="color:var(--muted)">The repo is explicit about these limits. They are listed here because a project that hides them is not trustworthy.</p>
     <div class="limits">
       <div class="limit"><b>The input guard is a pattern matcher.</b> A cheap tripwire, not a defence against a determined attacker. Two phrasings are known to get through.</div>
       <div class="limit"><b>It ships in <code>shadow</code> mode.</b> A match is recorded but does not stop the task, and a guard must be passed to the workflow.</div>
@@ -102,7 +102,8 @@
       <div class="limit"><b>Model Armor has not run against a live template.</b> CI plays back an authored fixture. Wiring and fail-closed behaviour are tested; real detection quality is not measured.</div>
       <div class="limit"><b>Live evals are not wired, and PR code can reach job credentials once they are.</b> The preflight is a tripwire, not a sandbox. Holdout isolation and the approved evaluation setup are still to be designed and approved (Q18).</div>
       <div class="limit"><b>Copilot is not available with Australian data residency.</b> GitHub’s <a href="https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/github-copilot-with-data-residency">data residency page</a> lists Copilot in the United States and European Union only, with more regions planned “in the near future” (read 26 November 2026). It could block Copilot as the default builder for classified repos (D-10, Q3).</div>
-      <div class="limit"><b>The control plane is proposed, not built.</b> D-20 to D-23 wait for their owners. Only the merge gate and the policy files are built, and the gate runs against fakes until it is published as a required check (R1).</div>
+      <div class="limit"><b>The control plane is proposed, not built.</b> D-20 to D-23 wait for their owners. The policy files are <strong>built</strong>. The merge gate is <strong>against fakes</strong> (logic built and tested; enforced once R1 lands). The rest is <strong>proposed</strong>.</div>
+      <div class="limit"><b>Agents built elsewhere are not governed like the reference implementation’s agents.</b> Agents built in Gemini Enterprise or with Antigravity do not pass through the golden workflow, so the stage gates have not run on them. Until one is onboarded, Reconcile is the only control: it would find the agent in Agent Registry and open an onboarding issue (CP5, CP8, proposed). What the Google platform enforces at run time (Agent Identity, IAM access policies, Agent Gateway) applies however the agent was built. The declared owner, the gate decisions and the evidence start only once it is onboarded.</div>
       <div class="limit"><b>Antigravity’s residency is not confirmed.</b> It could be a builder (D-23), but whether it keeps prompts, code and logs in Australia is open (Q36, Q40). Regional support for Agent Gateway, Model Armor’s features and the Gemini Enterprise app in Melbourne is also open (Q37).</div>
       <div class="limit"><b>Not yet reviewed by a security team.</b> Several <code>TODO(owner)</code> markers wait on sign-off.</div>
       <div class="limit"><b>No security contact is named yet.</b> To be validated; add one before this repo is shared more widely.</div>
