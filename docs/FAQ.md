@@ -20,7 +20,7 @@ No. The golden workflow is the journey people take: eight stages, lanes, and who
 No. Deployment is gated and needs explicit human approval. The merge gate decides what a change needs to merge.
 
 **Does it only govern agents built with this repo's workflow?**
-No. The control plane governs an agent whatever tool built it: this repo's workflow, Antigravity, or a team's own pipeline. The workflow here is one reference way to build agents (the reference implementation). The control plane does not depend on it. Today only the merge gate and the policy checks exist, and they run on pull requests, so the wider governance is proposed (CP3 to CP5).
+No, but not in the same way. The reference implementation (this repo's workflow) is one governed way to build an agent, and its agents pass through every stage gate. Agents built elsewhere, such as no-code agents in Gemini Enterprise or agents built with Antigravity, skip those gates. Today Reconcile is the only control for them: Agent Registry lists the agent, Reconcile finds it has no inventory entry and opens an onboarding issue, the entry arrives as a reviewed PR, and the stage gates apply from then on (CP3, CP5, CP8, all proposed). See [Agents built elsewhere](tech/CONTROL_PLANE.md#agents-built-elsewhere).
 
 **Does an AI decide whether a change merges?**
 No. The merge gate is plain code and never calls an LLM. AI is used to triage, plan and review. The gate reads paths, diffs and check results.

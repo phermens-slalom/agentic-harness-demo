@@ -18,7 +18,7 @@ into the inventory. People stay accountable: plain code decides what needs a per
 
 The repo has three layers: the Google platform, the control plane and the reference implementation. The **control plane** is `policy/` (policy and role assignments as adaptable data), the
 deterministic merge gate and its detectors, and the checks that prove the controls work. The **reference
-implementation** is one reference way to build agents: an issue-to-merge loop for the Build and Verify stages, a staged
+implementation** is one governed way to build an agent: an issue-to-merge loop for the Build and Verify stages, a staged
 bootstrap CLI and the agent template. The golden workflow (eight stages, from idea to an agent running live) is the
 journey people take, and the control plane governs each stage of it. Evals gate changes to both. Humans stay accountable; `policy/raci.yaml` is an illustrative, adaptable starting point for
 roles and responsibilities.
@@ -26,7 +26,7 @@ roles and responsibilities.
 **Status.** The split into three layers and the platform-first approach are **proposed** (D-20 to D-23), and no code
 has moved. Built: the policy files and their validation, and the bootstrap CLI. The merge gate is against fakes
 (logic built and tested; enforced once R1 lands), as are the input guard and the issue-to-merge workflow. Proposed: the evidence ledger, the agent inventory, the stage-gate engine, the
-reconciler, platform evidence ingestion and generated platform policy (CP1 to CP7 in
+reconciler, platform evidence ingestion and generated platform policy (the CP items in
 [`docs/ROADMAP.md`](docs/ROADMAP.md)). See [`docs/CHANGELOG.md`](docs/CHANGELOG.md) for what changed and
 [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md) for what is still open.
 
