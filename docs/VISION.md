@@ -265,12 +265,12 @@ The roadmap ([`ROADMAP.md`](ROADMAP.md)) is the source of truth. In short:
   ingestion (CP6) and generated Agent Registry, Agent Gateway and access policy (CP7). No code has moved yet, and
   nothing is configured on Google's platform by this repo. D-20 to D-23 are proposed.
 - **Phase:** the policy ships at **phase 1**: a person reviews every agent PR. Moving to a later phase
-  needs agreed criteria. The roadmap has a draft (O3, not built yet); owner assignment remains unresolved (Q10).
-- **Plan only:** bootstrap `plan` lists the cloud-project PRs. It does not write the Terraform.
+  needs agreed criteria. The roadmap has a draft (O3, proposed); owner assignment remains unresolved (Q10).
+- **Built (plan only):** bootstrap `plan` lists the cloud-project PRs. It does not write the Terraform.
 - **Blocked:** the real GitHub client (R2). GitHub's Copilot assignment API needs a kind of token that the
   "no personal tokens, installation token only" rule does not cover. The security team must decide.
   Several later items wait on it.
-- **Not built:** live evals, real traces and audit log, durable workflow and webhook ingress,
+- **Proposed:** live evals, real traces and audit log, durable workflow and webhook ingress,
   the optional sandbox, and the later golden-workflow stages. Model Armor is wired in but has not been run live.
 
 ## What this repo is not

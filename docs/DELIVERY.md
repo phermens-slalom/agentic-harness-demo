@@ -117,7 +117,7 @@ Three parts, each with one job. This is a proposal (D-17, owner unassigned, Buil
 |---|---|
 | **An external process orchestrator** | The intended home for the delivery process. It holds each idea-to-production journey as a long-running case (the **delivery-process record**), routes human tasks with SLAs, waits on reviews, and is the UI for non-engineers. It coordinates agents. It does not author them. |
 | **The control plane** | The deterministic evidence-and-decision engine the orchestrator calls, for questions like "does this lane's exit pass?" and "what tier is this PR, and who approves?". It never calls an LLM. |
-| **GitHub** | Enforces merges (D-03). Not built yet: the gate's decision is not yet published as a required check (R1, blocked by R2). |
+| **GitHub** | Enforces merges (D-03). Proposed: the gate's decision is not yet published as a required check (R1, blocked by R2). |
 
 Rules that keep the three apart:
 
@@ -139,10 +139,10 @@ Rules that keep the three apart:
 
 ## Exit requirements and what enforces them
 
-**Status rule.** **Built** means the check or rule exists and is tested. It is **not yet enforced on real PRs**
-until the gate's decision is published as a required check (D-03, R1, blocked by R2). The gate runs against
-fakes today. **Partly built** and **Not built** are as described in each row. The roadmap ID is the work that
-would finish it.
+**Status rule.** The rows use the four labels from the [status rule](tech/CONTROL_PLANE.md#status-rule): a row
+takes the label of its least-finished part, with a few words on why. **Against fakes** here means the check or rule
+exists and is tested but is **not yet enforced on real PRs** until the gate's decision is published as a required
+check (D-03, R1, blocked by R2). The roadmap ID is the work that would finish it.
 
 "Enforced today" cites an existing check, gate rule, checklist item or eval.
 
@@ -150,32 +150,32 @@ would finish it.
 
 | Exit requirement | Enforced today by | Status |
 |---|---|---|
-| Mission Brief done | The template ships `docs/mission-brief.md` starting with `PLACEHOLDER`. The request parser (I1) drafts a brief and lists missing fields offline. Nothing checks that a finished brief is complete. | **Not built**: I3 (intake agent), W3 (pack fails on `PLACEHOLDER`), DP2 |
-| Hypotheses written as eval criteria, and visible in the demo | The brief has a "hypotheses to test" field, as guidance only. Nothing checks it. | **Not built**: I3, I5 (adversarial case proposals), DP2 |
-| Golden data set drafted | The template ships a small starter dataset and a planning set (`evals/golden_set.yaml`) (E3, first slice). Nothing checks that an agent's set goes beyond the starter. | **Partly built**. The check is **Not built**: DP2, DP10 |
-| Demo runs in the sandbox on synthetic data through the main cases of the drafted set. A recorded demo is the evidence. | None. The sandbox builder is a stub (D1), the connector library does not exist (I2) and nothing records a demo. | **Not built**: D1, I2, DP2 |
+| Mission Brief done | The template ships `docs/mission-brief.md` starting with `PLACEHOLDER`. The request parser (I1) drafts a brief and lists missing fields offline. Nothing checks that a finished brief is complete. | **proposed**: I3 (intake agent), W3 (pack fails on `PLACEHOLDER`), DP2 |
+| Hypotheses written as eval criteria, and visible in the demo | The brief has a "hypotheses to test" field, as guidance only. Nothing checks it. | **proposed**: I3, I5 (adversarial case proposals), DP2 |
+| Golden data set drafted | The template ships a small starter dataset and a planning set (`evals/golden_set.yaml`) (E3, first slice). Nothing checks that an agent's set goes beyond the starter. | **proposed**: the starter data is built; the check is DP2, DP10 |
+| Demo runs in the sandbox on synthetic data through the main cases of the drafted set. A recorded demo is the evidence. | None. The sandbox builder is a stub (D1), the connector library does not exist (I2) and nothing records a demo. | **proposed**: D1, I2, DP2 |
 
 ### Verify
 
 | Exit requirement | Enforced today by | Status |
 |---|---|---|
-| Golden data set and evals pass with no regression | `evals_no_regression` is in `required_checks`, and the gate escalates when a required check is missing (G1). The template job is hard-coded `exit 1`, so **today the check always fails and no agent can meet this exit until E3 wires it.** That is fail-closed by design, not a gap in the gate. `eval_gate.py` is a complete fail-closed comparator that no job calls yet. Holdout cases and live evals do not exist yet. | **Partly built**: E3 (doing), E1; Q18 blocks the evaluation setup |
-| Coverage and quality met | `coverage` (80% starter mark) and `quality` are required checks in the template and in `policy/risk_tiers.yaml` (E3, first slice). AI governance approves the baseline. | **Built** (see the status rule) |
-| Review checklist clean | `policy/review_checklist.yaml`, applied by the reviewer role. The gate does not auto-merge when the reviewer does not approve. An AI governance reviewer approves against the checklist. The reviewer sees file names only, not the diff. | **Partly built**: R7 |
-| Adversarial review done | One reviewer role exists. A second, different model family (D-15) and a measure of how well the reviewer catches seeded defects (E2) do not. | **Not built**: I5, E2 |
-| Agents meet their success criteria running in the intended non-production environment, not only locally | None. No environment is chosen or provisioned for agents, and live evals do not exist. | **Not built**: E3, W1 (provision), Q12 |
+| Golden data set and evals pass with no regression | `evals_no_regression` is in `required_checks`, and the gate escalates when a required check is missing (G1). The template job is hard-coded `exit 1`, so **today the check always fails and no agent can meet this exit until E3 wires it.** That is fail-closed by design, not a gap in the gate. `eval_gate.py` is a complete fail-closed comparator that no job calls yet. Holdout cases and live evals do not exist yet. | **proposed**: the required check is against fakes; live evals are E3 (doing) and E1, and Q18 blocks the evaluation setup |
+| Coverage and quality met | `coverage` (80% starter mark) and `quality` are required checks in the template and in `policy/risk_tiers.yaml` (E3, first slice). AI governance approves the baseline. | **against fakes** (built and tested; enforced once R1 lands) |
+| Review checklist clean | `policy/review_checklist.yaml`, applied by the reviewer role. The gate does not auto-merge when the reviewer does not approve. An AI governance reviewer approves against the checklist. The reviewer sees file names only, not the diff. | **against fakes**: the checklist and lockout logic are tested; real identities are R7 |
+| Adversarial review done | One reviewer role exists. A second, different model family (D-15) and a measure of how well the reviewer catches seeded defects (E2) do not. | **proposed**: I5, E2 |
+| Agents meet their success criteria running in the intended non-production environment, not only locally | None. No environment is chosen or provisioned for agents, and live evals do not exist. | **proposed**: E3, W1 (provision), Q12 |
 
 ### Harden
 
 | Exit requirement | Enforced today by | Status |
 |---|---|---|
-| Security sign-off | Path-driven: `security` must approve control files with `ai_governance`, IAM config, sensitive domains and agent steering files (tier 3 rules in `policy/risk_tiers.yaml`). The security team members and escalation process are unknown (Q19). A lane-level sign-off for an MVP is not a gate rule. | **Partly built**. Lane sign-off **Not built**: DP2, DP10. People: Q19 |
-| Runbooks | Review checklist item: runbook and alert changes included when behaviour or dependencies change. The template runbook is a placeholder. | **Partly built**. Placeholder check **Not built**: W3 |
-| Egress approved | (1) `app/harness/nodes/capability_check.py` adds approvers for new hosts it finds in diffs. It is regex-based and only adds approvers. (2) `app/harness/workflow.py` has a `TODO(AI governance team)` to read the spec's declared `egress_hosts` at run time (R2, R6). Until then every non-allowlisted host is treated as undeclared. (3) Network-level egress (the `connect` stage tfvars PR) is not built (W1). | **Partly built**: R2, R6, W1 |
-| Production approval | `production-deploy` is tier 3 and needs `product_owner` and `architecture`. Never auto-merged. Deployment itself is manual. | **Built** for matching paths (see the status rule). Release stage automation: W3 |
+| Security sign-off | Path-driven: `security` must approve control files with `ai_governance`, IAM config, sensitive domains and agent steering files (tier 3 rules in `policy/risk_tiers.yaml`). The security team members and escalation process are unknown (Q19). A lane-level sign-off for an MVP is not a gate rule. | **proposed**: path-driven approvals are against fakes; lane sign-off is DP2, DP10. People: Q19 |
+| Runbooks | Review checklist item: runbook and alert changes included when behaviour or dependencies change. The template runbook is a placeholder. | **proposed**: the checklist item is against fakes; the placeholder check is W3 |
+| Egress approved | (1) `app/harness/nodes/capability_check.py` adds approvers for new hosts it finds in diffs. It is regex-based and only adds approvers. (2) `app/harness/workflow.py` has a `TODO(AI governance team)` to read the spec's declared `egress_hosts` at run time (R2, R6). Until then every non-allowlisted host is treated as undeclared. (3) Network-level egress (the `connect` stage tfvars PR) is not built (W1). | **proposed**: the host detector is against fakes; the rest is R2, R6, W1 |
+| Production approval | `production-deploy` is tier 3 and needs `product_owner` and `architecture`. Never auto-merged. Deployment itself is manual. | **against fakes** for matching paths (enforced once R1 lands). Release stage automation is proposed: W3 |
 
 Register, provision and connect also happen in this lane. `agentic-bootstrap plan` lists the PRs but writes no
-Terraform (W1 is not built). Identity integration is **Not built** (DP5, W4).
+Terraform (W1 is proposed). Identity integration is **proposed** (DP5, W4).
 
 ## A proposal: formal security review moves to Harden
 
@@ -242,7 +242,7 @@ evidence-based (D-11, O3). This proposal overlaps with that.
 
 Reliability is built into the system in three places. This table says what exists and what is planned.
 
-| Part | Built | Planned |
+| Part | Built or against fakes | Proposed |
 |---|---|---|
 | **Checks in CI/CD** | This repo's CI: `ruff`, `ty`, `codespell`, tests (with docs and site checks), dry-run evals, secret scan, `zizmor`. Template: `preflight`, `lint`, `tests`, `coverage` (80% starter), `quality`, `secret_scan`. The gate fails closed when a required check is missing. | Wire `evals_no_regression` to real evals and the baseline comparator; a holdout job the coding agent cannot read; live eval replay (E3, E1). Q18 blocks the evaluation setup. |
 | **Developer-agent skills** | Skills load only from a pinned, fingerprinted version (`policy/skills.lock.yaml`), and skill files are tier 3. The template has an `AGENTS.md` steering file. The skills lock is empty until skill names, source and provenance are agreed (Q7). | A **spec-gap skill** (DP6): one skill with two users. The intake agent (I3) uses it to ask the requester. The builder uses it to stop and comment on the issue instead of guessing. It produces a structured "missing information" comment and a stop that the workflow routes to a person. It never writes guessed values into the spec, evals or thresholds. |
