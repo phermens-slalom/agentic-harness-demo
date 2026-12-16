@@ -64,8 +64,8 @@ p { margin: 0 0 1em; }
 .nav .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; font-size: 16px; white-space: nowrap; }
 .brand img { width: 30px; height: 30px; }
-.nav-links { display: flex; gap: 4px; margin-left: auto; align-items: center; }
-.nav-links a { color: var(--muted); text-decoration: none; font-size: 14.5px; font-weight: 500; padding: 8px 12px; border-radius: 999px; transition: background 0.15s, color 0.15s; }
+.nav-links { display: flex; gap: 0; margin-left: auto; align-items: center; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; padding: 8px 9px; white-space: nowrap; border-radius: 999px; transition: background 0.15s, color 0.15s; }
 .nav-links a:hover, .nav-links a[aria-current="true"], .nav-links a[aria-current="page"] { background: var(--indigo-soft); color: var(--indigo); }
 .nav-links .btn { margin-left: 8px; }
 .nav-links .btn-primary, .nav-links .btn-primary:hover { color: #fff; background: var(--ink); }
