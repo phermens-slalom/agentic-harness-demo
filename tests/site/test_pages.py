@@ -160,13 +160,21 @@ class SiteTests(unittest.TestCase):
         refs = re.search(r'<p class="refs">(.*?)</p>', card)
         self.assertTrue(refs, "CP card has no refs line")
         summary = refs.group(1) if refs else ""
-        self.assertIn(f"CP{numbers[-1]}", summary, "CP card's refs line does not name the last CP item")
+        self.assertRegex(
+            summary, rf"\bCP{numbers[-1]}\b", "CP card's refs line does not name the last CP item"
+        )
         statuses = {s for _, s in items}
+        status_field = summary.split("·")[-1].strip()
+        badge = re.search(r'<span class="sbadge[^"]*">([^<]*)</span>', card)
+        self.assertTrue(badge, "CP card has no status badge")
+        badge_text = badge.group(1).strip() if badge else ""
         # Both ways round, so a partly finished milestone can keep neither label.
         self.assertEqual(
-            "all to do" in summary, statuses == {"todo"}, f"CP refs line vs item statuses {statuses}"
+            status_field == "all to do", statuses == {"todo"}, f"CP refs status vs items {statuses}"
         )
-        self.assertEqual("DONE" in card, statuses == {"done"}, f"CP DONE badge vs item statuses {statuses}")
+        self.assertEqual(
+            badge_text == "DONE", statuses == {"done"}, f"CP badge {badge_text!r} vs items {statuses}"
+        )
 
     def test_headline_figures_match_the_repo(self) -> None:
         index = (SITE / "index.html").read_text(encoding="utf-8")
