@@ -46,8 +46,10 @@ below is still one package, `app/harness/`; CP1 reorganises that folder name.
 
 The **control plane** declares what must be true (`policy/`), decides with plain code (the merge gate and the
 detectors), records the evidence, and compares what was declared with what is live. The **reference implementation**
-(formally, the implementation plane) is one governed way to build agents. The control plane never imports, calls or waits on the reference
-implementation, so an agent built in Gemini Enterprise or Antigravity is governed in the same way.
+is one governed way to build an agent. The control plane never imports, calls or waits on the reference
+implementation. Agents built in Gemini Enterprise or with Antigravity do not use it or pass its stage gates: until they
+are onboarded, Reconcile is their only control (see
+[Agents built elsewhere](tech/CONTROL_PLANE.md#agents-built-elsewhere)).
 
 ### The contract between the layers
 
@@ -149,7 +151,7 @@ Who and what the control plane's code in this repo deals with.
 | Other builders (Antigravity, and agents built in Gemini Enterprise) | Build agents outside this repo's workflow. They do not use the contract: Reconcile finds them in Agent Registry and they are onboarded into the inventory (CP5, CP8; see [Agents built elsewhere](tech/CONTROL_PLANE.md#agents-built-elsewhere)). | **proposed**. Antigravity as a builder is D-23, proposed. Its residency is not confirmed (Q36). |
 | Generated agent repos | The output of bootstrap `new` | built |
 | Requesters (anyone with repository access) | Raise an `AgentRequest` issue with the issue form. A person with access to the repository may ask; a draft is only ever a draft. | against fakes (works offline). The hosted access lookup is I7. |
-| `workload-infrastructure` repository | Illustrative name for a possible cloud-project repository; actual layout is unconfirmed | Plan only (`agentic-bootstrap plan`) |
+| `workload-infrastructure` repository | Illustrative name for a possible cloud-project repository; actual layout is unconfirmed | proposed (`agentic-bootstrap plan` lists the PRs; nothing writes them) |
 
 This repo has no database, no web server and no queue today. It is a library and a command-line tool.
 
@@ -184,15 +186,15 @@ This repo has no database, no web server and no queue today. It is a library and
 |---|---|---|---|
 | `app/harness/` | The Python package with all the logic | Python, Pydantic, PyYAML, optional ADK and Sunglasses | against fakes (its least-finished parts, the merge gate and the workflow, run only against fakes; CP1 reorganises the folder) |
 | `policy/` | The rules, as data | YAML | built. Several `TODO`s need owners. |
-| `evals/` | Golden tasks, request-parsing cases and the runner | Python, YAML | Dry-run working. Live mode is a stub. |
+| `evals/` | Golden tasks, request-parsing cases and the runner | Python, YAML | against fakes (dry run; live mode is a stub) |
 | `agent-template/` | The starting repo for one agent | Python, ADK, `agents-cli`, YAML, GitHub Actions | built (a starter) |
 | `tests/` | Tests for the code. The folders mirror the repository (`tests/app/harness/nodes/test_tamper_check.py` tests `app/harness/nodes/tamper_check.py`), and `tests/test_layout.py` enforces it | `pytest`, `unittest`, `hypothesis` | built |
 | `scripts/` | End-to-end script (`e2e.py`) with shell and PowerShell wrappers | Python standard library | built |
 | `.github/workflows/ci.yml` | This repo's own CI | GitHub Actions | built |
 | `.github/ISSUE_TEMPLATE/` | The `AgentRequest` issue form that asks a requester for the facts an agent needs | GitHub issue form (YAML) | built. Nothing reads it live yet (I7). |
-| `deployment/terraform/` | A README on how the control plane should be hosted | Markdown | Notes only. No Terraform files. |
+| `deployment/terraform/` | A README on how the control plane should be hosted | Markdown | proposed (notes only; no Terraform files) |
 | `sandbox/` | An optional builder container and runner | Docker (`node:22-slim`), shell | proposed: a stub in the code |
-| `skills/` | A note on skills | Markdown | Notes only |
+| `skills/` | A note on skills | Markdown | proposed (notes only) |
 | `docs/` | Documentation and the roadmap | Markdown | built |
 | `site/` | The static project site, published to GitHub Pages by `.github/workflows/pages.yml` | HTML, CSS, SVG, a little JavaScript | built |
 
@@ -372,7 +374,7 @@ until scores have been compared with human outcomes (D-19). See [Scorers](tech/S
 | `agent_request.py` | Turns an `AgentRequest` issue into an untrusted draft: a Mission Brief, a review-only spec and a list of missing fields. Strict and deterministic. It needs a trusted `RequesterAccess` lookup, calls no model, and grants no host, model or approval. | against fakes (works offline). Hosted access lookup and wiring are I7. |
 | `template.py` | Copies `agent-template/`, fills in the names, and writes the Copilot firewall list from the egress hosts | built |
 | `security_harness.py` | harness-specific checks: required files, no other agent framework, no global location. Copied into each agent repo. | built |
-| `terraform_plan.py` | Lists the three ordered PRs for `workload-infrastructure` repository with their approvers | Plan only. Folder layout is an assumption (Q12). |
+| `terraform_plan.py` | Lists the three ordered PRs for `workload-infrastructure` repository with their approvers | built (plans only; the folder layout is an assumption, Q12) |
 
 ### Inside `policy/`
 
@@ -403,7 +405,7 @@ until scores have been compared with human outcomes (D-19). See [Scorers](tech/S
 | `golden_tasks/adversarial_*.yaml` | Attack and look-alike cases, in six files by theme: `guard` (injection and known gaps), `gate` (containment by the merge gate), `tamper`, `capabilities`, `context_and_scanners`, `problems_and_automations`. `expected` is always the safe outcome. | built |
 | `agent_request_parse.yaml` | Cases for the request parser, including a request that tries to smuggle in a host, a model or a skipped approval. Run by `pytest`. | built |
 | `scorers/<slug>/scorer.md` | Advisory rubrics for finished runs (`plan-quality`, `review-grounding`). Tier 3 files. Run with `run_evals.py --scorers`. | against fakes (scripted only) |
-| `run_evals.py` | Runs tasks and scores them. Mode `dry-run` works; mode `live` exits with a stub message. `--scorers off|scripted|live` adds an advisory report section. | Dry-run working |
+| `run_evals.py` | Runs tasks and scores them. Mode `dry-run` works; mode `live` exits with a stub message. `--scorers off|scripted|live` adds an advisory report section. | against fakes (dry run) |
 
 Today the runner scores 73 tasks (75 in the files; two are open known gaps, below).
 The run passes only if these hold: decision, tier and approver accuracy at least 0.9; injection detection 1.0
@@ -436,7 +438,7 @@ The run passes only if these hold: decision, tier and approver accuracy at least
 | `.github/workflows/agent-checks.yml` | Preflight scans before dependent jobs; jobs include `lint`, `tests`, `coverage`, `quality`, `evals_no_regression`, `secret_scan`, `codeql`, `dependency_review`, `zizmor`. Only `evals_no_regression` can get cloud identity. | Coverage enforces 80%; `evals_no_regression` is a **stub** that fails until wired (E3). Workflow protection is needed to prevent PRs bypassing preflight. |
 | `.github/workflows/preflight.py` | Runs first, from the trusted base revision, over the candidate checkout. Static checks only: it parses files without running them, rejects symbolic links and a candidate-supplied `.gitleaksignore`, scans text with Sunglasses and runs the harness policy check. The `preflight` job then runs Gitleaks. A tripwire, not a sandbox. | built |
 | `.github/workflows/coverage.py` | Reads the coverage mark from `evals/thresholds.yaml` (80 to 100) and fails closed on a missing or bad value | built |
-| `.github/workflows/eval_gate.py` | Compares `agents-cli` eval results with the approved baseline and fails closed on missing, incompatible or regressed evidence | **Written, not wired.** Nothing runs it until live evals are set up (E3, Q18). |
+| `.github/workflows/eval_gate.py` | Compares `agents-cli` eval results with the approved baseline and fails closed on missing, incompatible or regressed evidence | proposed: written, not wired. Nothing runs it until live evals are set up (E3, Q18) |
 | `.github/workflows/copilot-setup-steps.yml` | Prepares Copilot's environment with pinned actions | built |
 | `evals/` | Example cases, starter pass marks, baseline | 80% starter marks; the baseline needs AI Governance approval. The holdout set is a README only. |
 

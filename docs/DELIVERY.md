@@ -7,15 +7,15 @@ Status: **a proposal**. The control plane's controls are built and tested, the m
 is. Where something is not built, this page says so and gives the roadmap ID. New words are in the
 [Glossary](GLOSSARY.md).
 
-## Two layers
+## The control plane and the delivery process
 
-| | Harness | Delivery process |
+| | Control plane (and the reference implementation it governs) | Delivery process |
 |---|---|---|
 | What it is | The software controls: merge gate, risk tiers, input guard, evals, detectors, residency, secret handling | The path a person follows from idea to production, in **lanes**, each with **exit requirements** |
 | Who uses it | Nobody "uses" it. It runs on every change and decides. | Personas: product manager, application engineer, AI governance, security, platform and architecture ([Personas](PERSONAS.md)) |
 | Entry point | Pull requests and the `agentic-bootstrap` CLI | Proposed: an external process orchestrator for non-engineers. The issue form and the CLI remain. See [Who runs the process](#who-runs-the-process). |
-| Changes by | Reviewed PRs to `policy/` and `app/harness/` | Reviewed PRs to this page, then to policy once the owner agrees (D-16, Q20) |
-| Status | Built, with fakes. Real GitHub client blocked (R2). | Design only |
+| Changes by | Reviewed PRs to `policy/` and `app/harness/` (a folder name CP1 reorganises) | Reviewed PRs to this page, then to policy once the owner agrees (D-16, Q20) |
+| Status | Policy files and the bootstrap are built; the merge gate, input guard and workflow are against fakes (the gate's logic is built and tested; it is enforced once R1 lands). The real GitHub client is blocked (R2). | Proposed (a design only) |
 
 The merge gate stays as it is. The delivery process sits on top and says *when* a piece of work may move on. The
 control plane is what *enforces* each exit, where an enforcing control exists.
@@ -244,7 +244,7 @@ Reliability is built into the system in three places. This table says what exist
 
 | Part | Built | Planned |
 |---|---|---|
-| **Checks in CI/CD** | Harness CI: `ruff`, `ty`, `codespell`, tests (with docs and site checks), dry-run evals, secret scan, `zizmor`. Template: `preflight`, `lint`, `tests`, `coverage` (80% starter), `quality`, `secret_scan`. The gate fails closed when a required check is missing. | Wire `evals_no_regression` to real evals and the baseline comparator; a holdout job the coding agent cannot read; live eval replay (E3, E1). Q18 blocks the evaluation setup. |
+| **Checks in CI/CD** | This repo's CI: `ruff`, `ty`, `codespell`, tests (with docs and site checks), dry-run evals, secret scan, `zizmor`. Template: `preflight`, `lint`, `tests`, `coverage` (80% starter), `quality`, `secret_scan`. The gate fails closed when a required check is missing. | Wire `evals_no_regression` to real evals and the baseline comparator; a holdout job the coding agent cannot read; live eval replay (E3, E1). Q18 blocks the evaluation setup. |
 | **Developer-agent skills** | Skills load only from a pinned, fingerprinted version (`policy/skills.lock.yaml`), and skill files are tier 3. The template has an `AGENTS.md` steering file. The skills lock is empty until skill names, source and provenance are agreed (Q7). | A **spec-gap skill** (DP6): one skill with two users. The intake agent (I3) uses it to ask the requester. The builder uses it to stop and comment on the issue instead of guessing. It produces a structured "missing information" comment and a stop that the workflow routes to a person. It never writes guessed values into the spec, evals or thresholds. |
 | **Adversarial reviewer** | A reviewer role applies the review checklist, and reviewer lockout stops a builder approving its own work. It is advisory. The gate decides. | The reviewer sees the diff (R7). A different model family reviews generated agents (D-15, I5). Measure it with seeded defects (E2, DP7 asks to raise its priority). |
 

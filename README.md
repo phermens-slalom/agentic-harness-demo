@@ -58,24 +58,24 @@ be enforced by CP1's import-boundary tests, not yet.
 
 | Path | Layer | What it is | Status |
 | --- | --- | --- | --- |
-| `policy/` | Control | `golden_workflow`, `raci`, `risk_tiers` (phases, approvers, required checks), `routing`, `residency`, `review_checklist`, `capabilities` (allowlists for new-capability detectors), `automations` (scheduled and alert-triggered issues) | Working; confirm TODOs |
-| `app/harness/golden.py` | Control | Loads and validates stages and RACI (13 steps covered, one A per row) | Working, tested |
-| `app/harness/workflow.py` | Implementation | Build/Verify graph; trace events carry the stage id | Working, tested |
-| `app/harness/nodes/merge_gate.py` | Control | Deterministic; phase-flagged auto-merge, path-derived approvers, required checks | Working, tested |
-| `app/harness/automations.py`, `policy/automations.yaml`, `policy/automations/`, `.github/workflows/automations.yml` | Implementation | Automations: a schedule or an alert opens one GitHub issue with an `agent:*` label and an `automation:<name>` label, and nothing more; the rest of the loop is unchanged ([Automations](docs/tech/AUTOMATIONS.md)) | Working with fakes; dry-run only until R2; two disabled examples |
-| `app/harness/scorers.py`, `evals/scorers/` | Control | Advisory scorers: sampled, rubric-based LLM graders of finished runs. A score never changes a decision or the gate ([Scorers](docs/tech/SCORERS.md)) | Working with a fake model; no live run |
-| `app/harness/nodes/capability_check.py` | Control | Deterministic detectors for new models, hosts, regions, data stores, dependencies and tool/protocol integrations; they add approvers, never approve or block | Working, tested |
-| `app/harness/adapters/model_armor_scanner.py`, `composite_scanner.py` | Implementation (adapters behind the control plane's `InputScanner` port) | Model Armor (primary) and Sunglasses scanners behind the input guard; blocked if either blocks | Tested with a fixture; not run live |
-| `app/harness/residency.py` | Control | Fails closed on `global` or non-Australian locations | Working, tested |
-| `app/harness/bootstrap/` | Implementation | `agentic-bootstrap new / check / plan` (template, security harness, Terraform PR plan) | Stages 1-2 working, 3 plan only |
-| `app/harness/bootstrap/agent_request.py`, `.github/ISSUE_TEMPLATE/agent-request.yml` | Implementation | The `AgentRequest` issue form and an offline parser that makes an untrusted draft; it grants nothing | Working offline; hosted access lookup is I7 |
-| `app/harness/adapters/copilot_builder.py` | Implementation | Default builder over a `GitHubPort` | Logic tested; GitHub client to write |
-| `app/harness/adapters/adk_agents.py` | Implementation | ADK + Gemini triage/plan/review: Pydantic `output_schema`, one retry then escalate, reused runner, residency fail-closed | Tested with fakes; live run needs Gemini Enterprise Agent Platform |
-| `app/harness/nodes/repo_context.py`, `app/harness/skills.py` | Both (`repo_context.py` is implementation, `skills.py` is control) | Read-only, capped, guard-scanned repo context; skills only from a pinned revision (`policy/skills.lock.yaml`) | Working, tested |
-| `app/harness/adapters/sandbox_builder.py`, `sandbox/` | Implementation | Optional Cloud Run Job builder | Stub, non-default |
-| `agent-template/` | Implementation | Source for stage 1 and what each agent repo receives | Starter |
-| `evals/` | Both | Golden tasks and an adversarial set, the runner, and metrics (decision, tier and approver accuracy, injection detection, adversarial auto-merge). `--scorers off\|scripted\|live` adds advisory scorer results to the report; they never fail the run | Dry-run working; live scorers not run |
-| `site/` | Not code | Static project site for GitHub Pages (no build step); published by `.github/workflows/pages.yml` | Working |
+| `policy/` | Control plane | `golden_workflow`, `raci`, `risk_tiers` (phases, approvers, required checks), `routing`, `residency`, `review_checklist`, `capabilities` (allowlists for new-capability detectors), `automations` (scheduled and alert-triggered issues) | built; confirm TODOs |
+| `app/harness/golden.py` | Control plane | Loads and validates stages and RACI (13 steps covered, one A per row) | built |
+| `app/harness/workflow.py` | Reference implementation | Build/Verify graph; trace events carry the stage id | against fakes (runs end to end against scripted GitHub and builder stand-ins) |
+| `app/harness/nodes/merge_gate.py` | Control plane | Deterministic; phase-flagged auto-merge, path-derived approvers, required checks | against fakes (logic built and tested; enforced once R1 lands) |
+| `app/harness/automations.py`, `policy/automations.yaml`, `policy/automations/`, `.github/workflows/automations.yml` | Reference implementation | Automations: a schedule or an alert opens one GitHub issue with an `agent:*` label and an `automation:<name>` label, and nothing more; the rest of the loop is unchanged ([Automations](docs/tech/AUTOMATIONS.md)) | against fakes; dry-run only until R2; two disabled examples |
+| `app/harness/scorers.py`, `evals/scorers/` | Control plane | Advisory scorers: sampled, rubric-based LLM graders of finished runs. A score never changes a decision or the gate ([Scorers](docs/tech/SCORERS.md)) | against fakes (a fake model; no live run) |
+| `app/harness/nodes/capability_check.py` | Control plane | Deterministic detectors for new models, hosts, regions, data stores, dependencies and tool/protocol integrations; they add approvers, never approve or block | against fakes (part of the merge gate; enforced once R1 lands) |
+| `app/harness/adapters/model_armor_scanner.py`, `composite_scanner.py` | Reference implementation (adapters behind the control plane's `InputScanner` port) | Model Armor (primary) and Sunglasses scanners behind the input guard; blocked if either blocks | against fakes (a recorded fixture; not run live) |
+| `app/harness/residency.py` | Control plane | Fails closed on `global` or non-Australian locations | built |
+| `app/harness/bootstrap/` | Reference implementation | `agentic-bootstrap new / check / plan` (template, security harness, Terraform PR plan) | built (`plan` lists the PRs; it does not write Terraform) |
+| `app/harness/bootstrap/agent_request.py`, `.github/ISSUE_TEMPLATE/agent-request.yml` | Reference implementation | The `AgentRequest` issue form and an offline parser that makes an untrusted draft; it grants nothing | against fakes (works offline; the hosted access lookup is I7) |
+| `app/harness/adapters/copilot_builder.py` | Reference implementation | Default builder over a `GitHubPort` | against fakes (logic tested; the real GitHub client is R2) |
+| `app/harness/adapters/adk_agents.py` | Reference implementation | ADK + Gemini triage/plan/review: Pydantic `output_schema`, one retry then escalate, reused runner, residency fail-closed | against fakes (a live run needs Gemini Enterprise Agent Platform) |
+| `app/harness/nodes/repo_context.py`, `app/harness/skills.py` | Both (`repo_context.py` is reference implementation, `skills.py` is control plane) | Read-only, capped, guard-scanned repo context; skills only from a pinned revision (`policy/skills.lock.yaml`) | against fakes (part of the issue-to-merge workflow) |
+| `app/harness/adapters/sandbox_builder.py`, `sandbox/` | Reference implementation | Optional Cloud Run Job builder | proposed: a stub in the code, not the default |
+| `agent-template/` | Reference implementation | Source for stage 1 and what each agent repo receives | built (a starter) |
+| `evals/` | Both | Golden tasks and an adversarial set, the runner, and metrics (decision, tier and approver accuracy, injection detection, adversarial auto-merge). `--scorers off\|scripted\|live` adds advisory scorer results to the report; they never fail the run | against fakes (dry run; live scorers not run) |
+| `site/` | Not code | Static project site for GitHub Pages (no build step); published by `.github/workflows/pages.yml` | built |
 
 ## Prerequisites
 
