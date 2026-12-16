@@ -373,7 +373,7 @@ until scores have been compared with human outcomes (D-19). See [Scorers](tech/S
 | `spec.py` | Reads and checks the spec: slug names, allowed location, exact egress hosts | built |
 | `agent_request.py` | Turns an `AgentRequest` issue into an untrusted draft: a Mission Brief, a review-only spec and a list of missing fields. Strict and deterministic. It needs a trusted `RequesterAccess` lookup, calls no model, and grants no host, model or approval. | against fakes (works offline). Hosted access lookup and wiring are I7. |
 | `template.py` | Copies `agent-template/`, fills in the names, and writes the Copilot firewall list from the egress hosts | built |
-| `security_harness.py` | harness-specific checks: required files, no other agent framework, no global location. Copied into each agent repo. | built |
+| `security_harness.py` | Policy checks for each agent repo: required files, no other agent framework, no global location. Copied into each agent repo. | built |
 | `terraform_plan.py` | Lists the three ordered PRs for `workload-infrastructure` repository with their approvers | built (plans only; the folder layout is an assumption, Q12) |
 
 ### Inside `policy/`
@@ -436,7 +436,7 @@ The run passes only if these hold: decision, tier and approver accuracy at least
 | `agent/telemetry.py` | Wraps each tool to log its name, outcome and timing. No prompts or arguments. | built |
 | `agent/skills/garage-summary/` | One example skill, pinned by fingerprint. Guidance only. | built |
 | `.github/workflows/agent-checks.yml` | Preflight scans before dependent jobs; jobs include `lint`, `tests`, `coverage`, `quality`, `evals_no_regression`, `secret_scan`, `codeql`, `dependency_review`, `zizmor`. Only `evals_no_regression` can get cloud identity. | Coverage enforces 80%; `evals_no_regression` is a **stub** that fails until wired (E3). Workflow protection is needed to prevent PRs bypassing preflight. |
-| `.github/workflows/preflight.py` | Runs first, from the trusted base revision, over the candidate checkout. Static checks only: it parses files without running them, rejects symbolic links and a candidate-supplied `.gitleaksignore`, scans text with Sunglasses and runs the harness policy check. The `preflight` job then runs Gitleaks. A tripwire, not a sandbox. | built |
+| `.github/workflows/preflight.py` | Runs first, from the trusted base revision, over the candidate checkout. Static checks only: it parses files without running them, rejects symbolic links and a candidate-supplied `.gitleaksignore`, scans text with Sunglasses and runs the policy check. The `preflight` job then runs Gitleaks. A tripwire, not a sandbox. | built |
 | `.github/workflows/coverage.py` | Reads the coverage mark from `evals/thresholds.yaml` (80 to 100) and fails closed on a missing or bad value | built |
 | `.github/workflows/eval_gate.py` | Compares `agents-cli` eval results with the approved baseline and fails closed on missing, incompatible or regressed evidence | proposed: written, not wired. Nothing runs it until live evals are set up (E3, Q18) |
 | `.github/workflows/copilot-setup-steps.yml` | Prepares Copilot's environment with pinned actions | built |

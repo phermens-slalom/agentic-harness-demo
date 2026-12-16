@@ -255,10 +255,11 @@ These rules come from [`AGENTS.md`](../AGENTS.md) and the README's ground rules.
 
 The roadmap ([`ROADMAP.md`](ROADMAP.md)) is the source of truth. In short:
 
-- **Working and tested (the control plane's first part; the gate, guard and workflow against fakes):** the policy files and their
-  checks, the merge gate, the tamper and new-capability detectors, the input guard, the issue-to-merge workflow
-  with fakes, the ADK adapters with fakes, the bootstrap `new` and `check`, the template, the `AgentRequest` form
-  and offline parser (the hosted access lookup is I7), the dry-run evals and the CI.
+- **Built:** the policy files and their checks, the residency check, the bootstrap `new` and `check`, the template,
+  the dry-run evals and the CI.
+- **Against fakes (logic built and tested; not yet live):** the merge gate (enforced once R1 lands), the tamper and
+  new-capability detectors, the input guard, the issue-to-merge workflow and the ADK adapters, and the `AgentRequest`
+  form and offline parser (the hosted access lookup is I7).
 - **Control plane, proposed:** the split into three layers and its import-boundary tests (CP1, P0), the evidence ledger
   (CP2, P0), the agent inventory (CP3, P0), the stage-gate engine (CP4), the reconciler (CP5), platform evidence
   ingestion (CP6) and generated Agent Registry, Agent Gateway and access policy (CP7). No code has moved yet, and
