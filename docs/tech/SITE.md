@@ -14,7 +14,7 @@ docs, then the site. Fix the site.
 | `index.html` | The main page: vision, the two layers (harness and delivery lanes), a persona switcher, how it works, a merge-gate replay, architecture, safety, status and blockers, comparison, getting started, FAQ and sources |
 | `roadmap.html` | The roadmap in plain language: what each milestone is worth, the next few steps, what is waiting on people |
 | `glossary.html` | The glossary, mirroring [`GLOSSARY.md`](../GLOSSARY.md) with a filter box |
-| `story.html` | A visual story of the control plane, told as a fleet of cars in five scenes (one car, the factory line, the fleet on the road, the operations centre, trim levels) with a "where the metaphor stops" note. Styled by `assets/css/story.css`; all its art is inline SVG. CSS-only motion, switched off under `prefers-reduced-motion`. Every page's primary nav links to it. See [Control plane](CONTROL_PLANE.md#the-fleet-metaphor) |
+| `story.html` | A visual story of the control plane, told as a fleet of cars in five scenes (one car, the factory line, the fleet on the road, the operations centre, trim levels) with a "where the metaphor stops" note. Styled by `assets/css/story.css`; all its art is inline SVG. CSS-only motion, with a "Pause animations" checkbox, and switched off under `prefers-reduced-motion`. Every page's primary nav links to it. See [Control plane](CONTROL_PLANE.md#the-fleet-metaphor) |
 | `assets/css/styles.css` | All styling. Light theme, system fonts, no external requests |
 | `assets/css/story.css` | Extra styling for `story.html` only. No external requests |
 | `assets/js/main.js` | Small, dependency-free: scroll reveal, tabs (architecture views and the persona switcher), copy buttons, the gate replay |
