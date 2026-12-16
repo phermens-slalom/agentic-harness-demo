@@ -71,10 +71,10 @@ be enforced by CP1's import-boundary tests, not yet.
 | `app/harness/bootstrap/agent_request.py`, `.github/ISSUE_TEMPLATE/agent-request.yml` | Reference implementation | The `AgentRequest` issue form and an offline parser that makes an untrusted draft; it grants nothing | against fakes (works offline; the hosted access lookup is I7) |
 | `app/harness/adapters/copilot_builder.py` | Reference implementation | Default builder over a `GitHubPort` | against fakes (logic tested; the real GitHub client is R2) |
 | `app/harness/adapters/adk_agents.py` | Reference implementation | ADK + Gemini triage/plan/review: Pydantic `output_schema`, one retry then escalate, reused runner, residency fail-closed | against fakes (a live run needs Gemini Enterprise Agent Platform) |
-| `app/harness/nodes/repo_context.py`, `app/harness/skills.py` | Both (`repo_context.py` is reference implementation, `skills.py` is control plane) | Read-only, capped, guard-scanned repo context; skills only from a pinned revision (`policy/skills.lock.yaml`) | against fakes (part of the issue-to-merge workflow) |
+| `app/harness/nodes/repo_context.py`, `app/harness/skills.py` | Control plane and reference implementation (`repo_context.py` is reference implementation, `skills.py` is control plane) | Read-only, capped, guard-scanned repo context; skills only from a pinned revision (`policy/skills.lock.yaml`) | against fakes (part of the issue-to-merge workflow) |
 | `app/harness/adapters/sandbox_builder.py`, `sandbox/` | Reference implementation | Optional Cloud Run Job builder | proposed: a stub in the code, not the default |
 | `agent-template/` | Reference implementation | Source for stage 1 and what each agent repo receives | built (a starter) |
-| `evals/` | Both | Golden tasks and an adversarial set, the runner, and metrics (decision, tier and approver accuracy, injection detection, adversarial auto-merge). `--scorers off\|scripted\|live` adds advisory scorer results to the report; they never fail the run | against fakes (dry run; live scorers not run) |
+| `evals/` | Control plane and reference implementation | Golden tasks and an adversarial set, the runner, and metrics (decision, tier and approver accuracy, injection detection, adversarial auto-merge). `--scorers off\|scripted\|live` adds advisory scorer results to the report; they never fail the run | against fakes (dry run; live scorers not run) |
 | `site/` | Not code | Static project site for GitHub Pages (no build step); published by `.github/workflows/pages.yml` | built |
 
 ## Prerequisites

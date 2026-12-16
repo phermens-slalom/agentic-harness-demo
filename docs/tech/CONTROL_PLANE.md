@@ -158,7 +158,7 @@ import-boundary tests that keep it split, are CP1. See [Architecture](../ARCHITE
 | `app/harness/nodes/input_guard.py` | Control plane | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
 | `app/harness/models.py`, `app/harness/ports.py` | Contract | Shared types and ports |
 | `app/harness/workflow.py`, `app/harness/nodes/repo_context.py`, `app/harness/adapters/`, `app/harness/bootstrap/`, `app/harness/automations.py`, `agent-template/` | Reference implementation | Automations stay the one way Reconcile raises work (D-18) |
-| `evals/`, `tests/` | Both | They prove both layers behave |
+| `evals/`, `tests/` | Control plane and reference implementation | They prove both behave |
 
 ---
 

@@ -25,7 +25,7 @@ docs, then the site. Fix the site.
 | `assets/css/styles.css` | All styling. Light theme, system fonts, no external requests |
 | `assets/css/story.css` | Extra styling for `story.html` only. No external requests |
 | `assets/js/main.js` | Small, dependency-free, shared by every page: scroll reveal, tabs (architecture views on `architecture.html`, the persona switcher on `roles.html`), copy buttons, the gate replay (`gate.html`) |
-| `assets/img/` | Hand-drawn SVG art: `layers.svg` (the three-layer diagram), the hero scene and the robot and person characters (used on `gate.html` only), backgrounds, favicon |
+| `assets/img/` | Hand-drawn SVG art: `layers.svg` (the three-layer diagram), the robot and person characters (used on `gate.html` only), backgrounds, favicon. `hero-scene.svg` is no longer used by any page |
 | `.nojekyll` | Tells GitHub Pages to serve the folder as it is |
 
 Every page shares one primary nav, which a test checks: How it works, Merge gate, Architecture, Story, Roadmap,
@@ -97,7 +97,7 @@ Do this only once the domain owner and the security team agree. Nothing in the r
    two documented open gaps), the blockers, the status snapshot and milestone states on `roadmap.html`, the
    badges on `index.html`, the "Run the six checks" block on `start.html`, and the `ARCHITECTURE.md` state marks. `tests/site/test_pages.py` checks
    the task, gap and required-check counts, that `roadmap.html` has a card for every milestone, and that the
-   control-plane card agrees with the CP items (CP0 to CP9). The test count is not checked: run `uv run pytest -q` and copy the passed count to `index.html`, `start.html` and `roadmap.html`.
+   control-plane card agrees with the CP items (CP0 to CP9). The test count is not checked: run `uv run pytest -q` and copy the passed count to the pill on `index.html` and the snapshot line on `roadmap.html`, the two places it appears.
    `tests/docs/test_glossary.py` checks that `glossary.html` has every term in `GLOSSARY.md`, in sorted order.
 4. Keep the honest parts: the early-stage banner, the blockers, the "what the controls do not cover" list, and the
    "to be validated" items (licence, security contact). The site says "to be validated" where the docs say

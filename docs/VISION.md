@@ -219,20 +219,20 @@ moved yet. Splitting the package, and reorganising the `app/harness/` folder nam
 
 | Folder or file | Layer | Holds | Why it exists |
 |---|---|---|---|
-| `app/harness/` | Both (split planned, CP1) | The Python code: workflow, merge gate, detectors, adapters, bootstrap CLI | Runs the issue-to-merge loop and the bootstrap |
-| `policy/` | Control | YAML rules: stages, roles, risk tiers, routing, regions, checklist, guard, allowlists, skills lock | The rules live as data so people can review them |
-| `evals/` | Both | Golden tasks and the runner | Proves the checks still behave correctly when anything changes |
-| `agent-template/` | Implementation | The starting repo for a new agent | Every agent starts with the same safe setup |
-| `tests/` | Both | Unit and property tests, laid out like the code they check | Checks the code and the policy files |
-| `deployment/terraform/` | Implementation | Notes on how the control plane is hosted | Cloud setup follows the same reviewed-PR rule |
-| `sandbox/` | Implementation | A stub for an optional container builder | A possible fallback, not the default |
-| `skills/` | Implementation | A note on where skills come from | Skills are pinned and reviewed |
-| `scripts/` | Implementation | The end-to-end script and wrappers | A quick check that everything works together |
+| `app/harness/` | Control plane and reference implementation (split planned, CP1) | The Python code: workflow, merge gate, detectors, adapters, bootstrap CLI | Runs the issue-to-merge loop and the bootstrap |
+| `policy/` | Control plane | YAML rules: stages, roles, risk tiers, routing, regions, checklist, guard, allowlists, skills lock | The rules live as data so people can review them |
+| `evals/` | Control plane and reference implementation | Golden tasks and the runner | Proves the checks still behave correctly when anything changes |
+| `agent-template/` | Reference implementation | The starting repo for a new agent | Every agent starts with the same safe setup |
+| `tests/` | Control plane and reference implementation | Unit and property tests, laid out like the code they check | Checks the code and the policy files |
+| `deployment/terraform/` | Reference implementation | Notes on how the control plane is hosted | Cloud setup follows the same reviewed-PR rule |
+| `sandbox/` | Reference implementation | A stub for an optional container builder | A possible fallback, not the default |
+| `skills/` | Reference implementation | A note on where skills come from | Skills are pinned and reviewed |
+| `scripts/` | Reference implementation | The end-to-end script and wrappers | A quick check that everything works together |
 | `docs/` | Not code | These documents and the roadmap | Explains the repo and tracks the work |
 | `site/` | Not code | A static project site (HTML, CSS, SVG) | A visual overview, published to GitHub Pages ([Site](tech/SITE.md)) |
-| `.github/` | Implementation | The repo's own CI, the Pages deploy and the `AgentRequest` issue form | Lint, format, spelling, type check, tests, evals and security scans on every PR |
+| `.github/` | Reference implementation | The repo's own CI, the Pages deploy and the `AgentRequest` issue form | Lint, format, spelling, type check, tests, evals and security scans on every PR |
 | `AGENTS.md`, `CLAUDE.md` | Not code | Rules for coding agents working on this repo | `CLAUDE.md` just imports `AGENTS.md` |
-| `spec.yaml.example` | Implementation | Example input for the bootstrap | Shows the fields a team fills in |
+| `spec.yaml.example` | Reference implementation | Example input for the bootstrap | Shows the fields a team fills in |
 | `pyproject.toml`, `uv.lock`, `Makefile` | Not code | Packaging, locked versions, shortcuts | |
 
 ## How this lines up with the direction

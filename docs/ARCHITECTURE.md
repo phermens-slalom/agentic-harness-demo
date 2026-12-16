@@ -68,13 +68,13 @@ shared data types (`models.py`, `ports.py`) are the contract. These ports are **
 
 | Today | Layer | Notes |
 |---|---|---|
-| `policy/`, `app/harness/policy.py`, `app/harness/policy_validation/` | Control | Declare |
-| `app/harness/nodes/merge_gate.py`, `tamper_check.py`, `capability_check.py`, `diff_parse.py`, `app/harness/residency.py`, `app/harness/skills.py` | Control | Decide |
-| `app/harness/scorers.py`, `evals/scorers/` | Control | Advisory only, off the decision path (D-19) |
-| `app/harness/nodes/input_guard.py` | Control | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
+| `policy/`, `app/harness/policy.py`, `app/harness/policy_validation/` | Control plane | Declare |
+| `app/harness/nodes/merge_gate.py`, `tamper_check.py`, `capability_check.py`, `diff_parse.py`, `app/harness/residency.py`, `app/harness/skills.py` | Control plane | Decide |
+| `app/harness/scorers.py`, `evals/scorers/` | Control plane | Advisory only, off the decision path (D-19) |
+| `app/harness/nodes/input_guard.py` | Control plane | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
 | `app/harness/models.py`, `app/harness/ports.py` | Contract | Shared types and ports |
 | `app/harness/workflow.py`, `app/harness/nodes/repo_context.py`, `app/harness/adapters/`, `app/harness/bootstrap/`, `app/harness/automations.py`, `agent-template/` | Reference implementation | Automations stay the one way Reconcile raises work (D-18) |
-| `evals/`, `tests/` | Both | They prove both layers behave |
+| `evals/`, `tests/` | Control plane and reference implementation | They prove both behave |
 
 **What moves in CP1 (proposed, P0).** The package split: the control plane and the reference implementation become
 separate packages, with the shared types and ports as the contract between them. Import-boundary tests then fail
