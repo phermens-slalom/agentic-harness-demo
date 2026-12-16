@@ -116,13 +116,15 @@ Recommended order, as parallel tracks. M0 (H0, G1 to G7) is done.
 2. **Then CP2 and CP3 in parallel, together with R1.** CP2 and CP3 each depend only on CP1 and write to different
    modules. R1 depends only on G1 and G2: publishing a check run needs an installation token, not R2's user token.
 3. **Then CP4, CP5 and CP7 in parallel** (each depends on CP2 and CP3), with **CP6** alongside (it depends on CP2 only,
-   and is mostly log sinks and ingestion). R5 can join this group once CP3 exists; its enforcement for deployed agents
+   and is mostly log sinks and ingestion; CP7's shadow comparison waits for it). R5 can join this group once CP2 and CP3
+   exist; its enforcement for deployed agents
    needs CP7.
 4. **Then O2, O3 and W3.** All three read the ledger (CP2), and O2 also reads the inventory (CP3). E4 has no
    control-plane dependency and can go at any time. O1 (tracing only) is independent of the ledger.
 5. **Later, at P2:** R3 and R4 (the durable runtime and webhook ingress), unless the demo needs the harness hosted: if it
    does, move them back to P1 and say why here (`TODO(owner)`). R2 stays blocked on the user-token question (D-23
-   suggests a way round it); D1 follows R2. The intake agent's authoring items I3 to I6 are P2.
+   suggests a way round it). D1's residency research can start now, since D-23's way round R2 depends on it;
+   D1's code follows R2. The intake agent's authoring items I3 to I6 are P2.
 6. **M9, offline work:** I1 and I2 run against fakes and do not wait on R2. I3 to I6 start after the control plane
    tracks. Only I7, the hosted trigger, waits on R2, R3 and R4.
 7. **M10 (the delivery process)** is documentation first (DP1). Its policy and CLI items wait on Q20, because nobody
@@ -391,7 +393,7 @@ and the work log.
 ```
 
 ### CP7 · Gateway and access policy as code
-- **Status:** todo · **Priority:** P1 · **Size:** L · **Depends on:** CP2, CP3 · **Decision:** D-21 · **Regions:** Q37, Q39
+- **Status:** todo · **Priority:** P1 · **Size:** L · **Depends on:** CP2, CP3; CP6 for the shadow comparison only · **Decision:** D-21 · **Regions:** Q37, Q39
 - **Model / effort:** Opus 5.5 · high · **plan first** (it generates access policy from `policy/`, so a mistake becomes a control failure)
 - **Why:** A destination must be registered in Agent Registry before an IAM access policy can reference it, and Agent Gateway
   applies those policies at run time. Writing them by hand for every agent does not scale and drifts from what was
@@ -404,9 +406,12 @@ and the work log.
         are decided in the plan from Google's current documentation, and anything unverified is marked `TODO(platform_team)`.
   - [ ] The output is committed or generated into a reviewed PR. The generator never calls the platform, and nothing is
         applied without the usual review and approvals (D-03).
-  - [ ] Shadow step: a new or changed policy is first deployed in Agent Gateway's audit-only mode (`iamEnforcementMode:
-        "DRY_RUN"`). The evaluations it logs (CP6) are compared with what the declaration expects, and the policy is
-        switched to enforcement only by a reviewed change. The report of the comparison is attached to that PR.
+  - [ ] Shadow step: a policy change that adds or widens access is first deployed in Agent Gateway's audit-only mode
+        (`iamEnforcementMode: "DRY_RUN"`), while the policy already enforced stays in force. The evaluations it logs (CP6)
+        are compared with what the declaration expects, and the change is switched to enforcement only by a reviewed
+        change. The report of the comparison is attached to that PR. A change that only removes access (a grounding, a
+        revocation) skips the shadow step and is applied in enforcement mode. This box needs CP6; the rest of the item
+        does not.
   - [ ] An agent whose inventory entry is grounded (R5) generates a policy with no allow for it.
   - [ ] Deny by default: a destination or tool in no declaration generates no allow. Tests cover an allowed path, a denied
         path and a benign look-alike.
@@ -415,7 +420,8 @@ and the work log.
         platform's agent identity depends on Q39.
   - [ ] Golden and adversarial evals for the generated-policy checks. Thresholds and baselines are untouched.
   - [ ] W1 and the stage descriptions are updated to point here.
-- **Can run beside:** CP4, CP5 and CP6, once CP2 and CP3 have merged. It reads `policy/capabilities.yaml` and does not edit
+- **Can run beside:** CP4, CP5 and CP6, once CP2 and CP3 have merged; the shadow-comparison box is finished after CP6
+  merges. It reads `policy/capabilities.yaml` and does not edit
   it. Do not run it beside W1 (both touch the Terraform and egress planning code).
 
 ```text
@@ -939,13 +945,13 @@ the deployment README, the item status and the work log.
 ```
 
 ### R5 · Operational controls: kill switch, allowlist, concurrency, time and budget caps
-- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** CP3; R3 for the every-node check only
+- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** CP2, CP3; R3 for the every-node check only
 - **Model / effort:** Sonnet 5.5 · high (`policy/harness_controls.yaml` is a policy file, so it is tier 3)
 - **Why:** There's no way to pause the harness, no limit on blast radius, and no wall-clock cap. The
   Copilot builder reports 0 tokens, so its budget can't be tracked.
 - **Extended to deployed agents:** the same kill switch must let the control plane **ground** an agent that is already
   deployed, whichever tool built it. **Depends on CP3 instead of R3 for this part**, because the inventory is what names the
-  agents that can be grounded. R3 is still listed for the one box that needs it (the check at every node of a durable
+  agents that can be grounded, and on CP2, because every grounding is recorded in the ledger. R3 is still listed for the one box that needs it (the check at every node of a durable
   workflow). R3 is now P2, so the harness's own caps start by checking at task start and between the steps of the current
   workflow. Grounding is enforced through CP7 (a policy with no allow for the agent) and checked by CP5.
 - **Done when:**
@@ -1218,7 +1224,7 @@ work log.
 ```
 
 ### D1 · Builder residency: check Copilot first, keep a fallback ready
-- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** R2 · **Decision:** D-10, D-23
+- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** R2 for the code only; the residency research does not wait · **Decision:** D-10, D-23
 - **Model / effort:** Opus 5.5 · high (half research, half code)
 - **Why:** As of April 2026, Copilot's in-region processing covered the US and EU, with Australia on
   GitHub's roadmap for "later 2026". Re-checked on 26 November 2026: GitHub's [Copilot with data residency](https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/github-copilot-with-data-residency)
@@ -1658,8 +1664,8 @@ plumbing with fakes and add tests. Update the item status and the work log.
 
 ```text
 Read docs/ROADMAP.md item W1 and app/harness/bootstrap/terraform_plan.py, spec.py and the tests.
-Extend PRPlan with required_checks and separate_approvals per the item, add registry entries for
-each egress host, and move the illustrative infrastructure repository layout into a config file marked TODO(owner). Update
+Extend PRPlan with required_checks and separate_approvals per the item, reference the Agent Registry
+entries and access policies that CP7 generates for each egress host (do not generate them), and move the illustrative infrastructure repository layout into a config file marked TODO(owner). Update
 CLI JSON output, tests, the item status and the work log.
 ```
 
