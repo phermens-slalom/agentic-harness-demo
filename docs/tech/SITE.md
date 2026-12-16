@@ -97,7 +97,7 @@ Do this only once the domain owner and the security team agree. Nothing in the r
    two documented open gaps), the blockers, the status snapshot and milestone states on `roadmap.html`, the
    badges on `index.html`, the "Run the six checks" block on `start.html`, and the `ARCHITECTURE.md` state marks. `tests/site/test_pages.py` checks
    the task, gap and required-check counts, that `roadmap.html` has a card for every milestone, and that the
-   control-plane card agrees with CP1 to CP7. The test count is not checked: run `uv run pytest -q` and copy the passed count to `index.html`, `start.html` and `roadmap.html`.
+   control-plane card agrees with the CP items (CP0 to CP9). The test count is not checked: run `uv run pytest -q` and copy the passed count to `index.html`, `start.html` and `roadmap.html`.
    `tests/docs/test_glossary.py` checks that `glossary.html` has every term in `GLOSSARY.md`, in sorted order.
 4. Keep the honest parts: the early-stage banner, the blockers, the "what the controls do not cover" list, and the
    "to be validated" items (licence, security contact). The site says "to be validated" where the docs say

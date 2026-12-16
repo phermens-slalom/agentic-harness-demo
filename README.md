@@ -124,8 +124,8 @@ v8.30.1 is installed from its official release using a verified SHA-256 digest; 
 ## Next steps
 
 The full backlog, decisions and per-task Claude Code prompts live in [`docs/ROADMAP.md`](docs/ROADMAP.md).
-The list below is the short version. The control plane milestone (CP1 to CP7) is the new top milestone. CP1, CP2
-and CP3 are P0. Everything in it is **proposed** until the owners sign off on D-20 to D-23.
+The list below is the short version. The control plane milestone (CP0 to CP9) is the new top milestone. CP1, CP2
+and CP3 are P0, with CP0 (the demo environment) beside CP1. Everything in it is **proposed** until the owners sign off on D-20 to D-23.
 
 1. **CP1:** split the code into a control plane package and a reference implementation package, with the shared types
    and ports as the contract and import-boundary tests. The merge gate's decisions must not change. See
