@@ -35,7 +35,7 @@ more widely.
 | A model call is steered or leaks | `ModelArmorPlugin` on the harness's ADK app screens model input and replies. Outside local use both templates are required. | `adapters/adk_agents.py` |
 | A model-chosen file name reads a secret | Repo context refuses absolute paths, `..` and a deny list. Caps the size. | `nodes/repo_context.py`, `policy/routing.yaml` |
 | An LLM reply is malformed or hostile | Output is parsed against a schema. One retry, then escalate. | `adapters/adk_agents.py` |
-| Data leaves Australia | Allowed regions only. Model backend must be Vertex AI outside local use. Conflicting backend variables are refused. agents-cli usage telemetry is switched off (`AGENTS_CLI_TELEMETRY=0`) so no usage data leaves through an unmanaged egress path. | `residency.py`, `policy/residency.yaml` |
+| Data leaves Australia | Allowed regions only. Model backend must be Gemini models on [Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) (formerly Vertex AI) outside local use. Conflicting backend variables are refused. agents-cli usage telemetry is switched off (`AGENTS_CLI_TELEMETRY=0`) so no usage data leaves through an unmanaged egress path. | `residency.py`, `policy/residency.yaml` |
 | A changed skill alters behaviour | A skill loads only if pinned by version and file fingerprint | `skills.py`, `policy/skills.lock.yaml` |
 | Path case or renames dodge a rule | Matching ignores case and slashes. Both old and new paths count. | `policy.py` |
 | A typo in a policy file changes behaviour | Strict schemas reject unknown keys. Cross-file checks. | `policy_validation/` |
@@ -56,10 +56,10 @@ Be clear about the limits.
 | The capability check sees only the diff | It does not see lock-file-only dependency changes or things added outside the diff. |
 | Pattern matches are review routing, not permission | Tool access must be enforced in code and platform IAM. |
 | Copilot's firewall allowlist is set in GitHub settings | Not from a repo file, and it does not cover the setup steps. |
-| Residency of GitHub Copilot is not confirmed for Australia | See D-10 and Q3. This could block Copilot as the default builder for classified repos. TODO: UNCONFIRMED. |
+| Residency of GitHub Copilot is not confirmed for Australia | See D-10 and Q3. This could block Copilot as the default builder for classified repos. TODO: UNCONFIRMED. [Antigravity](https://docs.cloud.google.com/gemini/enterprise/docs/ai-developer-tools-settings) is a candidate builder beside the GitHub Copilot coding agent (D-23, proposed); its residency is not confirmed either (Q36). |
 | The real GitHub client does not exist yet | R2 is blocked on an authentication decision. |
 | The reviewer does not see the diff yet | It sees file names and repo context. R7 is planned. |
-| No audit log or trace export yet | O1 is planned. Traces exist in memory per task only. |
+| No audit log or trace export yet | O1 is planned. Traces exist in memory per task only. Platform logs (Cloud Audit Logs, Cloud Logging, Cloud Trace) are not ingested yet (CP6, proposed). See the [control plane](tech/CONTROL_PLANE.md) for the plane split and the platform table. |
 | `evals_no_regression` in generated repos is a stub | It fails until wired up (E3). |
 | CodeQL and dependency review do not always run | They need a public repo or `GHAS_ENABLED=true` (Q11). |
 

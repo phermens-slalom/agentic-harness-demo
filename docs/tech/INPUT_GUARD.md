@@ -3,7 +3,7 @@
 How the harness scans untrusted text before an LLM reads it. This page was called `SUNGLASSES_EVALUATION.md`.
 It is now about both scanners, so it is `INPUT_GUARD.md`.
 
-- **Model Armor** (Google Cloud) is the primary scanner (D-09). A machine-learning service, called once per scan.
+- **[Model Armor](https://docs.cloud.google.com/model-armor/model-armor-agent-gateway-integration)** is the primary scanner (D-09). A machine-learning service that screens prompts and responses, called once per scan. It also integrates with [Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) on [Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern). For the plane split and the platform table, see [Control plane](CONTROL_PLANE.md).
 - **Sunglasses** is a cheap local pattern matcher that sits beside it as a tripwire. Evaluated below.
 - The two run together as a **composite**: the text is blocked if either blocks it.
 
@@ -64,6 +64,8 @@ The scan result in the trace holds the surface and the rule IDs. It never holds 
 | `australia-southeast1` (Sydney) is **not** in the list, so only Melbourne works for a template | Same |
 | Melbourne is a limited-support region. With data residency enforced (the default), the filters are Responsible AI, Sensitive Data Protection and Prompt injection and jailbreak. Malicious URL, CSAM, multi-language and antivirus are not available. | [Feature availability by region](https://docs.cloud.google.com/model-armor/feature-availability-by-region) |
 | For Melbourne, data at rest, in use and in transit are held in the Australia jurisdiction | Same |
+
+`TODO(security)`: the feature level in Melbourne is not re-confirmed against Google's current pages (Q37).
 
 The scanner refuses any template whose location is not in `policy/residency.yaml`. That leaves
 `australia-southeast2` in practice.

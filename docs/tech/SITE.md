@@ -11,7 +11,7 @@ docs, then the site. Fix the site.
 
 | Path | What it is |
 |---|---|
-| `index.html` | The main page: vision, the two layers (harness and delivery lanes), a persona switcher, how it works, a merge-gate replay, architecture, safety, status and blockers, comparison, getting started, FAQ and sources |
+| `index.html` | The main page: the control plane on [Gemini Enterprise](https://docs.cloud.google.com/gemini/enterprise/docs) and its three pillars, the two layers (harness and delivery lanes), a persona switcher, the stage × DDRR matrix (with the merge gate as the Verify × Decide cell) and the issue-to-merge loop, a merge-gate replay, architecture (the three layers, then C1 to C3), safety, status and blockers, comparison, getting started, FAQ and sources |
 | `roadmap.html` | The roadmap in plain language: what each milestone is worth, the next few steps, what is waiting on people |
 | `glossary.html` | The glossary, mirroring [`GLOSSARY.md`](../GLOSSARY.md) with a filter box |
 | `story.html` | A visual story of the control plane, told as a fleet of cars (see [Control plane](CONTROL_PLANE.md#the-fleet-metaphor)). A placeholder for now; the scenes, `assets/css/story.css` and `assets/img/story-*.svg` arrive in a later PR. Every page's primary nav links to it |

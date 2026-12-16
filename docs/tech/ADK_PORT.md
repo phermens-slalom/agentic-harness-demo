@@ -8,7 +8,7 @@ before committing to a specific ADK 2.x API surface. Each step maps onto a graph
 | route | function node | deterministic, reads `policy/routing.yaml` |
 | triage | LLM agent node | `AdkTriager` |
 | plan + spec gate | LLM agent node + HITL breakpoint | pause when `needs_human_approval` |
-| build loop | loop / retry around a function node | calls the sandbox; cap from `routing.yaml` |
+| build loop | loop / retry around a function node | calls the builder (GitHub Copilot coding agent today; [Antigravity](https://docs.cloud.google.com/gemini/enterprise/docs/ai-developer-tools-settings) is a candidate, D-23, proposed, residency Q36) or the sandbox stub; cap from `routing.yaml` |
 | review | LLM agent node | separate identity and ideally a different model |
 | merge gate | function node | `nodes/merge_gate.decide`; returns required approvers |
 | escalate | edge target from every node | notification + HITL |
@@ -18,7 +18,7 @@ Before porting:
 2. Don't wrap node code in broad `except Exception:` — ADK 2.0 relies on exceptions
    propagating for automatic retries, telemetry and HITL pauses.
 3. Check deploy target. Community reports show friction deploying graph workflows to
-   Agent Runtime; Cloud Run is the fallback. `agents-cli-manifest.yaml` targets `agent_runtime` (agents-cli default, cloud platform direction); switch if the port hits that friction.
+   [Agent Runtime](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations) (on [Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern)); Cloud Run is the fallback. `agents-cli-manifest.yaml` targets `agent_runtime` (agents-cli default, Agent Platform direction); switch if the port hits that friction.
 4. Keep `tests/app/harness/workflow/` passing by running the same fakes through the ported graph.
 
 ## The LLM adapters today (R6)
@@ -38,8 +38,8 @@ on 26 November 2026 against google-adk 2.15.1 and 2.14.0 (the version in `uv.loc
   call gets a fresh session that is deleted afterwards, so nothing carries over between tasks. The final
   reply is the last non-empty, non-thought text of an `Event.is_final_response()` event.
 - **Residency fails closed.** `residency.assert_model_backend` runs before every model call. Outside
-  `HARNESS_ENV=local` the backend must be Vertex AI with an allowed `GOOGLE_CLOUD_LOCATION`; an AI Studio
-  key, or a key set next to Vertex, is refused. The workflow escalates on a `ResidencyError`.
+  `HARNESS_ENV=local` the backend must be Gemini models on Gemini Enterprise Agent Platform (formerly Vertex AI) with an allowed `GOOGLE_CLOUD_LOCATION`; an AI Studio
+  key, or a key set next to that backend, is refused. The workflow escalates on a `ResidencyError`.
 - **Models per role.** `HARNESS_MODEL_DEFAULT`, overridden by `HARNESS_MODEL_TRIAGE`, `_PLANNER` or
   `_REVIEWER`. If the planner and reviewer share a model the trace records a `config` warning (it does not block).
 - **Effort per role.** `HARNESS_THINKING_DEFAULT`, overridden by `HARNESS_THINKING_TRIAGE`, `_PLANNER` or

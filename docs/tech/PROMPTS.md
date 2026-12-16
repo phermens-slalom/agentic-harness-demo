@@ -2,7 +2,7 @@
 
 How the harness's agents are instructed, and how they tell the harness they are stuck. This is roadmap item
 [H4](../ROADMAP.md#h4--unhobble-prompts-and-agent-signals). Prompts, skills and builder profiles change behaviour,
-so a change to them is tier 3 and needs a behaviour eval.
+so a change to them is tier 3 and needs a behaviour eval. The builder is the GitHub Copilot coding agent today; Antigravity ([enterprise controls](https://docs.cloud.google.com/gemini/enterprise/docs/ai-developer-tools-settings)) is a candidate builder (D-23, proposed; residency Q36).
 
 The principles come from [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/) (claude.dev, Dec 2026). They are
 model-agnostic. The live before/after comparison for this repo waits on the live
