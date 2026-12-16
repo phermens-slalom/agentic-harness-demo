@@ -75,7 +75,9 @@ never depends on the implementation plane. The diagram is adapted from [Control 
                  └────────────────────────────────────────────┘
 
  Pillars: governance · observability · auditability and accountability
- Status:  Declare and Decide are built (against fakes); Record and Reconcile are proposed (CP2, CP5).
+ Status:  built (against fakes): policy/, the merge gate, tamper, capability and residency checks.
+          Proposed: the other stage gates (CP4), the inventory (CP3), the ledger (CP2), Reconcile (CP5)
+          and generated access policy (CP7).
 ```
 
 The delivery process is what a person moves through. The control plane, and the harness inside it, checks each
