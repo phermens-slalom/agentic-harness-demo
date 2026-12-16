@@ -127,7 +127,7 @@ Recommended order, as parallel tracks. M0 (H0, G1 to G7) is done. H8 (neutral ex
    automation) needs CP3 and R8 (done). O2, O3 and W3 read the ledger (CP2), and O2 also reads the inventory (CP3). E4 is
    independent: it has no control-plane dependency and can go at any time. O1 (tracing only) is independent of the
    ledger.
-5. **Later, at P2:** R3 and R4 (the durable runtime and webhook ingress), unless the demo needs the harness hosted: if it
+5. **Later, at P2:** R3 and R4 (the durable runtime and webhook ingress), unless the demo needs the reference implementation hosted: if it
    does, move them back to P1 and say why here (`TODO(owner)`). R2 stays blocked on the user-token question (D-23
    suggests a way round it). D1's residency research can start now, since D-23's way round R2 depends on it;
    D1's code follows R2. The intake agent's authoring items I3 to I6 are P2.
