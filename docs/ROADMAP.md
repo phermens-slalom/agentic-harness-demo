@@ -168,8 +168,10 @@ Boundaries that hold for every CP item:
   trust or to demonstrate. This item creates a small sandbox on the Google platform with one neutral agent in it, so
   those items have something real to point at. It touches only `deployment/`, so it can run beside CP1.
 - **Done when:**
-  - [ ] Reviewed Terraform in `deployment/terraform/` describes a sandbox Google Cloud project in `australia-southeast2`
-        and the services the demo needs. The Terraform is written and reviewed in the PR. It is applied by a person with
+  - [ ] Reviewed Terraform in `deployment/terraform/` describes a sandbox Google Cloud project and the services the demo
+        needs. A project has no region of its own: every regional resource and service in it (the agent's runtime, any
+        dataset, bucket or log sink) is placed in `australia-southeast2`, and nothing uses `global` where a regional
+        option exists. The Terraform is written and reviewed in the PR. It is applied by a person with
         project access, never from CI with a personal token (Workload Identity Federation only).
   - [ ] One demo agent, the document-processing agent (it reads incoming documents, extracts fields and routes them for
         review), runs on Agent Runtime. It is registered in Agent Registry and sits behind Agent Gateway. It uses synthetic
@@ -190,7 +192,7 @@ Boundaries that hold for every CP item:
 Read docs/ROADMAP.md item CP0, decision D-21, docs/tech/CONTROL_PLANE.md ("Platform provides vs we build", "Regions" and
 "Agents built elsewhere"), docs/OPEN_QUESTIONS.md (Q37) and deployment/terraform/README.md.
 
-Write reviewed Terraform for a sandbox Google Cloud project in australia-southeast2 with one neutral demo agent, a
+Write reviewed Terraform for a sandbox Google Cloud project, with every regional resource in australia-southeast2, and one neutral demo agent, a
 document-processing agent that reads incoming documents, extracts fields and routes them for review. Put it on Agent
 Runtime, register it in Agent Registry, put it behind Agent Gateway, and turn on Cloud Audit Logs. Use synthetic
 documents. Do not edit anything outside deployment/ and docs. Put no secret in any file and use no personal token. Leave
@@ -500,6 +502,12 @@ Q39. Add the golden and adversarial evals. Update W1, the docs in the item, the 
         one onboarding issue for each such agent. It has the same limits as any automation (D-18): it only opens an issue,
         sets no model, phase, tier or approver, writes nothing to the platform, and keeps at most one issue open for each
         agent. Alert fields (the agent's registry name, ID and location) are allowlisted, size-capped and scanned first.
+  - [ ] "At most one open for each agent" needs a per-agent key. Today R8 deduplicates on the `automation:<name>` label
+        alone and compares the count with `max_open_issues`, so one open onboarding issue would block every other
+        agent's. This item adds an optional per-subject key to the automation port and `fire` (for example a second
+        label made from a short hash of the agent's registry ID, so it stays within GitHub's label limit), with tests
+        that an open issue for one agent does not block another, that a second issue for the same agent is skipped,
+        and that a failed lookup still skips rather than risk a duplicate. Automations without the key behave as today.
   - [ ] The issue asks for an inventory entry and names what it needs: the accountable owner, the risk tier and the allowed
         destinations. It never fills them in. The entry arrives as a normal PR, is tier 3 and is approved by people (CP3).
         Who the accountable owner may be is [Q41](OPEN_QUESTIONS.md), and who approves an inventory change is Q38: both stay `TODO(owner)`.
@@ -511,8 +519,9 @@ Q39. Add the golden and adversarial evals. Update W1, the docs in the item, the 
   - [ ] Docs updated: [Agents built elsewhere](tech/CONTROL_PLANE.md#agents-built-elsewhere) in `docs/tech/CONTROL_PLANE.md`
         and `docs/tech/AUTOMATIONS.md`. Whether Agent Registry can list agents made in the Gemini Enterprise app in
         `australia-southeast2` is Q37 and is not assumed.
-- **Can run beside:** CP9, CP6 and CP7, once CP3 and CP5 have merged. It adds one finding type and one automation entry, and
-  does not edit the gate or the generators. CP9 also edits `policy/automations.yaml`, so merge in turn.
+- **Can run beside:** CP9, CP6 and CP7, once CP3 and CP5 have merged. It adds one finding type, one automation entry and the
+  per-agent key, and does not edit the gate or the generators. CP9 also edits `policy/automations.yaml` and needs the same
+  key, so merge in turn: whichever lands first adds the key and the other reuses it.
 
 ```text
 Read docs/ROADMAP.md item CP8, decisions D-18 and D-20, items CP5 and R8, docs/tech/AUTOMATIONS.md,
@@ -520,7 +529,8 @@ docs/tech/CONTROL_PLANE.md ("Agents built elsewhere"), docs/OPEN_QUESTIONS.md (Q
 CP5.
 
 Add one finding to the reconciler: an agent in Agent Registry with no inventory entry. Write it to the ledger, and open one
-onboarding issue for it through a new disabled automation. The automation only opens an issue, with allowlisted,
+onboarding issue for it through a new disabled automation. Add a per-agent deduplication key to the automation port and
+fire, so one agent's open issue never blocks another's; automations without the key keep today's behaviour. The automation only opens an issue, with allowlisted,
 size-capped, guard-scanned fields, and never sets a model, phase, tier, approver or the owner. Do not create an inventory
 entry for the agent. Do not answer Q38, Q41 or Q37: leave TODO(owner) or TODO(platform_team). Add the golden and
 adversarial tasks. Do not weaken any gate, tier, threshold or approval. Update the docs in the item, the item status and
@@ -538,7 +548,8 @@ the work log.
         is due or past. It makes no platform call and no model call. Bad-date and missing-date fixtures prove it fails
         closed: an entry with no review date is listed as due, never skipped.
   - [ ] One new, disabled automation in `policy/automations.yaml`, with its template in `policy/automations/<name>.md`, opens
-        one review issue for each due agent, at most one open for each agent. It only opens an issue (D-18): it sets no
+        one review issue for each due agent, at most one open for each agent, using the per-agent key described in CP8
+        (whichever of CP8 and CP9 lands first adds it). It only opens an issue (D-18): it sets no
         model, phase, tier or approver, changes no access and writes nothing to the platform. Fields are allowlisted,
         size-capped and scanned.
   - [ ] The issue shows the agent's declared hosts, tools and models and its declared budget, and asks the accountable owner
@@ -550,14 +561,15 @@ the work log.
         `policy/` change, so it needs them.
   - [ ] Docs updated, including `docs/tech/AUTOMATIONS.md`.
 - **Can run beside:** CP8, CP4, CP5, CP6 and CP7, once CP3 has merged. It adds one check and one automation entry. CP8 also
-  edits `policy/automations.yaml`, so merge in turn.
+  edits `policy/automations.yaml` and the automation port, so merge in turn.
 
 ```text
 Read docs/ROADMAP.md item CP9, decisions D-18 and D-20, item R8, docs/tech/AUTOMATIONS.md, docs/OPEN_QUESTIONS.md (Q38 and
 Q41) and the inventory from CP3.
 
 Add a deterministic check that lists the agents whose access review date is due, and a new disabled automation that opens
-one review issue for each. The automation only opens an issue: it never sets a model, phase, tier or approver and never
+one review issue for each, at most one open per agent (reuse CP8's per-agent key, or add it as CP8 describes if CP9 lands
+first). The automation only opens an issue: it never sets a model, phase, tier or approver and never
 changes access or the platform. Keep fields allowlisted, size-capped and guard-scanned. An entry with no review date counts
 as due. Do not invent an owner or a review cadence: leave TODO(owner) and refer to Q41. Add the golden and adversarial
 tasks. Do not weaken any gate, tier, threshold or approval. Update the docs in the item, the item status and the work log.
