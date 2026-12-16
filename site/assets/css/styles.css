@@ -116,8 +116,8 @@ section.tight .link-card p { margin: 6px 0 0; font-size: 15px; }
 section.tight .pillars { margin-top: 0; }
 section.tight .pillars .card { padding: 22px; }
 section.tight .pillars .icon { margin-bottom: 12px; }
-.layers { margin: 0 auto; max-width: 780px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
-.layers img { display: block; width: 100%; height: auto; }
+.layer-diagram { margin: 0 auto; max-width: 780px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+.layer-diagram img { display: block; width: 100%; height: auto; }
 .teaser { text-align: center; color: var(--muted); font-size: 17px; margin: 20px 0 0; }
 .built th { font-weight: 600; width: 50%; }
 .built th, .built td { padding: 9px 16px; }
@@ -130,6 +130,7 @@ section.alt { background: var(--surface); border-block: 1px solid var(--line); }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--indigo); margin-bottom: 14px; }
 .eyebrow::before { content: ""; width: 22px; height: 3px; border-radius: 3px; background: var(--grad); }
 h2 { font-size: clamp(30px, 4vw, 46px); font-weight: 800; letter-spacing: -0.03em; max-width: 20em; }
+.section-head h1 { font-size: clamp(30px, 4vw, 46px); font-weight: 800; letter-spacing: -0.03em; max-width: 20em; }
 .lede { font-size: 19px; color: var(--muted); max-width: 44em; margin-top: 16px; }
 .section-head { margin-bottom: 44px; }
 h3 { font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
