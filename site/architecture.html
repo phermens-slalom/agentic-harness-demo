@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Architecture · Agent Control Plane</title>
-<meta name="description" content="How the control plane and Google's platform fit together. Placeholder page for now.">
+<meta name="description" content="How the control plane’s code is laid out today: what each layer holds, the issue-to-merge loop, the C4 views (context, containers, components), the generated agent repo and the tech stack.">
 <meta property="og:title" content="Architecture · Agent Control Plane">
-<meta property="og:description" content="How the control plane and Google's platform fit together. Placeholder page for now.">
+<meta property="og:description" content="How the control plane’s code is laid out today: what each layer holds, the issue-to-merge loop, the C4 views (context, containers, components), the generated agent repo and the tech stack.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#f8faff">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
@@ -15,6 +15,15 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+
+<!-- Icon sprite (stroke icons, 24px grid) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-gate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V10a8 8 0 0 1 16 0v11M2.5 21h19M9 21v-6h6v6"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/></symbol>
+    <symbol id="i-term" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5M13 15h4"/></symbol>
+  </defs>
+</svg>
 
 <header class="nav">
   <div class="wrap">
@@ -37,7 +46,237 @@
 </header>
 
 <main id="main">
-<section><div class="wrap"><div class="section-head"><div class="eyebrow">Coming soon</div><h2>Architecture</h2><p>This content is moving here. For now, read <a href="how.html#architecture">the architecture section on How it works</a>.</p></div></div></section>
+
+<div class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html">Home</a> / Architecture</div>
+    <div class="eyebrow">Architecture</div>
+    <h1>The code, layer by layer</h1>
+    <p class="lede">How today’s code is laid out, from the layers down to the nodes and adapters. The three layers and their contract are on <a href="how.html#control-plane">How it works</a>. Today the folder <code>app/harness/</code> holds both the control plane and the reference implementation. CP1 separates them and reorganises the folders where it helps.</p>
+    <nav class="page-toc" aria-label="On this page"><a href="#layers">What each layer holds</a> <a href="#loop">Issue-to-merge loop</a> <a href="#architecture">C4 views, generated agent, tech stack</a></nav>
+  </div>
+</div>
+
+<!-- ================= LAYERS ================= -->
+<section id="layers">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Layers</div>
+      <h2>What each layer holds</h2>
+      <p class="lede">The control plane never depends on the reference implementation. The split is proposed (D-20); this is where today’s code sits.</p>
+    </div>
+    <div class="table-scroll reveal"><table class="mini">
+      <thead><tr><th scope="col">Layer</th><th scope="col">What it holds today</th><th scope="col">What it will hold</th><th scope="col">Depends on</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Control plane</th><td><code>policy/</code> (the declared source of truth), policy validation, the merge gate, the tamper and capability detectors, residency checks, RACI and risk tiers, the advisory scorers</td><td>The evidence ledger (CP2), the agent inventory (CP3), the stage-gate engine (CP4), the reconciler (CP5), platform evidence ingestion (CP6), generated gateway and access policy (CP7), governance metrics (O2)</td><td>Only its own code, <code>policy/</code> and Google’s platform. <strong>Never</strong> the reference implementation.</td></tr>
+        <tr><th scope="row">Reference implementation</th><td>The bootstrap CLI, <code>agent-template/</code>, the issue-to-merge workflow, the triage, plan and review ADK agents, the builder adapters (Copilot, sandbox stub), automations</td><td>The intake agent (M9), Antigravity as a builder (D-23), a multi-agent template (DP4)</td><td>The control plane, through the contract below</td></tr>
+      </tbody></table></div>
+
+
+    <h3 style="margin:40px 0 0">Where today’s code sits</h3>
+    <div class="table-scroll reveal" style="margin-top:16px"><table class="mini">
+      <thead><tr><th scope="col">Today</th><th scope="col">Layer</th><th scope="col">Notes</th></tr></thead>
+      <tbody>
+        <tr><td><code>policy/</code>, <code>policy.py</code>, <code>policy_validation/</code></td><td>Control plane</td><td>Declare</td></tr>
+        <tr><td>The merge gate, tamper, capability and diff checks, residency, skills</td><td>Control plane</td><td>Decide</td></tr>
+        <tr><td><code>scorers.py</code>, <code>evals/scorers/</code></td><td>Control plane</td><td>Advisory only, off the decision path (D-19)</td></tr>
+        <tr><td>The input guard</td><td>Control plane</td><td>A Decide check run inside the workflow; the scanners are adapters behind <code>InputScanner</code></td></tr>
+        <tr><td><code>models.py</code>, <code>ports.py</code></td><td>The contract</td><td>Shared types and ports</td></tr>
+        <tr><td>The workflow, repo context, adapters, bootstrap, automations, <code>agent-template/</code></td><td>Reference implementation</td><td>Automations stay the one way Reconcile raises work (D-18)</td></tr>
+        <tr><td><code>evals/</code>, <code>tests/</code></td><td>Both layers</td><td>They prove both layers behave</td></tr>
+      </tbody></table></div>
+    <p class="src">Source: <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/CONTROL_PLANE.md">docs/tech/CONTROL_PLANE.md</a>.</p>
+  </div>
+</section>
+
+<!-- ================= LOOP ================= -->
+<section id="loop" class="alt">
+  <div class="wrap">
+    <div class="loop reveal">
+      <h3>Inside build and verify: the issue-to-merge loop</h3>
+      <p style="color:var(--muted);margin:6px 0 0">This loop is the reference implementation’s way to build an agent. A GitHub issue with an <code>agent:*</code> label goes in. A decision comes out. Issues without a label are ignored. A person raises the issue, or an automation does: a schedule or an alert can open an issue with an <code>agent:*</code> label and nothing more, and it gets no extra trust (dry-run only until the real GitHub client, R2).</p>
+      <div class="flow" role="list">
+        <div class="step det" role="listitem"><b>Route</b><span>Label picks the workflow</span></div>
+        <div class="step det" role="listitem"><b>Input guard</b><span>Model Armor and Sunglasses scan untrusted text</span></div>
+        <div class="step ai" role="listitem"><b>Triage</b><span>Gemini via ADK sizes the issue</span></div>
+        <div class="step hum" role="listitem"><b>Plan + approval</b><span>Plan written; a person approves by rule</span></div>
+        <div class="step ai" role="listitem"><b>Build</b><span>Copilot opens a PR; up to 4 rounds</span></div>
+        <div class="step det" role="listitem"><b>Checks</b><span>Six required checks</span></div>
+        <div class="step ai" role="listitem"><b>Review</b><span>Reviewer applies the checklist</span></div>
+        <div class="step det" role="listitem"><b>Merge gate</b><span>Plain code returns a decision</span></div>
+        <div class="step hum" role="listitem"><b>People</b><span>Named approvers sign off</span></div>
+      </div>
+      <div class="flow-legend">
+        <span><i class="dot det"></i>Deterministic code</span>
+        <span><i class="dot ai"></i>AI (Gemini via ADK, or Copilot)</span>
+        <span><i class="dot hum"></i>Human decision</span>
+      </div>
+      <p class="src">The loop stops and escalates at <strong>4 build rounds</strong> or <strong>400,000 tokens</strong> (<code>policy/routing.yaml</code>). Today it runs against fakes; the real GitHub client is blocked (see <a href="roadmap.html#status">status</a>). Review findings and PR comments are scanned too. Source: <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/ARCHITECTURE.md">docs/ARCHITECTURE.md</a>, <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/EXAMPLES.md">docs/EXAMPLES.md</a> (example 12).</p>
+    </div>
+  </div>
+</section>
+  </div>
+</section>
+
+<!-- ================= C4 VIEWS, GENERATED AGENT, TECH STACK ================= -->
+<section id="architecture">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">C4 views</div>
+      <h2>Today’s code, in three levels, and what it generates</h2>
+      <p class="lede">Context, containers, components, one folder per container, in the style of the C4 model; then the generated agent repo and the tech stack. Every part carries one of the four status labels (<span class="chip w">built</span> <span class="chip s">against fakes</span> <span class="chip p">proposed</span> <span class="chip g">platform-provided</span>), plus a few words saying why. The <a href="gate.html">merge gate</a> has its own page.</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Architecture views">
+      <button class="tab" role="tab" id="t-c1" aria-controls="p-c1" aria-selected="true">C1 · Context</button>
+      <button class="tab" role="tab" id="t-c2" aria-controls="p-c2" aria-selected="false" tabindex="-1">C2 · Containers</button>
+      <button class="tab" role="tab" id="t-c3" aria-controls="p-c3" aria-selected="false" tabindex="-1">C3 · Components</button>
+      <button class="tab" role="tab" id="t-tpl" aria-controls="p-tpl" aria-selected="false" tabindex="-1">Generated agent</button>
+      <button class="tab" role="tab" id="t-tech" aria-controls="p-tech" aria-selected="false" tabindex="-1">Tech stack</button>
+    </div>
+
+    <!-- C1 -->
+    <div class="panel" role="tabpanel" id="p-c1" aria-labelledby="t-c1">
+      <p class="lede">Who and what this repo’s code deals with. It has no database, no web server and no queue today: it is a library and a command-line tool.</p>
+      <div class="c1">
+        <div class="col">
+          <div class="node"><b>Application team</b><small>Fills in the spec, raises issues with an <code>agent:*</code> label, approves PRs</small></div>
+          <div class="node"><b>Requesters</b><small>Anyone with repository access can raise an <code>AgentRequest</code> issue. The code only drafts from it.</small><span class="chip w">built · offline only (I1)</span></div>
+          <div class="node"><b>AI governance</b><small>Approves agent PRs; owns the template and checklist</small></div>
+          <div class="node"><b>Security · platform · product owner · architecture</b><small>Approve the PRs that touch their files. The gate names them.</small></div>
+        </div>
+        <div>
+          <div class="core"><b>Agent Control Plane (this repo)</b><p>Decides whether a change can merge and who must approve it</p></div>
+          <div class="arrow" style="margin-top:12px">▲ policy files (YAML), changed only by reviewed PRs</div>
+        </div>
+        <div class="col">
+          <div class="node"><b>GitHub</b><small>Issues, PRs, checks, Copilot cloud agent (called the coding agent in older docs). Only a fake client exists.</small><span class="chip s">against fakes · real client blocked (R2)</span></div>
+          <div class="node"><b>Google Cloud · Gemini Enterprise Agent Platform</b><small>Gemini for triage, planning and review, in allowed regions (formerly Vertex AI). Model Armor screens inputs (Melbourne only). Agent Identity, Agent Registry and Agent Gateway are not used yet (CP7).</small><span class="chip s">against fakes</span></div>
+          <div class="node"><b>Generated agent repos</b><small>Output of <code>agentic-bootstrap new</code></small><span class="chip w">built</span></div>
+          <div class="node"><b><code>workload-infrastructure</code> repo</b><small>Illustrative name; actual layout to be validated (Q12)</small><span class="chip p">proposed · plan only</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C2 -->
+    <div class="panel" role="tabpanel" id="p-c2" aria-labelledby="t-c2" hidden>
+      <p class="lede">The main parts, one per top-level folder.</p>
+      <div class="c2">
+        <div class="node big"><code>app/harness/</code><small>The Python package with all the logic. The folder keeps its name for now; CP1 reorganises it where it helps: workflow, nodes, adapters, bootstrap CLI. Python, Pydantic, PyYAML, optional ADK, Sunglasses and Model Armor.</small><span class="chip w">built</span></div>
+        <div class="node big"><code>policy/</code><small>The rules, as data: stages, roles, tiers, routing, regions, checklist, guard, allowlists, skills lock. Strict schemas check every file.</small><span class="chip w">built · several TODOs need owners</span></div>
+        <div class="node"><code>evals/</code><small>Golden and adversarial tasks, request-parsing cases and the runner</small><span class="chip w">built · dry run</span></div>
+        <div class="node"><code>agent-template/</code><small>The starting repo for one agent</small><span class="chip w">built</span></div>
+        <div class="node"><code>tests/</code><small>pytest, unittest and Hypothesis property tests</small><span class="chip w">built</span></div>
+        <div class="node"><code>.github/workflows/</code><small>CI for this repo: lint, format, spelling, types, tests, evals, Gitleaks, zizmor</small><span class="chip w">built</span></div>
+        <div class="node"><code>scripts/</code><small>End-to-end script with shell and PowerShell wrappers</small><span class="chip w">built</span></div>
+        <div class="node"><code>.github/ISSUE_TEMPLATE/</code><small>The <code>AgentRequest</code> issue form</small><span class="chip s">against fakes · nothing reads it live (I7)</span></div>
+        <div class="node"><code>sandbox/</code><small>Optional builder container (Docker, shell)</small><span class="chip p">proposed · stub only</span></div>
+        <div class="node"><code>deployment/terraform/</code><small>Notes on how the control plane should be hosted. No Terraform files.</small><span class="chip p">proposed · notes only</span></div>
+        <div class="node"><code>skills/</code> · <code>docs/</code><small>Skills guidance and the documentation plus roadmap</small><span class="chip w">built</span></div>
+      </div>
+      <div class="links">
+        <div><code>app/harness/</code> <strong>reads</strong> <code>policy/</code> on start and checks every file against a strict schema.</div>
+        <div><code>app/harness/</code> <strong>renders</strong> <code>agent-template/</code> when you run <code>agentic-bootstrap new</code>.</div>
+        <div><code>evals/</code> <strong>runs</strong> the workflow and gate on saved tasks and scores the outcomes.</div>
+        <div><code>tests/</code> and <code>evals/</code> both guard <code>policy/</code> and <code>app/harness/nodes/</code>: a change there needs an eval.</div>
+        <div><code>tests/</code> also fail on a broken docs link and on a broken or third-party-loading site.</div>
+      </div>
+    </div>
+
+    <!-- C3 -->
+    <div class="panel" role="tabpanel" id="p-c3" aria-labelledby="t-c3" hidden>
+      <p class="lede">Inside <code>app/harness/</code>. Ports are the slots; adapters are the real parts that plug into them; nodes are plain code and never call an LLM.</p>
+      <div class="c3">
+        <div class="card">
+          <h4><span class="icon mi" style="width:34px;height:34px;margin:0;border-radius:10px"><svg style="width:18px;height:18px" aria-hidden="true"><use href="#i-gate"/></svg></span>Nodes (no LLM)</h4>
+          <ul>
+            <li><code>merge_gate.py</code> applies the eight rules and returns decision, tier, reason, approvers <span class="chip s">against fakes · enforced once R1 lands</span></li>
+            <li><code>tamper_check.py</code> deleted tests, added skips, fewer asserts, edited baselines or thresholds <span class="chip w">built</span></li>
+            <li><code>capability_check.py</code> new models, hosts, regions, stores, dependencies, tool links <span class="chip w">built</span></li>
+            <li><code>input_guard.py</code> scans untrusted text; <code>shadow</code> or <code>enforce</code> <span class="chip s">against fakes</span></li>
+            <li><code>repo_context.py</code> read-only, capped, guard-scanned context <span class="chip w">built</span></li>
+            <li><code>diff_parse.py</code> reads a unified diff safely by hunk counts <span class="chip w">built</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="icon" style="width:34px;height:34px;margin:0;border-radius:10px"><svg style="width:18px;height:18px" aria-hidden="true"><use href="#i-plug"/></svg></span>Core and adapters</h4>
+          <ul>
+            <li><code>workflow.py</code> <code>IssueToMerge</code>: runs the loop, records a trace, escalates on any adapter or residency error <span class="chip s">against fakes</span></li>
+            <li><code>ports.py</code> <code>Triager</code>, <code>Planner</code>, <code>Builder</code>, <code>Reviewer</code>, <code>HumanGate</code>, <code>InputScanner</code>, <code>GitHubPort</code>, <code>RequesterAccess</code> <span class="chip s">against fakes</span></li>
+            <li><code>adk_agents.py</code> triage, plan, review on ADK with Pydantic output schemas; one retry, then escalate <span class="chip s">against fakes</span></li>
+            <li><code>copilot_builder.py</code> assigns to Copilot, feeds back checks <span class="chip s">against fakes · no real client</span></li>
+            <li><code>sunglasses_scanner.py</code> the Sunglasses scanner behind <code>InputScanner</code> <span class="chip w">built</span></li>
+            <li><code>model_armor_scanner.py</code> the Model Armor scanner behind <code>InputScanner</code>; regional endpoint, template from config <span class="chip s">against fakes · fixture only</span></li>
+            <li><code>composite_scanner.py</code> runs several scanners; blocked if any blocks, and a scanner error counts as a block <span class="chip w">built</span></li>
+            <li><code>sandbox_builder.py</code> <span class="chip p">proposed · stub</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="icon cy" style="width:34px;height:34px;margin:0;border-radius:10px"><svg style="width:18px;height:18px" aria-hidden="true"><use href="#i-term"/></svg></span>Policy loading and bootstrap</h4>
+          <ul>
+            <li><code>policy.py</code>, <code>policy_validation/</code> strict Pydantic schemas plus cross-file checks <span class="chip w">built</span></li>
+            <li><code>golden.py</code> checks all 13 steps are covered and each row has one accountable owner <span class="chip w">built</span></li>
+            <li><code>residency.py</code> allowed locations only; fails closed <span class="chip w">built</span></li>
+            <li><code>skills.py</code> loads a skill only if pinned by commit and file fingerprint <span class="chip w">built · lock is empty</span></li>
+            <li><code>bootstrap/</code> <code>new</code> · <code>check</code> · <code>plan</code> <span class="chip w">built · stages 1–2</span> <span class="chip p">proposed · stage 3 is plan only</span></li>
+            <li><code>bootstrap/agent_request.py</code> turns an <code>AgentRequest</code> issue into an untrusted draft (brief, review-only spec, missing fields). Needs a trusted access lookup; calls no model; grants nothing <span class="chip w">built · offline (I1)</span></li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Template -->
+    <div class="panel" role="tabpanel" id="p-tpl" aria-labelledby="t-tpl" hidden>
+      <p class="lede">What <code>agentic-bootstrap new</code> hands each team: the same safe starting point, so every agent begins identically. The sample content is placeholder data; H8 replaces it with the document-processing scenario.</p>
+      <div class="grid g2">
+        <pre class="tree"><span class="c"># a generated agent repo</span>
+agent repo
+├─ agent/          agent.py (ADK root agent) · prompts.py
+│                  tools.py (read-only) · config.py
+│                  telemetry.py (redacted diagnostics)
+│                  skills/ (one pinned skill) · data/
+├─ tests/          unit tests (no cloud) · eval/ starter cases
+├─ evals/          golden_set · thresholds · baseline · holdout
+├─ docs/           mission-brief · runbook
+│                  copilot-agent-environment
+├─ .github/        CODEOWNERS · copilot-instructions.md
+│                  agents/agent-builder.agent.md
+│                  workflows/ agent-checks · copilot-setup-steps
+│                             preflight.py · coverage.py · eval_gate.py
+├─ AGENTS.md       rules for the coding agent
+└─ pyproject.toml · agents-cli-manifest.yaml</pre>
+        <div class="grid" style="gap:14px">
+          <div class="node"><b><code>tools.py</code>: read-only by design</b><small><code>get_service_history</code> and <code>estimate_repair</code> on sample data. No write tools exist: it can read, not book or pay.</small></div>
+          <div class="node"><b><code>telemetry.py</code>: logs the shape, not the content</b><small>Tool name, outcome and timing. Never prompts or arguments.</small></div>
+          <div class="node"><b><code>agent-checks.yml</code>: ten jobs</b><small>A preflight job runs first, then <code>lint</code>, <code>tests</code>, <code>coverage</code>, <code>quality</code>, <code>evals_no_regression</code>, <code>secret_scan</code>, <code>codeql</code>, <code>dependency_review</code> and <code>zizmor</code>. Coverage enforces the 80% starter mark. Only <code>evals_no_regression</code> can get cloud identity. It is a <span class="chip p">proposed · stub</span> that fails until wired (E3).</small></div>
+          <div class="node"><b><code>preflight.py</code>: a tripwire, not a sandbox</b><small>Runs from the trusted base revision and inspects the candidate checkout without running it: rejects symbolic links, parses files, scans text and runs the policy check. <span class="chip w">built</span></small></div>
+          <div class="node"><b><code>eval_gate.py</code>: written, not wired</b><small>Compares live eval results with the approved baseline and fails closed. Nothing runs it until live evals are set up (E3, Q18). <span class="chip p">proposed · not wired</span></small></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tech -->
+    <div class="panel" role="tabpanel" id="p-tech" aria-labelledby="t-tech" hidden>
+      <div class="table-scroll"><table class="mini">
+        <thead><tr><th>Area</th><th>What is used</th></tr></thead>
+        <tbody>
+          <tr><td>Language</td><td>Python <code>&gt;=3.11,&lt;3.14</code>. Local default 3.13. CI tests 3.11, 3.12 and 3.13.</td></tr>
+          <tr><td>Packaging</td><td><code>setuptools</code> (build), <code>uv</code> (installs and lock file), console script <code>agentic-bootstrap</code></td></tr>
+          <tr><td>Runtime packages</td><td><code>pyyaml&gt;=6.0</code>, <code>pydantic&gt;=2.12,&lt;3</code></td></tr>
+          <tr><td>Optional packages</td><td><code>google-adk&gt;=2.12,&lt;3</code> (extra <code>adk</code>), <code>sunglasses==0.6.20</code> (extra <code>guard</code>), <code>google-cloud-modelarmor==0.7.5</code> (extra <code>armor</code>)</td></tr>
+          <tr><td>Dev packages</td><td><code>pytest</code>, <code>hypothesis</code>, <code>ruff</code>, <code>ty</code>, <code>codespell</code></td></tr>
+          <tr><td>Agent framework</td><td>Google ADK only</td></tr>
+          <tr><td>Models</td><td>Gemini through Gemini Enterprise Agent Platform, formerly Vertex AI (AI Studio keys for local use only)</td></tr>
+          <tr><td>Builder</td><td>GitHub Copilot coding agent (default); Cloud Run sandbox is an optional stub. Antigravity is a candidate (D-23, proposed)</td></tr>
+          <tr><td>CI</td><td>GitHub Actions: lint, format check, spelling, type check, tests (including docs-link and site checks), dry-run evals, Gitleaks, CodeQL, dependency review, zizmor</td></tr>
+          <tr><td>Config</td><td>YAML in <code>policy/</code>, validated by Pydantic v2 (<code>strict=True</code>, <code>extra="forbid"</code>)</td></tr>
+          <tr><td>Infrastructure</td><td>Terraform; <code>workload-infrastructure</code> and <code>platform.tf</code> are illustrative names, to be validated</td></tr>
+        </tbody></table></div>
+    </div>
+  </div>
+</section>
+
 </main>
 
 <footer>

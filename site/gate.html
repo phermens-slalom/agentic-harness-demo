@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The merge gate · Agent Control Plane</title>
-<meta name="description" content="The deterministic merge gate that decides whether an agent change can merge. Placeholder page for now.">
+<meta name="description" content="The deterministic merge gate that decides whether an agent change can merge and who must approve it: eight rules in order, risk tiers from file paths, and phases. Plain code, no LLM. Against fakes: enforced once R1 lands.">
 <meta property="og:title" content="The merge gate · Agent Control Plane">
-<meta property="og:description" content="The deterministic merge gate that decides whether an agent change can merge. Placeholder page for now.">
+<meta property="og:description" content="The deterministic merge gate that decides whether an agent change can merge and who must approve it: eight rules in order, risk tiers from file paths, and phases. Plain code, no LLM. Against fakes: enforced once R1 lands.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#f8faff">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
@@ -37,7 +37,107 @@
 </header>
 
 <main id="main">
-<section><div class="wrap"><div class="section-head"><div class="eyebrow">Coming soon</div><h2>The merge gate</h2><p>This content is moving here. For now, read <a href="how.html#gate">the merge gate on How it works</a>.</p></div></div></section>
+
+<div class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html">Home</a> / The merge gate</div>
+    <div class="eyebrow">The merge gate</div>
+    <h1>Eight rules, in order. No opinions, no LLM.</h1>
+    <p class="lede">The merge gate is the control plane’s first and best-tested decision: whether a change can merge, and who must approve it. It reads paths, diffs and check results, never a model’s opinion. People stay accountable: the gate only decides what needs a person.</p>
+    <p style="margin:14px 0 0"><span class="chip s">against fakes</span> <strong>Logic built and tested; enforced once R1 lands.</strong> R1 publishes the gate’s decision as a required check on real pull requests (D-03). Until then it runs only against scripted GitHub and builder stand-ins.</p>
+    <nav class="page-toc" aria-label="On this page"><a href="#replay">Replay</a> <a href="#rules">The eight rules</a> <a href="#tiers">Risk tiers</a> <a href="#phases">Phases</a></nav>
+  </div>
+</div>
+
+<!-- ================= REPLAY ================= -->
+<section id="replay">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Replay</div>
+      <h2>Pick a scenario, see what the gate answers</h2>
+      <p class="lede">Choose one of sixteen scenarios. Each result is a documented output of the real code (a replay, not a reimplementation).</p>
+    </div>
+
+    <div class="sim reveal">
+      <div class="scenarios" id="scenarios" role="group" aria-label="Scenarios"></div>
+      <div class="console" aria-live="polite">
+        <div class="bar"><i></i><i></i><i></i><span>merge_gate.decide()</span></div>
+        <div class="out" id="sim-out"></div>
+        <ol class="ladder" id="sim-ladder" aria-label="Gate rules in order"></ol>
+        <div class="foot" id="sim-foot"></div>
+      </div>
+    </div>
+
+    <div class="cast" aria-label="The cast" style="max-width:760px;margin:56px auto 0">
+      <figure><img src="assets/img/character-builder.svg" width="220" height="264" alt="Builder agent" loading="lazy"><figcaption>Builder<br>GitHub Copilot coding agent by default</figcaption></figure>
+      <figure><img src="assets/img/character-reviewer.svg" width="220" height="264" alt="Reviewer agent" loading="lazy"><figcaption>Reviewer<br>ADK agent + checklist</figcaption></figure>
+      <figure><img src="assets/img/character-gate.svg" width="260" height="264" alt="Merge gate" loading="lazy"><figcaption>Merge gate<br>plain code</figcaption></figure>
+      <figure><img src="assets/img/character-human.svg" width="200" height="264" alt="Approver" loading="lazy"><figcaption>People<br>accountable</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RULES ================= -->
+<section id="rules" class="alt">
+  <div class="wrap">
+    <h3 style="margin:0 0 6px">The gate’s rule order</h3>
+    <ol class="gate-rules">
+      <li>Over 400 changed lines <span class="res r-rej">reject_to_planning</span></li>
+      <li>A required check failed or is missing <span class="res r-esc">escalated</span></li>
+      <li>CI is not green <span class="res r-esc">escalated</span></li>
+      <li>Tampering found in the diff <span class="res r-esc">escalated</span></li>
+      <li>Reviewer is the builder (lockout) <span class="res r-esc">escalated</span></li>
+      <li>Reviewer did not approve <span class="res r-hum">human_approval</span></li>
+      <li>Tier allows auto-merge and no new capability found <span class="res r-auto">auto_merge</span></li>
+      <li>Otherwise, naming the approvers <span class="res r-hum">human_approval</span></li>
+    </ol>
+    <p class="src">New capabilities add approvers to the result and never turn a decision into a block.</p>
+  </div>
+</section>
+
+<!-- ================= TIERS AND PHASES ================= -->
+<section id="tiers">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Risk tiers and phases</div>
+      <h2>Risk is derived from file paths</h2>
+      <p class="lede">The first matching rule wins per file and the highest tier across changed files decides the PR. Approvers are the base roles plus whatever the matching rules add.</p>
+    </div>
+    <div class="tiers reveal">
+      <div class="tier" style="--c:var(--mint)"><div class="t">TIER 1 · LOW</div><h3>Tests and docs</h3><ul><li>Plain test modules, <code>docs/**</code>, README</li><li>PRs over 150 lines are bumped to tier 2</li></ul><div class="a">May auto-merge at phase 3 or 4, never at phase 1</div></div>
+      <div class="tier" style="--c:var(--amber)"><div class="t">TIER 2 · DEFAULT</div><h3>Everything else</h3><ul><li>Application code</li><li><code>conftest.py</code> and dependency manifests (supply-chain risk)</li></ul><div class="a">Always needs named approvers</div></div>
+      <div class="tier" style="--c:var(--coral)"><div class="t">TIER 3 · HIGH</div><h3>Controls and sensitive areas</h3><ul><li>Workflows, CODEOWNERS, <code>policy/**</code>, skills, prompts, eval thresholds</li><li>Terraform, IAM, <code>prod</code>, payments, auth, PII and other sensitive domains</li><li><code>AGENTS.md</code> and other agent steering files</li></ul><div class="a">Never auto-merges</div></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:20px">
+      <div class="card reveal">
+        <h3>Who must approve</h3>
+        <p>Every agent PR needs <span class="role">app_team</span> and <span class="role">ai_governance</span>. Paths add more:</p>
+        <div class="table-scroll"><table class="mini" style="margin-top:6px">
+          <thead><tr><th>Change touches</th><th>Adds</th></tr></thead>
+          <tbody>
+            <tr><td>Gate controls (<code>policy/**</code>, workflows, skills, prompts)</td><td><span class="role">ai_governance</span> <span class="role">security</span></td></tr>
+            <tr><td>Terraform (<code>*.tf</code>)</td><td><span class="role">platform_team</span></td></tr>
+            <tr><td>IAM config, sensitive domains, <code>AGENTS.md</code></td><td><span class="role">security</span></td></tr>
+            <tr><td>Production paths</td><td><span class="role">product_owner</span> <span class="role">architecture</span></td></tr>
+          </tbody></table></div>
+      </div>
+      <div class="card reveal" id="phases">
+        <h3>Phases: how much the gate trusts itself</h3>
+        <table class="mini" style="margin-top:12px">
+          <thead><tr><th>Phase</th><th>Plan approval</th><th>Auto-merge</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1</strong> (the shipped policy)</td><td>Always</td><td>None</td></tr>
+            <tr><td>2</td><td>Always</td><td>None</td></tr>
+            <tr><td>3 and 4</td><td>Tier 2 and up</td><td>Tier 1 only</td></tr>
+          </tbody></table>
+        <p style="margin-top:14px;font-size:15px;color:var(--muted)">The shipped policy is phase 1: a person reviews every agent PR. The criteria for moving up are still an open question (Q10, draft O3).</p>
+      </div>
+    </div>
+    <p class="src">Source: <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/policy/risk_tiers.yaml">policy/risk_tiers.yaml</a>, <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/EXAMPLES.md">docs/EXAMPLES.md</a>, <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/GLOSSARY.md">docs/GLOSSARY.md</a>.</p>
+  </div>
+</section>
+
 </main>
 
 <footer>
