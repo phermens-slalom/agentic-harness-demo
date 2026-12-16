@@ -20,7 +20,7 @@ Sections: [Acronyms](#acronyms) · [Teams and roles](#teams-and-roles) ·
 
 | Term | Means | Plain English |
 |---|---|---|
-| **A2A** | Agent2Agent protocol | A standard way for one AI agent to talk to another. Not used by the harness. The roadmap says to wait until it is really needed. |
+| **A2A** | Agent2Agent protocol | A standard way for one AI agent to talk to another. Not used by this repo. The roadmap says to wait until it is really needed. |
 | **ADK** | Google Agent Development Kit | The one agent framework allowed in this repo. It is the toolkit that builds the AI agents. |
 | **AGENTS.md** | A file name | A short instruction sheet for a coding agent. It lists the commands, rules and boundaries for a repo. |
 | **AI governance team** | A generic role name | Reviews agent work against the review checklist. |
@@ -66,8 +66,8 @@ Other team words you will see:
 
 | Term | Plain English |
 |---|---|
-| **Agent teams / app teams** | The teams that build agents using this harness. |
-| **platform team ingress route** | The network path for GitHub events to reach the harness. Not yet agreed. |
+| **Agent teams / app teams** | The teams that build agents using the reference implementation. |
+| **platform team ingress route** | The network path for GitHub events to reach this repo. Not yet agreed. |
 | **security team** | Named in the roadmap as the owner of several security decisions. TODO: UNCONFIRMED whether this is the same group as the `security` role. |
 
 ---
@@ -76,17 +76,18 @@ Other team words you will see:
 
 | Term | Plain English |
 |---|---|
-| **Agent** | An AI program that can use tools and make choices. The harness has agents that plan and review. The generated agent repos hold the agents that the app teams build. |
+| **Agent** | An AI program that can use tools and make choices. This repo has agents that plan and review. The generated agent repos hold the agents that the app teams build. |
+| **Agent Control Plane** | This project: a governance control plane for AI agents on Gemini Enterprise Agent Platform. It declares the rules as code, decides with plain code, records the evidence and reconciles what is live against what was approved. |
 | **Agent inventory** | Planned (CP3). One reviewed record per agent: its accountable owner, RACI, risk tier, lane, data classification, allowed models, hosts and tools, eval baseline and region. |
-| **AgentRequest** | A GitHub issue, raised with the issue form, that asks for a new agent. The harness turns it into an untrusted draft (a Mission Brief, a review-only spec and a list of missing fields). A draft grants nothing. |
+| **AgentRequest** | A GitHub issue, raised with the issue form, that asks for a new agent. This repo turns it into an untrusted draft (a Mission Brief, a review-only spec and a list of missing fields). A draft grants nothing. |
 | **Allowed regions** | `australia-southeast1` (Sydney) and `australia-southeast2` (Melbourne), listed in [`policy/residency.yaml`](../policy/residency.yaml). |
 | **Baseline** | The last accepted eval results. A new PR may not do worse than it. |
 | **Build stage / Verify stage** | Build: an agent writes the change. Verify: checks and a review decide if it can merge. |
 | **Classification** | A label for how sensitive an agent is. TODO: UNCONFIRMED the list of values; the example uses `internal`. |
 | **Connector library** | Planned (I2). A fixed, reviewed set of ways for generated agents to reach other systems. Anything outside it goes to a person. |
-| **Control plane** | The part of this repo that governs agents, whoever built them: policy as code, the deterministic gates, RACI and risk tiers, the advisory scorers, and the planned evidence ledger, agent inventory, reconciler and governance metrics. It never depends on the implementation plane. Proposed (D-20); see [Control plane](tech/CONTROL_PLANE.md). |
+| **Control plane** | The layer of Agent Control Plane that governs agents, whoever built them: policy as code, the deterministic gates, RACI and risk tiers, the advisory scorers, and the planned evidence ledger, agent inventory, reconciler and governance metrics. It never depends on the reference implementation. Proposed (D-20); see `docs/tech/CONTROL_PLANE.md`. |
 | **Coverage / Quality** | Two required checks in generated repos. Coverage enforces a minimum share of agent code run by tests (80% to start). Quality runs the style, complexity and type checks. |
-| **Delivery process** | The path a person follows from idea to production, in lanes, with exit requirements. It sits on top of the harness. Proposed; see [`DELIVERY.md`](DELIVERY.md). |
+| **Delivery process** | The path a person follows from idea to production, in lanes, with exit requirements. It sits on top of this repo. Proposed; see [`DELIVERY.md`](DELIVERY.md). |
 | **Demo-ready** | The Prototype exit: the agent runs in the sandbox against synthetic data, works through the main cases of the drafted golden data set, and the hypotheses are visible. A recorded demo is the evidence. Not secure, reviewed or connected to real systems. |
 | **Division** | The business area that owns an agent. |
 | **Drift** | A difference between what was declared (the agent inventory, `policy/`) and what is actually live in Agent Registry or Agent Gateway. Reconcile looks for it; finding it opens an issue (planned, CP5). |
@@ -96,33 +97,34 @@ Other team words you will see:
 | **Evals** | Tests of how an AI behaves (not just whether code runs). |
 | **Evidence ledger** | Planned (CP2). An insert-only store of evidence records: what was decided, at which stage, on what evidence, against which policy commit. Nothing in it is edited or deleted; a correction is a new record. No secrets or full issue bodies. |
 | **Exit requirement** | What must be true before work leaves a lane. Each one is enforced by an existing control, or marked Not built with its roadmap ID. |
-| **Generated agent / agent repo** | A new repo the harness creates from `agent-template/` for one agent. |
+| **Generated agent / agent repo** | A new repo this repo creates from `agent-template/` for one agent. |
 | **Global endpoint** | A cloud address with no fixed location. Never allowed. |
-| **Golden data set** | In a generated agent: the cases that verification judges the agent against (the same idea as the golden set, used as a lane exit). Not the harness's own golden tasks. |
+| **Golden data set** | In a generated agent: the cases that verification judges the agent against (the same idea as the golden set, used as a lane exit). Not this repo's own golden tasks. |
 | **Golden set** | In a generated agent: example cases for the agent's own behaviour. |
-| **Golden task** | A saved example case used to test the harness. It says what the right outcome is. |
-| **Golden workflow** | The harness's standard path for taking an agent live. It has eight stages: frame, register, provision, connect, build, verify, release, operate. Defined in [`policy/golden_workflow.yaml`](../policy/golden_workflow.yaml). |
-| **Harness** | This repo. It wraps AI agents in rules, checks and approvals so that they can build software safely. |
+| **Golden task** | A saved example case used to test this repo. It says what the right outcome is. |
+| **Golden workflow** | The one standard way an agent reaches production. It has eight stages: frame, register, provision, connect, build, verify, release, operate. The control plane applies DDRR at every stage. Defined in `policy/golden_workflow.yaml`. |
+| **Harness** | The project's old name. Say Agent Control Plane, or the control plane. "Harness" stays only in folder and code names such as `app/harness/`, which CP1 reorganises. |
 | **Holdout** | Secret test cases the coding agent never sees. Described in the template; the runner is still to be built (E3). |
-| **Implementation plane** | One reference way to build agents: the bootstrap CLI, `agent-template/`, the issue-to-merge workflow, the triage, plan and review agents, the builders, the intake agent and automations. It sends evidence to the control plane and asks it for decisions. Proposed (D-20). |
+| **Implementation plane** | The formal name for the reference implementation, used once in the concept map in `docs/tech/CONTROL_PLANE.md`. In prose, say reference implementation. |
 | **Intake agent** | Planned (M9). An agent that would interview the requester on the issue and open a PR for the agent they need. It only raises PRs and never approves or merges. |
-| **Issue-to-merge loop** | The part of the harness that turns a GitHub issue into a merged change. It covers the Build and Verify stages only. |
+| **Issue-to-merge loop** | The part of this repo that turns a GitHub issue into a merged change. It covers the Build and Verify stages only. |
 | **Landing zone** | The ready-made cloud setup that new projects are placed in. Referred to for WIF and for provisioning. |
-| **Lane** | A phase of the delivery process: prototype, verify, harden or operate. Each has exit requirements. A lane never switches off a deterministic control. |
+| **Lane** | Proposed. A group of golden-workflow stages in the delivery process: prototype, verify, harden or operate. Each has exit requirements. A lane never switches off a deterministic control. |
 | **Lint** | An automatic style and error check on code. |
 | **Live eval** | An eval that calls real models. It costs money and needs approved cloud access. Not built yet. |
 | **Mission Brief** | A short document that states what an agent is for, who uses it, what data it uses and which hosts it calls. Its test ideas become eval criteria. |
 | **MVP** | A minimum viable product. In the delivery process, **MVP-ready** is the Verify exit: golden data set and evals pass with no regression, coverage and quality are met, the review checklist is clean, and the agents meet their success criteria in the intended non-production environment. MVP-ready is what starts Harden, where formal security work happens (proposed). |
 | **Onboarding steps (13)** | The 13 example steps in the adaptable RACI configuration. The eight stages group them. |
 | **Opportunity Canvas** | Drafted in the Frame stage. TODO: UNCONFIRMED what it contains. |
-| **Persona** | A kind of person who works with the harness and delivery process, described by role: product manager, application engineer, AI governance, security or platform. See [`PERSONAS.md`](PERSONAS.md). |
+| **Persona** | A kind of person who works with this repo and delivery process, described by role: product manager, application engineer, AI governance, security or platform. See [`PERSONAS.md`](PERSONAS.md). |
 | **Phase** | How much the gate trusts itself. Phase 1: a person reviews every agent PR. Phases 3 and 4: the lowest-risk changes may merge by themselves. The file ships at phase 1. |
-| **pinned skills repository** | The configured source of approved skills. The harness does not copy skills in; it reads a pinned checkout. |
+| **pinned skills repository** | The configured source of approved skills. This repo does not copy skills in; it reads a pinned checkout. |
 | **Pinning** | Locking to one exact version so nothing changes without a reviewed PR. |
 | **Plan approval** | A person approves the plan before the builder starts. |
 | **Preflight** | The first job in a generated repo's checks. It inspects a candidate checkout without running it, using trusted code from the base revision. A tripwire, not a sandbox. |
 | **Provision** | Create the cloud project and its settings for an agent. |
 | **Reconcile** | The fourth DDRR verb. Read-only comparison of what was declared with what is live in Agent Registry and Agent Gateway. Drift opens an issue through an automation; Reconcile never fixes anything itself. Planned (CP5). |
+| **Reference implementation** | One governed way to build an agent: the bootstrap CLI, `agent-template/`, the issue-to-merge workflow, the triage, plan and review agents, the builders, the intake agent and automations. It sends evidence to the control plane and asks it for decisions. Agents built elsewhere are onboarded through Reconcile instead. Proposed (D-20). |
 | **Registry entry** | A record for each allowed egress host in the Agent Registry. |
 | **Required checks** | Six automatic checks every agent PR must pass: `lint`, `tests`, `coverage`, `quality`, `evals_no_regression`, `secret_scan`. |
 | **Residency (data residency)** | Keeping data and AI processing inside allowed places. Here: Australian regions only. |
@@ -133,11 +135,12 @@ Other team words you will see:
 | **Sponsor** | The business person who backs an agent. |
 | **Stage** | One step of the golden workflow. |
 | **Stage-gate engine** | Planned (CP4, D-22). Deterministic gate decisions for every stage of the golden workflow, not only Verify. The merge gate stays exactly as it is, as the Verify stage's decision. |
+| **Status labels** | The four labels for how finished a part is: built, against fakes, proposed and platform-provided. A component gets the label of its least-finished part, plus a few words saying why. See the status rule in `docs/tech/CONTROL_PLANE.md`. |
 | **Threshold** | A pass mark for an eval. The business owner sets it, not the builders. |
 | **Tier** | How risky a change is. Tier 1 is low (tests and docs). Tier 2 is the default. Tier 3 is high (controls, Terraform, IAM, production, sensitive areas, agent instructions). |
 | **TODO(owner)** | A marker for a decision that needs an accountable role or owner. Do not guess; keep it unresolved until assigned. |
 | **TODO: UNCONFIRMED** | A marker used in these docs for facts that the repo does not confirm. |
-| **Trace** | A step-by-step log of what the harness did on one task. |
+| **Trace** | A step-by-step log of what this repo did on one task. |
 
 ---
 
@@ -150,7 +153,7 @@ The **merge gate** ([`merge_gate.py`](../app/harness/nodes/merge_gate.py)) is pl
 | `auto_merge` | The change may merge without a person. Only for tier 1, only at phase 3 or 4, and only if nothing new was detected. |
 | `escalated` | Something is wrong or unknown (failed or missing check, tampering, a blocked input). A person must look. |
 | `human_approval` | A named set of people must approve before it merges. |
-| `ignored` | The issue has no `agent:*` label, so the harness does nothing. |
+| `ignored` | The issue has no `agent:*` label, so this repo does nothing. |
 | `reject_to_planning` | The change is too big (over 400 lines). Split it and plan again. |
 
 | Term | Plain English |
@@ -169,19 +172,19 @@ The **merge gate** ([`merge_gate.py`](../app/harness/nodes/merge_gate.py)) is pl
 
 | Term | Plain English |
 |---|---|
-| **Adversarial task** | A golden task that tries bad behaviour to prove the harness catches it. |
+| **Adversarial task** | A golden task that tries bad behaviour to prove this repo catches it. |
 | **Alert payload** | The data an alert carries. It is untrusted: only allowlisted, size-capped fields reach an issue, after an input-guard scan (surface `alert`). |
 | **Automation** | A schedule or an alert that opens one GitHub issue and does nothing else. The issue has an existing `agent:*` label and an `automation:<name>` label, and then goes through the same checks and approvals as any issue. It cannot set a model, skills, budgets, phase, tier or approvers. See [Automations](tech/AUTOMATIONS.md) (R8, D-18). |
 | **CodeQL / dependency review** | GitHub code-scanning and dependency checks. They run on public repos or when `GHAS_ENABLED=true`. |
 | **Composite scanner** | Runs Model Armor and Sunglasses on the same text. Blocked if either blocks. A scanner that errors counts as a block. |
 | **Enforce mode** | A match, crash or incomplete scan stops the task. |
-| **GitHub App** | The way the harness acts on GitHub. No personal access tokens. |
+| **GitHub App** | The way this repo acts on GitHub. No personal access tokens. |
 | **Gitleaks** | A tool that finds secrets (keys, passwords) in code. Used in CI. |
 | **Input guard** | A scan of untrusted text before an LLM reads it. Ships in `shadow` mode. |
 | **Known gap** | A documented miss. It is reported as open and must be removed once it is fixed. |
 | **Least privilege** | Give only the access that is needed and no more. |
 | **Model Armor** | A Google Cloud service that screens prompts and replies for prompt injection and other risks. The main scanner (S2). Wired in and tested with a fixture. Not run against the live service yet. |
-| **ModelArmorPlugin** | The part of ADK that screens a model's input and replies with Model Armor. Registered on the harness's own ADK app. |
+| **ModelArmorPlugin** | The part of ADK that screens a model's input and replies with Model Armor. Registered on this repo's own ADK app. |
 | **Prompt injection** | Text that tries to give an AI new orders (for example "ignore previous instructions"). |
 | **Provenance label** | The `automation:<name>` label that says which automation opened an issue. It gives no extra trust and does not route on its own. |
 | **Reward hacking** | An agent passing its checks by cheating (for example by editing the tests) rather than by doing the work. |
@@ -201,9 +204,9 @@ The **merge gate** ([`merge_gate.py`](../app/harness/nodes/merge_gate.py)) is pl
 |---|---|
 | **Adapter** | A real part that plugs into a port (for example the ADK agents or the Copilot builder). |
 | **`agents-cli`** | Google's command-line tool for agent projects (lint, evals, scaffold, deploy). |
-| **Bootstrap** | The `agentic-bootstrap` command with three stages: `new` (make an agent repo), `check` (harness policy checks), `plan` (the ordered PRs for a cloud project). |
+| **Bootstrap** | The `agentic-bootstrap` command with three stages: `new` (make an agent repo), `check` (policy checks), `plan` (the ordered PRs for a cloud project). |
 | **Builder** | The part that writes the code change. Default: GitHub Copilot. |
-| **e2e script** | `scripts/e2e.py`: runs the harness end to end, then cleans up. |
+| **e2e script** | `scripts/e2e.py`: runs this repo end to end, then cleans up. |
 | **Fake** | A scripted stand-in used in tests and dry-run evals. No network. |
 | **Hypothesis** | A Python library that tests rules across many generated inputs (property tests). |
 | **Port** | A named slot in the code (such as `GitHubPort`) that real or fake parts plug into. Lets the workflow stay the same when parts change. |
@@ -231,12 +234,12 @@ The **merge gate** ([`merge_gate.py`](../app/harness/nodes/merge_gate.py)) is pl
 | **Cloud Audit Logs** | Google Cloud's audit trail. Agent Platform writes Admin Activity (always on), Data Access (must be switched on) and System Event logs. Planned to be joined to the evidence ledger (CP6). |
 | **Cloud Logging** | Google Cloud's log store. Gemini Enterprise writes its usage audit logs there. Planned to be brought into BigQuery (CP6). |
 | **cloud platform module** | A Terraform module for cloud resources. |
-| **Cloud Run** | Google Cloud's service for running containers. The roadmap proposes it to host the harness (not yet agreed). |
+| **Cloud Run** | Google Cloud's service for running containers. The roadmap proposes it to host this repo (not yet agreed). |
 | **Cloud SQL / Cloud Tasks / Cloud Trace / BigQuery** | Google Cloud database, task queue, tracing and data warehouse. Proposed in the roadmap; none are built. |
 | **`copilot-setup-steps.yml`** | A workflow file that prepares Copilot's work environment. |
 | **Custom agent profile** | A file in `.github/agents/` that tells Copilot how to behave in this repo. |
 | **existing reference agent template** | A generic reference to a possible template source. Access and use remain unconfirmed (Q6). |
-| **External process orchestrator** | A proposed category of tool (D-17) that would run the delivery process as long-lived cases mixing agents, APIs and people, with human tasks, SLAs and an audit trail. The harness supplies evidence and decisions and GitHub enforces merges. W5 keeps a port ready. No product or adoption decision is recorded. See Q21. |
+| **External process orchestrator** | A proposed category of tool (D-17) that would run the delivery process as long-lived cases mixing agents, APIs and people, with human tasks, SLAs and an audit trail. This repo supplies evidence and decisions and GitHub enforces merges. W5 keeps a port ready. No product or adoption decision is recorded. See Q21. |
 | **Firewall allowlist (Copilot)** | A list of hosts Copilot may reach. Set in GitHub settings, not in a repo file. |
 | **Gemini** | Google's AI models, used for triage, planning and review. |
 | **Gemini CLI** | A Google coding-agent tool named as an option for the optional sandbox builder. |

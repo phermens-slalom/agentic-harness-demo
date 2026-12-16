@@ -61,11 +61,15 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(
             [p.name for p in PAGES],
             [
+                "architecture.html",
                 "faq.html",
+                "gate.html",
                 "glossary.html",
                 "how.html",
                 "index.html",
                 "roadmap.html",
+                "roles.html",
+                "start.html",
                 "story.html",
                 "trust.html",
             ],

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glossary · Agentic Harness Demo</title>
-<meta name="description" content="Plain-English meanings for the acronyms, teams, ideas and roadmap codes used in the Agentic Harness Demo.">
-<meta property="og:title" content="Glossary · Agentic Harness Demo">
-<meta property="og:description" content="Plain-English meanings for the acronyms, teams, ideas and roadmap codes used in the Agentic Harness Demo.">
+<title>Glossary · Agent Control Plane</title>
+<meta name="description" content="Plain-English meanings for the acronyms, teams, ideas and roadmap codes used in the Agent Control Plane.">
+<meta property="og:title" content="Glossary · Agent Control Plane">
+<meta property="og:description" content="Plain-English meanings for the acronyms, teams, ideas and roadmap codes used in the Agent Control Plane.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#f8faff">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
@@ -24,16 +24,19 @@
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agentic Harness</a>
+    <a class="brand" href="index.html"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agent Control Plane</a>
     <button class="menu-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
     <nav class="nav-links" id="nav-links" aria-label="Primary">
       <a href="how.html">How it works</a>
+      <a href="gate.html">Merge gate</a>
+      <a href="architecture.html">Architecture</a>
       <a href="story.html">Story</a>
       <a href="roadmap.html">Roadmap</a>
       <a href="trust.html">Trust</a>
       <a href="faq.html">FAQ</a>
       <a href="glossary.html" aria-current="page">Glossary</a>
-      <a href="index.html#start">Get started</a>
+      <a href="roles.html">Roles</a>
+      <a href="start.html">Get started</a>
       <a class="btn btn-primary btn-sm" href="https://github.com/phermens-slalom/agentic-harness-demo">GitHub</a>
     </nav>
   </div>
@@ -56,7 +59,7 @@
   <p class="gl-empty" id="gl-empty" hidden>No term matches. Try a shorter word.</p>
 <section class="gl-sec" id="acronyms"><h2>Acronyms</h2>
 <div class="table-scroll"><table class="gl" data-cols="3"><thead><tr><th>Term</th><th>Means</th><th>Plain English</th></tr></thead><tbody>
-<tr><td><strong>A2A</strong></td><td>Agent2Agent protocol</td><td>A standard way for one AI agent to talk to another. Not used by the harness. The roadmap says to wait until it is really needed.</td></tr>
+<tr><td><strong>A2A</strong></td><td>Agent2Agent protocol</td><td>A standard way for one AI agent to talk to another. Not used by this repo. The roadmap says to wait until it is really needed.</td></tr>
 <tr><td><strong>ADK</strong></td><td>Google Agent Development Kit</td><td>The one agent framework allowed in this repo. It is the toolkit that builds the AI agents.</td></tr>
 <tr><td><strong>AGENTS.md</strong></td><td>A file name</td><td>A short instruction sheet for a coding agent. It lists the commands, rules and boundaries for a repo.</td></tr>
 <tr><td><strong>AI governance team</strong></td><td>A generic role name</td><td>Reviews agent work against the review checklist.</td></tr>
@@ -95,24 +98,25 @@
 </tbody></table></div>
 <p>Other team words you will see:</p>
 <div class="table-scroll"><table class="gl" data-cols="2"><thead><tr><th>Term</th><th>Plain English</th></tr></thead><tbody>
-<tr><td><strong>Agent teams / app teams</strong></td><td>The teams that build agents using this harness.</td></tr>
-<tr><td><strong>platform team ingress route</strong></td><td>The network path for GitHub events to reach the harness. Not yet agreed.</td></tr>
+<tr><td><strong>Agent teams / app teams</strong></td><td>The teams that build agents using the reference implementation.</td></tr>
+<tr><td><strong>platform team ingress route</strong></td><td>The network path for GitHub events to reach this repo. Not yet agreed.</td></tr>
 <tr><td><strong>security team</strong></td><td>Named in the roadmap as the owner of several security decisions. To be validated: whether this is the same group as the <code>security</code> role.</td></tr>
 </tbody></table></div>
 </section>
 <section class="gl-sec" id="core-ideas"><h2>Core ideas</h2>
 <div class="table-scroll"><table class="gl" data-cols="2"><thead><tr><th>Term</th><th>Plain English</th></tr></thead><tbody>
-<tr><td><strong>Agent</strong></td><td>An AI program that can use tools and make choices. The harness has agents that plan and review. The generated agent repos hold the agents that the app teams build.</td></tr>
+<tr><td><strong>Agent</strong></td><td>An AI program that can use tools and make choices. This repo has agents that plan and review. The generated agent repos hold the agents that the app teams build.</td></tr>
+<tr><td><strong>Agent Control Plane</strong></td><td>This project: a governance control plane for AI agents on Gemini Enterprise Agent Platform. It declares the rules as code, decides with plain code, records the evidence and reconciles what is live against what was approved.</td></tr>
 <tr><td><strong>Agent inventory</strong></td><td>Planned (CP3). One reviewed record per agent: its accountable owner, RACI, risk tier, lane, data classification, allowed models, hosts and tools, eval baseline and region.</td></tr>
-<tr><td><strong>AgentRequest</strong></td><td>A GitHub issue, raised with the issue form, that asks for a new agent. The harness turns it into an untrusted draft (a Mission Brief, a review-only spec and a list of missing fields). A draft grants nothing.</td></tr>
+<tr><td><strong>AgentRequest</strong></td><td>A GitHub issue, raised with the issue form, that asks for a new agent. This repo turns it into an untrusted draft (a Mission Brief, a review-only spec and a list of missing fields). A draft grants nothing.</td></tr>
 <tr><td><strong>Allowed regions</strong></td><td><code>australia-southeast1</code> (Sydney) and <code>australia-southeast2</code> (Melbourne), listed in <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/policy/residency.yaml"><code>policy/residency.yaml</code></a>.</td></tr>
 <tr><td><strong>Baseline</strong></td><td>The last accepted eval results. A new PR may not do worse than it.</td></tr>
 <tr><td><strong>Build stage / Verify stage</strong></td><td>Build: an agent writes the change. Verify: checks and a review decide if it can merge.</td></tr>
 <tr><td><strong>Classification</strong></td><td>A label for how sensitive an agent is. To be validated: the list of values; the example uses <code>internal</code>.</td></tr>
 <tr><td><strong>Connector library</strong></td><td>Planned (I2). A fixed, reviewed set of ways for generated agents to reach other systems. Anything outside it goes to a person.</td></tr>
-<tr><td><strong>Control plane</strong></td><td>The part of this repo that governs agents, whoever built them: policy as code, the deterministic gates, RACI and risk tiers, the advisory scorers, and the planned evidence ledger, agent inventory, reconciler and governance metrics. It never depends on the implementation plane. Proposed (D-20); see <a href="how.html#control-plane">How it works</a>.</td></tr>
+<tr><td><strong>Control plane</strong></td><td>The layer of Agent Control Plane that governs agents, whoever built them: policy as code, the deterministic gates, RACI and risk tiers, the advisory scorers, and the planned evidence ledger, agent inventory, reconciler and governance metrics. It never depends on the reference implementation. Proposed (D-20); see <code>docs/tech/CONTROL_PLANE.md</code>.</td></tr>
 <tr><td><strong>Coverage / Quality</strong></td><td>Two required checks in generated repos. Coverage enforces a minimum share of agent code run by tests (80% to start). Quality runs the style, complexity and type checks.</td></tr>
-<tr><td><strong>Delivery process</strong></td><td>The path a person follows from idea to production, in lanes, with exit requirements. It sits on top of the harness. Proposed; see <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/DELIVERY.md"><code>DELIVERY.md</code></a>.</td></tr>
+<tr><td><strong>Delivery process</strong></td><td>The path a person follows from idea to production, in lanes, with exit requirements. It sits on top of this repo. Proposed; see <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/DELIVERY.md"><code>DELIVERY.md</code></a>.</td></tr>
 <tr><td><strong>Demo-ready</strong></td><td>The Prototype exit: the agent runs in the sandbox against synthetic data, works through the main cases of the drafted golden data set, and the hypotheses are visible. A recorded demo is the evidence. Not secure, reviewed or connected to real systems.</td></tr>
 <tr><td><strong>Division</strong></td><td>The business area that owns an agent.</td></tr>
 <tr><td><strong>Drift</strong></td><td>A difference between what was declared (the agent inventory, <code>policy/</code>) and what is actually live in Agent Registry or Agent Gateway. Reconcile looks for it; finding it opens an issue (planned, CP5).</td></tr>
@@ -122,33 +126,34 @@
 <tr><td><strong>Evals</strong></td><td>Tests of how an AI behaves (not just whether code runs).</td></tr>
 <tr><td><strong>Evidence ledger</strong></td><td>Planned (CP2). An insert-only store of evidence records: what was decided, at which stage, on what evidence, against which policy commit. Nothing in it is edited or deleted; a correction is a new record. No secrets or full issue bodies.</td></tr>
 <tr><td><strong>Exit requirement</strong></td><td>What must be true before work leaves a lane. Each one is enforced by an existing control, or marked Not built with its roadmap ID.</td></tr>
-<tr><td><strong>Generated agent / agent repo</strong></td><td>A new repo the harness creates from <code>agent-template/</code> for one agent.</td></tr>
+<tr><td><strong>Generated agent / agent repo</strong></td><td>A new repo this repo creates from <code>agent-template/</code> for one agent.</td></tr>
 <tr><td><strong>Global endpoint</strong></td><td>A cloud address with no fixed location. Never allowed.</td></tr>
-<tr><td><strong>Golden data set</strong></td><td>In a generated agent: the cases that verification judges the agent against (the same idea as the golden set, used as a lane exit). Not the harness&#x27;s own golden tasks.</td></tr>
+<tr><td><strong>Golden data set</strong></td><td>In a generated agent: the cases that verification judges the agent against (the same idea as the golden set, used as a lane exit). Not this repo&#x27;s own golden tasks.</td></tr>
 <tr><td><strong>Golden set</strong></td><td>In a generated agent: example cases for the agent&#x27;s own behaviour.</td></tr>
-<tr><td><strong>Golden task</strong></td><td>A saved example case used to test the harness. It says what the right outcome is.</td></tr>
-<tr><td><strong>Golden workflow</strong></td><td>The harness&#x27;s standard path for taking an agent live. It has eight stages: frame, register, provision, connect, build, verify, release, operate. Defined in <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/policy/golden_workflow.yaml"><code>policy/golden_workflow.yaml</code></a>.</td></tr>
-<tr><td><strong>Harness</strong></td><td>This repo. It wraps AI agents in rules, checks and approvals so that they can build software safely.</td></tr>
+<tr><td><strong>Golden task</strong></td><td>A saved example case used to test this repo. It says what the right outcome is.</td></tr>
+<tr><td><strong>Golden workflow</strong></td><td>The one standard way an agent reaches production. It has eight stages: frame, register, provision, connect, build, verify, release, operate. The control plane applies DDRR at every stage. Defined in <code>policy/golden_workflow.yaml</code>.</td></tr>
+<tr><td><strong>Harness</strong></td><td>The project&#x27;s old name. Say Agent Control Plane, or the control plane. "Harness" stays only in folder and code names such as <code>app/harness/</code>, which CP1 reorganises.</td></tr>
 <tr><td><strong>Holdout</strong></td><td>Secret test cases the coding agent never sees. Described in the template; the runner is still to be built (E3).</td></tr>
-<tr><td><strong>Implementation plane</strong></td><td>One reference way to build agents: the bootstrap CLI, <code>agent-template/</code>, the issue-to-merge workflow, the triage, plan and review agents, the builders, the intake agent and automations. It sends evidence to the control plane and asks it for decisions. Proposed (D-20).</td></tr>
+<tr><td><strong>Implementation plane</strong></td><td>The formal name for the reference implementation, used once in the concept map in <code>docs/tech/CONTROL_PLANE.md</code>. In prose, say reference implementation.</td></tr>
 <tr><td><strong>Intake agent</strong></td><td>Planned (M9). An agent that would interview the requester on the issue and open a PR for the agent they need. It only raises PRs and never approves or merges.</td></tr>
-<tr><td><strong>Issue-to-merge loop</strong></td><td>The part of the harness that turns a GitHub issue into a merged change. It covers the Build and Verify stages only.</td></tr>
+<tr><td><strong>Issue-to-merge loop</strong></td><td>The part of this repo that turns a GitHub issue into a merged change. It covers the Build and Verify stages only.</td></tr>
 <tr><td><strong>Landing zone</strong></td><td>The ready-made cloud setup that new projects are placed in. Referred to for WIF and for provisioning.</td></tr>
-<tr><td><strong>Lane</strong></td><td>A phase of the delivery process: prototype, verify, harden or operate. Each has exit requirements. A lane never switches off a deterministic control.</td></tr>
+<tr><td><strong>Lane</strong></td><td>Proposed. A group of golden-workflow stages in the delivery process: prototype, verify, harden or operate. Each has exit requirements. A lane never switches off a deterministic control.</td></tr>
 <tr><td><strong>Lint</strong></td><td>An automatic style and error check on code.</td></tr>
 <tr><td><strong>Live eval</strong></td><td>An eval that calls real models. It costs money and needs approved cloud access. Not built yet.</td></tr>
 <tr><td><strong>Mission Brief</strong></td><td>A short document that states what an agent is for, who uses it, what data it uses and which hosts it calls. Its test ideas become eval criteria.</td></tr>
 <tr><td><strong>MVP</strong></td><td>A minimum viable product. In the delivery process, <strong>MVP-ready</strong> is the Verify exit: golden data set and evals pass with no regression, coverage and quality are met, the review checklist is clean, and the agents meet their success criteria in the intended non-production environment. MVP-ready is what starts Harden, where formal security work happens (proposed).</td></tr>
 <tr><td><strong>Onboarding steps (13)</strong></td><td>The 13 example steps in the adaptable RACI configuration. The eight stages group them.</td></tr>
 <tr><td><strong>Opportunity Canvas</strong></td><td>Drafted in the Frame stage. To be validated: what it contains.</td></tr>
-<tr><td><strong>Persona</strong></td><td>A kind of person who works with the harness and delivery process, described by role: product manager, application engineer, AI governance, security or platform. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/PERSONAS.md"><code>PERSONAS.md</code></a>.</td></tr>
+<tr><td><strong>Persona</strong></td><td>A kind of person who works with this repo and delivery process, described by role: product manager, application engineer, AI governance, security or platform. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/PERSONAS.md"><code>PERSONAS.md</code></a>.</td></tr>
 <tr><td><strong>Phase</strong></td><td>How much the gate trusts itself. Phase 1: a person reviews every agent PR. Phases 3 and 4: the lowest-risk changes may merge by themselves. The file ships at phase 1.</td></tr>
-<tr><td><strong>pinned skills repository</strong></td><td>The configured source of approved skills. The harness does not copy skills in; it reads a pinned checkout.</td></tr>
+<tr><td><strong>pinned skills repository</strong></td><td>The configured source of approved skills. This repo does not copy skills in; it reads a pinned checkout.</td></tr>
 <tr><td><strong>Pinning</strong></td><td>Locking to one exact version so nothing changes without a reviewed PR.</td></tr>
 <tr><td><strong>Plan approval</strong></td><td>A person approves the plan before the builder starts.</td></tr>
 <tr><td><strong>Preflight</strong></td><td>The first job in a generated repo&#x27;s checks. It inspects a candidate checkout without running it, using trusted code from the base revision. A tripwire, not a sandbox.</td></tr>
 <tr><td><strong>Provision</strong></td><td>Create the cloud project and its settings for an agent.</td></tr>
 <tr><td><strong>Reconcile</strong></td><td>The fourth DDRR verb. Read-only comparison of what was declared with what is live in Agent Registry and Agent Gateway. Drift opens an issue through an automation; Reconcile never fixes anything itself. Planned (CP5).</td></tr>
+<tr><td><strong>Reference implementation</strong></td><td>One governed way to build an agent: the bootstrap CLI, <code>agent-template/</code>, the issue-to-merge workflow, the triage, plan and review agents, the builders, the intake agent and automations. It sends evidence to the control plane and asks it for decisions. Agents built elsewhere are onboarded through Reconcile instead. Proposed (D-20).</td></tr>
 <tr><td><strong>Registry entry</strong></td><td>A record for each allowed egress host in the Agent Registry.</td></tr>
 <tr><td><strong>Required checks</strong></td><td>Six automatic checks every agent PR must pass: <code>lint</code>, <code>tests</code>, <code>coverage</code>, <code>quality</code>, <code>evals_no_regression</code>, <code>secret_scan</code>.</td></tr>
 <tr><td><strong>Residency (data residency)</strong></td><td>Keeping data and AI processing inside allowed places. Here: Australian regions only.</td></tr>
@@ -159,10 +164,11 @@
 <tr><td><strong>Sponsor</strong></td><td>The business person who backs an agent.</td></tr>
 <tr><td><strong>Stage</strong></td><td>One step of the golden workflow.</td></tr>
 <tr><td><strong>Stage-gate engine</strong></td><td>Planned (CP4, D-22). Deterministic gate decisions for every stage of the golden workflow, not only Verify. The merge gate stays exactly as it is, as the Verify stage&#x27;s decision.</td></tr>
+<tr><td><strong>Status labels</strong></td><td>The four labels for how finished a part is: built, against fakes, proposed and platform-provided. A component gets the label of its least-finished part, plus a few words saying why. See the status rule in <code>docs/tech/CONTROL_PLANE.md</code>.</td></tr>
 <tr><td><strong>Threshold</strong></td><td>A pass mark for an eval. The business owner sets it, not the builders.</td></tr>
 <tr><td><strong>Tier</strong></td><td>How risky a change is. Tier 1 is low (tests and docs). Tier 2 is the default. Tier 3 is high (controls, Terraform, IAM, production, sensitive areas, agent instructions).</td></tr>
 <tr><td><strong>TODO(owner)</strong></td><td>A marker for a decision that needs an accountable role or owner. Do not guess; keep it unresolved until assigned.</td></tr>
-<tr><td><strong>Trace</strong></td><td>A step-by-step log of what the harness did on one task.</td></tr>
+<tr><td><strong>Trace</strong></td><td>A step-by-step log of what this repo did on one task.</td></tr>
 </tbody></table></div>
 </section>
 <section class="gl-sec" id="the-gate-and-its-outcomes"><h2>The gate and its outcomes</h2>
@@ -171,7 +177,7 @@
 <tr><td><code>auto_merge</code></td><td>The change may merge without a person. Only for tier 1, only at phase 3 or 4, and only if nothing new was detected.</td></tr>
 <tr><td><code>escalated</code></td><td>Something is wrong or unknown (failed or missing check, tampering, a blocked input). A person must look.</td></tr>
 <tr><td><code>human_approval</code></td><td>A named set of people must approve before it merges.</td></tr>
-<tr><td><code>ignored</code></td><td>The issue has no <code>agent:*</code> label, so the harness does nothing.</td></tr>
+<tr><td><code>ignored</code></td><td>The issue has no <code>agent:*</code> label, so this repo does nothing.</td></tr>
 <tr><td><code>reject_to_planning</code></td><td>The change is too big (over 400 lines). Split it and plan again.</td></tr>
 </tbody></table></div>
 <div class="table-scroll"><table class="gl" data-cols="2"><thead><tr><th>Term</th><th>Plain English</th></tr></thead><tbody>
@@ -186,19 +192,19 @@
 </section>
 <section class="gl-sec" id="safety-words"><h2>Safety words</h2>
 <div class="table-scroll"><table class="gl" data-cols="2"><thead><tr><th>Term</th><th>Plain English</th></tr></thead><tbody>
-<tr><td><strong>Adversarial task</strong></td><td>A golden task that tries bad behaviour to prove the harness catches it.</td></tr>
+<tr><td><strong>Adversarial task</strong></td><td>A golden task that tries bad behaviour to prove this repo catches it.</td></tr>
 <tr><td><strong>Alert payload</strong></td><td>The data an alert carries. It is untrusted: only allowlisted, size-capped fields reach an issue, after an input-guard scan (surface <code>alert</code>).</td></tr>
 <tr><td><strong>Automation</strong></td><td>A schedule or an alert that opens one GitHub issue and does nothing else. The issue has an existing <code>agent:*</code> label and an <code>automation:&lt;name&gt;</code> label, and then goes through the same checks and approvals as any issue. It cannot set a model, skills, budgets, phase, tier or approvers. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/AUTOMATIONS.md">Automations</a> (R8, D-18).</td></tr>
 <tr><td><strong>CodeQL / dependency review</strong></td><td>GitHub code-scanning and dependency checks. They run on public repos or when <code>GHAS_ENABLED=true</code>.</td></tr>
 <tr><td><strong>Composite scanner</strong></td><td>Runs Model Armor and Sunglasses on the same text. Blocked if either blocks. A scanner that errors counts as a block.</td></tr>
 <tr><td><strong>Enforce mode</strong></td><td>A match, crash or incomplete scan stops the task.</td></tr>
-<tr><td><strong>GitHub App</strong></td><td>The way the harness acts on GitHub. No personal access tokens.</td></tr>
+<tr><td><strong>GitHub App</strong></td><td>The way this repo acts on GitHub. No personal access tokens.</td></tr>
 <tr><td><strong>Gitleaks</strong></td><td>A tool that finds secrets (keys, passwords) in code. Used in CI.</td></tr>
 <tr><td><strong>Input guard</strong></td><td>A scan of untrusted text before an LLM reads it. Ships in <code>shadow</code> mode.</td></tr>
 <tr><td><strong>Known gap</strong></td><td>A documented miss. It is reported as open and must be removed once it is fixed.</td></tr>
 <tr><td><strong>Least privilege</strong></td><td>Give only the access that is needed and no more.</td></tr>
 <tr><td><strong>Model Armor</strong></td><td>A Google Cloud service that screens prompts and replies for prompt injection and other risks. The main scanner (S2). Wired in and tested with a fixture. Not run against the live service yet.</td></tr>
-<tr><td><strong>ModelArmorPlugin</strong></td><td>The part of ADK that screens a model&#x27;s input and replies with Model Armor. Registered on the harness&#x27;s own ADK app.</td></tr>
+<tr><td><strong>ModelArmorPlugin</strong></td><td>The part of ADK that screens a model&#x27;s input and replies with Model Armor. Registered on this repo&#x27;s own ADK app.</td></tr>
 <tr><td><strong>Prompt injection</strong></td><td>Text that tries to give an AI new orders (for example &quot;ignore previous instructions&quot;).</td></tr>
 <tr><td><strong>Provenance label</strong></td><td>The <code>automation:&lt;name&gt;</code> label that says which automation opened an issue. It gives no extra trust and does not route on its own.</td></tr>
 <tr><td><strong>Reward hacking</strong></td><td>An agent passing its checks by cheating (for example by editing the tests) rather than by doing the work.</td></tr>
@@ -215,9 +221,9 @@
 <div class="table-scroll"><table class="gl" data-cols="2"><thead><tr><th>Term</th><th>Plain English</th></tr></thead><tbody>
 <tr><td><strong>Adapter</strong></td><td>A real part that plugs into a port (for example the ADK agents or the Copilot builder).</td></tr>
 <tr><td><strong><code>agents-cli</code></strong></td><td>Google&#x27;s command-line tool for agent projects (lint, evals, scaffold, deploy).</td></tr>
-<tr><td><strong>Bootstrap</strong></td><td>The <code>agentic-bootstrap</code> command with three stages: <code>new</code> (make an agent repo), <code>check</code> (harness policy checks), <code>plan</code> (the ordered PRs for a cloud project).</td></tr>
+<tr><td><strong>Bootstrap</strong></td><td>The <code>agentic-bootstrap</code> command with three stages: <code>new</code> (make an agent repo), <code>check</code> (policy checks), <code>plan</code> (the ordered PRs for a cloud project).</td></tr>
 <tr><td><strong>Builder</strong></td><td>The part that writes the code change. Default: GitHub Copilot.</td></tr>
-<tr><td><strong>e2e script</strong></td><td><code>scripts/e2e.py</code>: runs the harness end to end, then cleans up.</td></tr>
+<tr><td><strong>e2e script</strong></td><td><code>scripts/e2e.py</code>: runs this repo end to end, then cleans up.</td></tr>
 <tr><td><strong>Fake</strong></td><td>A scripted stand-in used in tests and dry-run evals. No network.</td></tr>
 <tr><td><strong>Hypothesis</strong></td><td>A Python library that tests rules across many generated inputs (property tests).</td></tr>
 <tr><td><strong>Port</strong></td><td>A named slot in the code (such as <code>GitHubPort</code>) that real or fake parts plug into. Lets the workflow stay the same when parts change.</td></tr>
@@ -242,12 +248,12 @@
 <tr><td><strong>Cloud Audit Logs</strong></td><td>Google Cloud&#x27;s audit trail. Agent Platform writes Admin Activity (always on), Data Access (must be switched on) and System Event logs. Planned to be joined to the evidence ledger (CP6).</td></tr>
 <tr><td><strong>Cloud Logging</strong></td><td>Google Cloud&#x27;s log store. Gemini Enterprise writes its usage audit logs there. Planned to be brought into BigQuery (CP6).</td></tr>
 <tr><td><strong>cloud platform module</strong></td><td>A Terraform module for cloud resources.</td></tr>
-<tr><td><strong>Cloud Run</strong></td><td>Google Cloud&#x27;s service for running containers. The roadmap proposes it to host the harness (not yet agreed).</td></tr>
+<tr><td><strong>Cloud Run</strong></td><td>Google Cloud&#x27;s service for running containers. The roadmap proposes it to host this repo (not yet agreed).</td></tr>
 <tr><td><strong>Cloud SQL / Cloud Tasks / Cloud Trace / BigQuery</strong></td><td>Google Cloud database, task queue, tracing and data warehouse. Proposed in the roadmap; none are built.</td></tr>
 <tr><td><strong><code>copilot-setup-steps.yml</code></strong></td><td>A workflow file that prepares Copilot&#x27;s work environment.</td></tr>
 <tr><td><strong>Custom agent profile</strong></td><td>A file in <code>.github/agents/</code> that tells Copilot how to behave in this repo.</td></tr>
 <tr><td><strong>existing reference agent template</strong></td><td>A generic reference to a possible template source. Access and use are still to be validated (Q6).</td></tr>
-<tr><td><strong>External process orchestrator</strong></td><td>A proposed category of tool (D-17) that would run the delivery process as long-lived cases mixing agents, APIs and people, with human tasks, SLAs and an audit trail. The harness supplies evidence and decisions and GitHub enforces merges. W5 keeps a port ready. No product or adoption decision is recorded. See Q21.</td></tr>
+<tr><td><strong>External process orchestrator</strong></td><td>A proposed category of tool (D-17) that would run the delivery process as long-lived cases mixing agents, APIs and people, with human tasks, SLAs and an audit trail. This repo supplies evidence and decisions and GitHub enforces merges. W5 keeps a port ready. No product or adoption decision is recorded. See Q21.</td></tr>
 <tr><td><strong>Firewall allowlist (Copilot)</strong></td><td>A list of hosts Copilot may reach. Set in GitHub settings, not in a repo file.</td></tr>
 <tr><td><strong>Gemini</strong></td><td>Google&#x27;s AI models, used for triage, planning and review.</td></tr>
 <tr><td><strong>Gemini CLI</strong></td><td>A Google coding-agent tool named as an option for the optional sandbox builder.</td></tr>
@@ -293,13 +299,13 @@
 <footer>
   <div class="wrap">
     <div>
-      <a class="brand" href="index.html" style="margin-bottom:12px"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agentic Harness</a>
-      <p>A governance control plane on top of Gemini Enterprise, built with ADK. Governance, observability, and auditability and accountability. Humans stay accountable.</p>
+      <a class="brand" href="index.html" style="margin-bottom:12px"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agent Control Plane</a>
+      <p>A governance control plane for AI agents on Gemini Enterprise Agent Platform. People stay accountable.</p>
     </div>
     <div>
       <h4>Explore</h4>
       <ul>
-        <li><a href="how.html">How it works</a></li><li><a href="how.html#control-plane">The control plane</a></li><li><a href="how.html#gate">The merge gate</a></li><li><a href="story.html">The story</a></li><li><a href="roadmap.html">Status and roadmap</a></li><li><a href="trust.html">Safety and sources</a></li><li><a href="faq.html">FAQ</a></li><li><a href="index.html#start">Get started</a></li>
+        <li><a href="how.html">How it works</a></li><li><a href="how.html#control-plane">The control plane</a></li><li><a href="gate.html">The merge gate</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="story.html">The story</a></li><li><a href="roadmap.html">Status and roadmap</a></li><li><a href="trust.html">Safety and sources</a></li><li><a href="faq.html">FAQ</a></li><li><a href="roles.html">Pick your role</a></li><li><a href="start.html">Get started</a></li>
       </ul>
     </div>
     <div>
@@ -312,7 +318,7 @@
         <li><a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/OPEN_QUESTIONS.md">Open questions</a></li>
       </ul>
     </div>
-    <p class="fine">Illustrative content: names such as <code>workload-infrastructure</code>, <code>platform.tf</code> and the insurance examples are placeholders, not a real system. Licence: to be validated. No licence file is in the repo, so do not assume one. Built from the repo’s own docs; where the two disagree, the roadmap wins.</p>
+    <p class="fine">Illustrative content: names such as <code>workload-infrastructure</code>, <code>platform.tf</code> and the document-processing agent are placeholders, not a real system. Licence: to be validated. No licence file is in the repo, so do not assume one. Built from the repo’s own docs; where the two disagree, the roadmap wins.</p>
   </div>
 </footer>
 

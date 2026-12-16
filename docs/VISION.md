@@ -54,7 +54,7 @@ whatever tool built it: this repo's workflow, Antigravity or a team's own pipeli
 
 Three layers. The **Google platform** runs agents and enforces controls. The **control plane** declares, decides,
 records and reconciles. The **implementation plane** is one reference way to build agents. The control plane
-never depends on the implementation plane. The diagram is adapted from [Control plane](tech/CONTROL_PLANE.md#two-planes).
+never depends on the implementation plane. The diagram is adapted from [Control plane](tech/CONTROL_PLANE.md#three-layers).
 
 ```ascii
  GOOGLE PLATFORM (provided: we configure it and read its evidence)
