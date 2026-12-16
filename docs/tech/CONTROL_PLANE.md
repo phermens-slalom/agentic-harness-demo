@@ -1,9 +1,10 @@
 # Control plane
 
-The canonical description of the pivot: this repo is becoming a **governance control plane on top of Gemini
-Enterprise**, built with ADK. Its three pillars are **governance**, **observability** and **auditability and
-accountability**. Every other doc and the site copy from this page. Where they disagree, the
-[roadmap](../ROADMAP.md) wins, then this page.
+**A governance control plane for AI agents on Gemini Enterprise Agent Platform.**
+
+The canonical description of **Agent Control Plane**: what it is, the words we use for it and the status of each
+part. Its three pillars are **governance**, **observability** and **auditability and accountability**. Every
+other doc and the site copy from this page. Where they disagree, the [roadmap](../ROADMAP.md) wins, then this page.
 
 Everything here is **proposed** ([D-20](../ROADMAP.md#decisions) to [D-23](../ROADMAP.md#decisions)). No code
 has moved. The split is documented now so later work (CP1 onwards) has one place to start from.
@@ -11,14 +12,96 @@ has moved. The split is documented now so later work (CP1 onwards) has one place
 The project site's [How it works](../../site/how.html) page shows this page's content for readers who do not open
 the repo. Keep the two in step.
 
-Sections: [Two planes](#two-planes) · [DDRR](#ddrr-declare-decide-record-reconcile) ·
-[Stage × DDRR matrix](#stage--ddrr-matrix) · [The fleet metaphor](#the-fleet-metaphor) ·
-[Evidence schema](#evidence-schema-sketch) · [Platform provides vs we build](#platform-provides-vs-we-build) ·
-[What is not decided](#what-is-not-decided)
+Sections: [Story spine](#story-spine) · [Vocabulary](#vocabulary) · [Concept map](#concept-map) ·
+[Three layers](#three-layers) · [Agents built elsewhere](#agents-built-elsewhere) ·
+[DDRR](#ddrr-declare-decide-record-reconcile) · [Stage × DDRR matrix](#stage--ddrr-matrix) ·
+[Metaphor](#metaphor) · [Evidence schema](#evidence-schema-sketch) ·
+[Platform provides vs we build](#platform-provides-vs-we-build) · [What is not decided](#what-is-not-decided)
 
 ---
 
-## Two planes
+## Story spine
+
+The story in seven sentences. The home page, the [README](../../README.md) and the [Vision](../VISION.md) reuse
+these sentences, lightly edited. Do not write new versions elsewhere: change them here first.
+
+1. Teams are building more and more AI agents, in many different ways.
+2. Someone has to say what each agent may do, prove it was checked, and notice when what is live differs from what
+   was approved.
+3. Gemini Enterprise Agent Platform provides the enforcement: an identity for each agent (Agent Identity), a
+   register of what it may reach (Agent Registry), and a gateway that enforces it (Agent Gateway).
+4. Agent Control Plane is the control plane on top. It **declares** the rules as code, **decides** with plain
+   code, **records** the evidence, and **reconciles** what is live against what was approved.
+5. Agents reach production through one **golden workflow** of eight stages. The control plane applies those four
+   steps at every stage.
+6. A **reference implementation** shows one governed way to build an agent. Agents built elsewhere, such as in
+   Gemini Enterprise or with Antigravity, are discovered through Agent Registry and onboarded into the inventory.
+7. People stay accountable. Plain code decides what needs a person; people make the call.
+
+The Gemini Enterprise app can be a front door for agents, but its availability in Australia is open
+([Q37](../OPEN_QUESTIONS.md)). Mention it with that note, and never as the headline.
+
+---
+
+## Vocabulary
+
+One word for each idea, on the site and in the project docs. `tests/site/test_vocabulary.py` fails on the
+retired terms it lists.
+
+| Use only | Retire or restrict |
+|---|---|
+| "Agent Control Plane", or "the control plane" | "Agentic Harness", or "the harness", as the product name. "Harness" stays only in folder and code names such as `app/harness/`, which CP1 reorganises |
+| reference implementation | "implementation plane" in prose (the [concept map](#concept-map) gives it once, as the formal name), and "harness" for this layer |
+| golden workflow, stage | "golden path", "paved road" |
+| Declare, Decide, Record, Reconcile (DDRR) | Any other set of verbs |
+| Google platform, or the Google product by name | "the cloud platform", or a Google service left unnamed |
+| The four status labels: **built** · **against fakes** · **proposed** · **platform-provided** | Any other status wording |
+
+The one example scenario is a **document-processing agent**: it reads incoming documents, extracts fields and
+routes them for review. Use it wherever a doc or page needs an example. One metaphor is used, in three places
+only: see [Metaphor](#metaphor).
+
+### Status rule
+
+A component gets the label of its **least-finished part**, plus a few words saying why. It reads the same on
+every page.
+
+| Status | Means |
+|---|---|
+| **built** | In the code, tested, and usable for real today (an offline tool or a policy file). |
+| **against fakes** | In the code and tested, but only against scripted stand-ins: nothing is enforced live yet. |
+| **proposed** | On the roadmap, not in the code. |
+| **platform-provided** | Google runs it. We configure it and read its evidence. |
+
+| Component | Status, as every page gives it |
+|---|---|
+| Policy as code (`policy/`) and its validation | **built** |
+| Bootstrap CLI (`agentic-bootstrap new`, `check`, `plan`) | **built** |
+| Merge gate | **against fakes** (logic built and tested; enforced once R1 lands) |
+| Input guard | **against fakes** (Model Armor is called against a recorded fixture) |
+| Issue-to-merge workflow | **against fakes** (runs end to end against scripted GitHub and builder stand-ins) |
+| Evidence ledger, agent inventory, stage-gate engine, reconciler (CP2 to CP5) | **proposed** |
+| Agent Identity, Agent Registry, Agent Gateway, Model Armor, Cloud Audit Logs | **platform-provided** |
+
+---
+
+## Concept map
+
+Five questions, one answer each. Pages point here rather than explaining the ideas again.
+
+| Question | Answer | Where it lives |
+|---|---|---|
+| Where? | Three layers: the Google platform, the control plane, the reference implementation (formally, the implementation plane) | Diagram on the home page and How it works; [Three layers](#three-layers) |
+| When? | The golden workflow: eight stages. Lanes group stages (**proposed**) | The stage table ([`policy/golden_workflow.yaml`](../../policy/golden_workflow.yaml)) |
+| How? | DDRR at every stage | [Stage × DDRR matrix](#stage--ddrr-matrix) |
+| How risky is this change? | Risk tier 1 to 3, from the files changed | Merge gate page |
+| How much does the gate trust itself? | Phase 1 to 4 (ships at phase 1) | Merge gate page |
+
+Lanes and phases do not appear on the home page.
+
+---
+
+## Three layers
 
 ```ascii
  ┌─────────────────────────────────────────────────────────────────────────────────────┐
@@ -29,8 +112,8 @@ Sections: [Two planes](#two-planes) · [DDRR](#ddrr-declare-decide-record-reconc
  └───────────────▲─────────────────────────────────────────────────▲───────────────────┘
                  │ configures, then reads evidence                 │ runs on
  ┌───────────────┴──────────────────────────────┐   ┌──────────────┴──────────────────────┐
- │ CONTROL PLANE (this repo's core)             │   │ IMPLEMENTATION PLANE (one reference │
- │                                              │   │ way to build agents)                │
+ │ AGENT CONTROL PLANE (this repo's core)       │   │ REFERENCE IMPLEMENTATION (one       │
+ │                                              │   │ governed way to build an agent)     │
  │ Declare   policy/ (policy as code)           │◄──│ bootstrap CLI · agent-template/     │
  │ Decide    stage gates, merge gate, tamper,   │   │ issue-to-merge workflow             │
  │           capability, residency (no LLM)     │──►│ triage / plan / review ADK agents   │
@@ -42,39 +125,62 @@ Sections: [Two planes](#two-planes) · [DDRR](#ddrr-declare-decide-record-reconc
         └───────────────────────────────────────────────┘
 ```
 
-| Plane | What it holds today | What it will hold | Depends on |
+| Layer | What it holds today | What it will hold | Depends on |
 |---|---|---|---|
-| **Control plane** | `policy/` (the declared source of truth), policy validation, the merge gate, the tamper and capability detectors, residency checks, RACI and risk tiers, the advisory scorers | The evidence ledger (CP2), the agent inventory (CP3), the stage-gate engine (CP4), the reconciler (CP5), platform evidence ingestion (CP6), generated gateway and access policy (CP7), governance metrics (O2) | Only its own code, `policy/` and the Google platform. **Never** the implementation plane. |
-| **Implementation plane** | The bootstrap CLI, `agent-template/`, the issue-to-merge workflow, the triage, plan and review ADK agents, the builder adapters (Copilot, sandbox stub), automations | The intake agent (M9), Antigravity as a builder (D-23), a multi-agent template (DP4) | The control plane, through the contract below |
+| **Control plane** | `policy/` (the declared source of truth), policy validation, the merge gate, the tamper and capability detectors, residency checks, RACI and risk tiers, the advisory scorers | The evidence ledger (CP2), the agent inventory (CP3), the stage-gate engine (CP4), the reconciler (CP5), platform evidence ingestion (CP6), generated gateway and access policy (CP7), governance metrics (O2) | Only its own code, `policy/` and the Google platform. **Never** the reference implementation. |
+| **Reference implementation** | The bootstrap CLI, `agent-template/`, the issue-to-merge workflow, the triage, plan and review ADK agents, the builder adapters (Copilot, sandbox stub), automations | The intake agent (M9), Antigravity as a builder (D-23), a multi-agent template (DP4) | The control plane, through the contract below |
 
 ### The contract
 
-The implementation plane **sends evidence** and **asks for decisions**. The control plane answers and records.
-It never imports, calls or waits on the implementation plane, so an agent built in Gemini Enterprise or
-Antigravity is governed in exactly the same way as one built by this repo's workflow.
+The reference implementation **sends evidence** and **asks for decisions**. The control plane answers and
+records. It never imports, calls or waits on the reference implementation, so it does not depend on how an agent
+was built. Agents built elsewhere do not use these ports: they enter through Reconcile (see
+[Agents built elsewhere](#agents-built-elsewhere)).
 
 | Port (planned, CP1) | Direction | What crosses it |
 |---|---|---|
-| `DecisionPort` | implementation → control | "Stage *s*, these facts: what is the decision and who must approve?" Today this is a direct call to `merge_gate.decide`. |
-| `AuditPort` | implementation → control | A versioned evidence record, written insert-only (CP2). Today trace events stay in memory. |
-| `PolicyPort` | control, read-only | The declared policy at a pinned commit SHA. Today `policy.py` loads it. |
-| `InventoryPort` | control, read-only | One agent's accountability record (CP3). Not built. |
-| `PlatformStatePort` | control ← Google platform, read-only | What is actually live in Agent Registry and Agent Gateway, for Reconcile (CP5). Not built. |
+| `DecisionPort` | reference implementation → control plane | "Stage *s*, these facts: what is the decision and who must approve?" Today this is a direct call to `merge_gate.decide`. |
+| `AuditPort` | reference implementation → control plane | A versioned evidence record, written insert-only (CP2). Today trace events stay in memory. |
+| `PolicyPort` | control plane, read-only | The declared policy at a pinned commit SHA. Today `policy.py` loads it. |
+| `InventoryPort` | control plane, read-only | One agent's accountability record (CP3). Not built. |
+| `PlatformStatePort` | control plane ← Google platform, read-only | What is actually live in Agent Registry and Agent Gateway, for Reconcile (CP5). Not built. |
 
-The shared data types (`models.py`, `ports.py`) form the contract. How the code is split into packages, and the
+The shared data types (`models.py`, `ports.py`) form the contract. The `app/harness/` folder name is a code name, kept until CP1 reorganises the code. How the code is split into packages, and the
 import-boundary tests that keep it split, are CP1. See [Architecture](../ARCHITECTURE.md) for today's layout.
 
 ### Where today's code sits
 
-| Today | Plane | Notes |
+| Today | Layer | Notes |
 |---|---|---|
-| `policy/`, `app/harness/policy.py`, `app/harness/policy_validation/` | Control | Declare |
-| `app/harness/nodes/merge_gate.py`, `tamper_check.py`, `capability_check.py`, `diff_parse.py`, `app/harness/residency.py`, `app/harness/skills.py` | Control | Decide |
-| `app/harness/scorers.py`, `evals/scorers/` | Control | Advisory only, off the decision path (D-19) |
-| `app/harness/nodes/input_guard.py` | Control | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
+| `policy/`, `app/harness/policy.py`, `app/harness/policy_validation/` | Control plane | Declare |
+| `app/harness/nodes/merge_gate.py`, `tamper_check.py`, `capability_check.py`, `diff_parse.py`, `app/harness/residency.py`, `app/harness/skills.py` | Control plane | Decide |
+| `app/harness/scorers.py`, `evals/scorers/` | Control plane | Advisory only, off the decision path (D-19) |
+| `app/harness/nodes/input_guard.py` | Control plane | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
 | `app/harness/models.py`, `app/harness/ports.py` | Contract | Shared types and ports |
-| `app/harness/workflow.py`, `app/harness/nodes/repo_context.py`, `app/harness/adapters/`, `app/harness/bootstrap/`, `app/harness/automations.py`, `agent-template/` | Implementation | Automations stay the one way Reconcile raises work (D-18) |
-| `evals/`, `tests/` | Both | They prove both planes behave |
+| `app/harness/workflow.py`, `app/harness/nodes/repo_context.py`, `app/harness/adapters/`, `app/harness/bootstrap/`, `app/harness/automations.py`, `agent-template/` | Reference implementation | Automations stay the one way Reconcile raises work (D-18) |
+| `evals/`, `tests/` | Both | They prove both layers behave |
+
+---
+
+## Agents built elsewhere
+
+Agents are also built outside the reference implementation: no-code agents in Gemini Enterprise, and agents
+built with Antigravity. They do not pass through this repo's golden workflow, so the stage gates from Frame to
+Verify have not run on them. They are **not** governed like the reference implementation's agents.
+
+**Today, Reconcile is the only control for them.** The path:
+
+1. Agent Registry lists the agent. **platform-provided**
+2. Reconcile finds an agent in Agent Registry with no inventory entry and opens an onboarding issue through an
+   automation (CP5, CP8, D-18). **proposed**
+3. The inventory entry arrives as a reviewed PR, naming the accountable owner, risk tier and allowed
+   destinations (CP3). **proposed**
+4. From then on the stage gates apply to its changes, and Reconcile compares it with its entry (CP4, CP5).
+   **proposed**
+
+What the Google platform enforces at run time (Agent Identity, IAM access policies, Agent Gateway) applies however
+the agent was built. What the control plane adds, the declared owner, the gate decisions and the evidence, starts
+only once the agent is onboarded.
 
 ---
 
@@ -90,21 +196,15 @@ The four verbs the control plane applies at every stage.
 | **Reconcile** | Compare what was declared with what is actually live in Agent Registry and Agent Gateway. | Read-only. Drift opens an issue through an automation (D-18). It never fixes anything itself. |
 
 **DDRR complements the golden workflow; it does not replace it.** The golden workflow is the journey people take
-(eight stages, lanes, who raises and who approves). DDRR is how the control plane governs each stage. Nobody is
+(eight stages, who raises and who approves; lanes, which group stages, are **proposed**). DDRR is how the control plane governs each stage. Nobody is
 trained on DDRR as a process: it is the vocabulary for the control plane's code and docs.
 
 ---
 
 ## Stage × DDRR matrix
 
-Each cell says who does the work (a Google product or **us**) and its status.
-
-| Status | Means |
-|---|---|
-| **built** | In the code, tested, and usable for real today (an offline tool or a policy file). |
-| **against fakes** | In the code and tested, but only against scripted stand-ins: nothing is enforced live yet. |
-| **proposed** | On the roadmap, not in the code. |
-| **platform-provided** | Google runs it. We configure it and read its evidence. |
+Each cell says who does the work (a Google product or **us**) and its status, using the four labels in the
+[status rule](#status-rule).
 
 The merge gate is one cell: **Verify × Decide**. Reconcile runs continuously from **Register** onwards; before an
 agent is registered there is nothing live to compare.
@@ -122,28 +222,12 @@ agent is registered there is nothing live to compare.
 
 ---
 
-## The fleet metaphor
+## Metaphor
 
-Each **agent is a car**. The control plane only earns its place once there are many cars on the road, which matches
-the multi-agent target.
-
-| Part | Maps to |
-|---|---|
-| Engine | Gemini models |
-| Transmission | ADK |
-| Standard chassis and factory line | The **implementation plane**: `agent-template/` and the bootstrap. Every car is built on the same chassis, with brakes, seatbelts and a black box fitted at the factory |
-| Workshop crew and factory robots | Antigravity and GitHub Copilot, which build and modify cars |
-| Driver | The work-item requester, who orders a car and decides where it goes |
-| Number plates | Agent Identity |
-| Vehicle register | Agent Registry |
-| Road rules and toll gates | Agent Gateway and IAM access policies |
-| Fleet operations centre | The **control plane**: the fleet logbook (agent inventory), roadworthy rules (Decide), black-box data and telematics (Record and observability), and spot checks for cars on the road without plates or outside their permit (Reconcile). It can also ground or recall a car (the R5 kill switch) |
-| Order to keys handover | The golden workflow: Frame = order, Register = plates and registration, Provision = garage space, Connect = road access permits, Build = factory line, Verify = roadworthy inspection, Release = handover, Operate = on the road with servicing |
-| Trim levels | The roadmap: more features each model year |
-
-**Where the metaphor stops.** Drivers pick the destination but cannot remove the brakes. Human approvers are the
-inspectors, and they stay accountable: the operations centre decides what needs inspecting, never whether a person
-signs off. Use the metaphor on the site and in one paragraph of the [Vision](../VISION.md), nowhere else.
+The project has one metaphor, used in exactly three places: the [story page](../../site/story.html), one teaser
+sentence on the home page that links to it, and one paragraph of the [Vision](../VISION.md). The story page holds
+its mapping to the parts above and says where it stops. Everywhere else, including this page, the matrix and the
+roadmap, uses the plain words in the [vocabulary](#vocabulary). `tests/site/test_vocabulary.py` checks this.
 
 ---
 

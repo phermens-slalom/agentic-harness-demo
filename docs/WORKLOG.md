@@ -5,6 +5,21 @@ anything learned that should change this plan. Never rewrite old entries; correc
 
 The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
 
+### 2026-12-16 · Simplify 0/5 to 5/5: story spine, vocabulary, concept map, one brand
+- **Changed (series of six PRs, all based on `simplify/00-foundation`):** PR 0 adds the story spine, vocabulary
+  table, status rule, concept map and "Agents built elsewhere" to `docs/tech/CONTROL_PLANE.md`, replaces its
+  metaphor table with a pointer to the story page, renames "Two planes" to "Three layers", swaps the brand to
+  **Agent Control Plane** on every site page, adds placeholder `gate.html`, `architecture.html`, `roles.html` and
+  `start.html` to the nav and footer, aligns the glossary (new terms: Agent Control Plane, Reference implementation,
+  Status labels) and adds `tests/site/test_vocabulary.py`, marked `xfail` until the pages are clean. PRs 1 to 5
+  rebuild the home page, split How it works into the gate and architecture pages, apply the vocabulary to the story,
+  roadmap, trust and FAQ pages, add the roadmap items (CP0, CP8, CP9, H8, the accountable-owner question and the
+  recommended order), and sweep the remaining docs. The last PR to merge removes the `xfail`.
+- **Learned:** "governed exactly like" overstated what the control plane can do for agents built elsewhere: until
+  they are onboarded, Reconcile is the only control. The template's garage and vehicle sample data clashes with the
+  metaphor; H8 replaces it, with evals, in a later PR.
+- **Not changed:** `app/`, `policy/`, `evals/`, `agent-template/` and `.github/`.
+
 ### 2026-12-16 · Simpler site: How it works, Trust and FAQ pages; control plane on the site
 - **Changed:** the home page (`site/index.html`, about 10,800 words in 13 sections) is split. The home page keeps the
   hero, the pillars and what the control plane is not, a new "Go deeper" strip, the persona switcher and getting

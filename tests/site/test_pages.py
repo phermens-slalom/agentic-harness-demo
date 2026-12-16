@@ -61,11 +61,15 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(
             [p.name for p in PAGES],
             [
+                "architecture.html",
                 "faq.html",
+                "gate.html",
                 "glossary.html",
                 "how.html",
                 "index.html",
                 "roadmap.html",
+                "roles.html",
+                "start.html",
                 "story.html",
                 "trust.html",
             ],
@@ -154,12 +158,13 @@ class SiteTests(unittest.TestCase):
     def test_roadmap_page_covers_the_control_plane_milestone(self) -> None:
         page = (SITE / "roadmap.html").read_text(encoding="utf-8")
         roadmap = (ROOT / "docs/ROADMAP.md").read_text(encoding="utf-8")
-        row = re.search(r"^\| \*\*CP\*\* \| [^|]+ \| CP1–CP(\d+) \|", roadmap, re.MULTILINE)
-        self.assertTrue(row, 'docs/ROADMAP.md has no "| **CP** |" milestone row')
+        row = re.search(r"^\| \*\*CP\*\* \| [^|]+ \| CP([01])–CP(\d+) \|", roadmap, re.MULTILINE)
+        self.assertTrue(row, 'docs/ROADMAP.md has no "| **CP** |" milestone row (CP0–CPn or CP1–CPn)')
         items = re.findall(r"^### CP(\d+) · .*\n- \*\*Status:\*\* (\w+)", roadmap, re.MULTILINE)
         numbers = [int(n) for n, _ in items]
         # The milestone row's range and the CP item headings must agree.
-        self.assertEqual(numbers, list(range(1, int(row.group(1)) + 1)) if row else [])
+        # The range may start at CP0 (the demo environment) or CP1.
+        self.assertEqual(numbers, list(range(int(row.group(1)), int(row.group(2)) + 1)) if row else [])
         cards = re.findall(r'<article class="msc[^"]*" id="([^"]+)">(.*?)</article>', page, re.DOTALL)
         self.assertTrue(cards, "roadmap page has no milestone cards")
         # CP is the first milestone in docs/ROADMAP.md, so it is the first card on the page.
@@ -200,8 +205,11 @@ class SiteTests(unittest.TestCase):
         checks = yaml.safe_load((ROOT / "policy/risk_tiers.yaml").read_text(encoding="utf-8"))[
             "required_checks"
         ]
-        self.assertIn(f"<b>{len(checks)}</b><span>required checks", index)
-        self.assertIn("Run the six checks", index)  # AGENTS.md lists six commands
+        # The figure may sit inside markup, such as <b>6</b><span>required checks.
+        self.assertRegex(index, rf"\b{len(checks)}\b(?:\s|<[^>]+>)*required checks")
+        # AGENTS.md lists six commands. Getting started moves from the home page to start.html.
+        start = (SITE / "start.html").read_text(encoding="utf-8")
+        self.assertIn("Run the six checks", index + start)
 
     def test_pages_workflow_is_pinned_and_least_privilege(self) -> None:
         wf = (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8")

@@ -13,19 +13,25 @@ docs, then the site. Fix the site.
 |---|---|
 | `index.html` | The home page, kept short: the control plane on [Gemini Enterprise](https://docs.cloud.google.com/gemini/enterprise/docs) and its three pillars, what it is not, links to the deeper pages, the persona switcher and getting started. The headline figures that `tests/site/test_pages.py` checks live here |
 | `how.html` | How it works, and the site's full description of the control plane, so readers need not open [Control plane](CONTROL_PLANE.md): the two planes, the contract and its ports, the four verbs (DDRR) and where today's code sits; the stage × DDRR matrix (with the merge gate as the Verify × Decide cell) and the issue-to-merge loop; what Google provides and what we build, the regions and the platform scope; the merge-gate replay; the code layout (C1 to C3); the delivery lanes; and the evidence-record sketch |
+| `gate.html` | The merge gate: risk tiers, phases and the gate replay. A placeholder that points to `how.html#gate` until the content moves |
+| `architecture.html` | Architecture: the code layout (C1 to C3), the generated agent repo and the tech stack. A placeholder that points to `how.html#architecture` until the content moves |
+| `roles.html` | Pick your role: the persona switcher. A placeholder that points to the home page until the content moves |
+| `start.html` | Get started: the six checks and the bootstrap stages. A placeholder that points to the home page until the content moves |
 | `roadmap.html` | Status and roadmap: what is built, a stub or blocked, then each milestone in plain language, the next few steps and what is waiting on people |
 | `trust.html` | Safety controls and stated limits, sources, and the validation log |
 | `faq.html` | Quick answers, and the comparison with the alternatives |
 | `glossary.html` | The glossary, mirroring [`GLOSSARY.md`](../GLOSSARY.md) with a filter box |
-| `story.html` | A visual story of the control plane, told as a fleet of cars in five scenes (one car, the factory line, the fleet on the road, the operations centre, trim levels) with a "where the metaphor stops" note. Styled by `assets/css/story.css`; all its art is inline SVG. CSS-only motion, with a "Pause animations" checkbox, and switched off under `prefers-reduced-motion`. Every page's primary nav links to it. See [Control plane](CONTROL_PLANE.md#the-fleet-metaphor) |
+| `story.html` | The visual story of the control plane, in five scenes, with a "where the metaphor stops" note. It is the only page that uses the project's metaphor (see [Control plane](CONTROL_PLANE.md#metaphor)). Styled by `assets/css/story.css`; all its art is inline SVG. CSS-only motion, with a "Pause animations" checkbox, and switched off under `prefers-reduced-motion`. Every page's primary nav links to it |
 | `assets/css/styles.css` | All styling. Light theme, system fonts, no external requests |
 | `assets/css/story.css` | Extra styling for `story.html` only. No external requests |
 | `assets/js/main.js` | Small, dependency-free, shared by every page: scroll reveal, tabs (architecture views on `how.html`, the persona switcher on `index.html`), copy buttons, the gate replay (`how.html`) |
 | `assets/img/` | Hand-drawn SVG art: hero scene, four characters, backgrounds, favicon |
 | `.nojekyll` | Tells GitHub Pages to serve the folder as it is |
 
-Every page shares one primary nav, which a test checks: How it works, Story, Roadmap, Trust, FAQ, Glossary and Get
-started. Keep the home page short. Put detail on the page it belongs to, and the control-plane description on
+Every page shares one primary nav, which a test checks: How it works, Merge gate, Architecture, Story, Roadmap,
+Trust, FAQ, Glossary, Roles and Get started. Every page's brand, `<title>` and meta tags say **Agent Control
+Plane**. `tests/site/test_vocabulary.py` keeps the retired terms in [Control plane](CONTROL_PLANE.md#vocabulary)
+off the site and out of the docs. Keep the home page short. Put detail on the page it belongs to, and the control-plane description on
 `how.html`, which mirrors [Control plane](CONTROL_PLANE.md): change both in the same PR.
 
 Design choices: no framework, no build step, no third-party scripts, fonts or analytics. Every page works
