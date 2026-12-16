@@ -11,12 +11,12 @@ docs, then the site. Fix the site.
 
 | Path | What it is |
 |---|---|
-| `index.html` | The home page, kept short: the control plane on [Gemini Enterprise](https://docs.cloud.google.com/gemini/enterprise/docs) and its three pillars, what it is not, links to the deeper pages, the persona switcher and getting started. The headline figures that `tests/site/test_pages.py` checks live here |
-| `how.html` | How it works, and the site's full description of the control plane, so readers need not open [Control plane](CONTROL_PLANE.md): the two planes, the contract and its ports, the four verbs (DDRR) and where today's code sits; the stage × DDRR matrix (with the merge gate as the Verify × Decide cell) and the issue-to-merge loop; what Google provides and what we build, the regions and the platform scope; the merge-gate replay; the code layout (C1 to C3); the delivery lanes; and the evidence-record sketch |
-| `gate.html` | The merge gate: risk tiers, phases and the gate replay. A placeholder that points to `how.html#gate` until the content moves |
-| `architecture.html` | Architecture: the code layout (C1 to C3), the generated agent repo and the tech stack. A placeholder that points to `how.html#architecture` until the content moves |
-| `roles.html` | Pick your role: the persona switcher. A placeholder that points to the home page until the content moves |
-| `start.html` | Get started: the six checks and the bootstrap stages. A placeholder that points to the home page until the content moves |
+| `index.html` | The short home page: the headline, the story spine, the three pillars, the three-layer diagram (`assets/img/layers.svg`), a teaser for the story page, what is built today and go-deeper cards. The headline figures that `tests/site/test_pages.py` checks live here |
+| `how.html` | How it works, and the site's full description of the control plane, so readers need not open [Control plane](CONTROL_PLANE.md): the concept map, the three layers and the contract, the stage × DDRR matrix with a note on delivery lanes, agents built elsewhere, and Google versus us with the regions |
+| `gate.html` | The merge gate: risk tiers, phases, the gate replay, and the robot and person characters |
+| `architecture.html` | Architecture: the C1 to C3 levels, the generated agent repo and the tech stack |
+| `roles.html` | Pick your role: the persona switcher |
+| `start.html` | Get started: getting started, and the six checks ("Run the six checks") |
 | `roadmap.html` | Status and roadmap: what is built, a stub or blocked, then each milestone in plain language, the next few steps and what is waiting on people |
 | `trust.html` | Safety controls and stated limits, sources, and the validation log |
 | `faq.html` | Quick answers, and the comparison with the alternatives |
@@ -24,8 +24,8 @@ docs, then the site. Fix the site.
 | `story.html` | The visual story of the control plane, in five scenes, with a "where the metaphor stops" note. It is the only page that uses the project's metaphor (see [Control plane](CONTROL_PLANE.md#metaphor)). Styled by `assets/css/story.css`; all its art is inline SVG. CSS-only motion, with a "Pause animations" checkbox, and switched off under `prefers-reduced-motion`. Every page's primary nav links to it |
 | `assets/css/styles.css` | All styling. Light theme, system fonts, no external requests |
 | `assets/css/story.css` | Extra styling for `story.html` only. No external requests |
-| `assets/js/main.js` | Small, dependency-free, shared by every page: scroll reveal, tabs (architecture views on `how.html`, the persona switcher on `index.html`), copy buttons, the gate replay (`how.html`) |
-| `assets/img/` | Hand-drawn SVG art: hero scene, four characters, backgrounds, favicon |
+| `assets/js/main.js` | Small, dependency-free, shared by every page: scroll reveal, tabs (architecture views on `architecture.html`, the persona switcher on `roles.html`), copy buttons, the gate replay (`gate.html`) |
+| `assets/img/` | Hand-drawn SVG art: `layers.svg` (the three-layer diagram), the hero scene and the robot and person characters (used on `gate.html` only), backgrounds, favicon |
 | `.nojekyll` | Tells GitHub Pages to serve the folder as it is |
 
 Every page shares one primary nav, which a test checks: How it works, Merge gate, Architecture, Story, Roadmap,
@@ -39,7 +39,7 @@ without JavaScript except the gate replay, the tabs and the copy buttons.
 
 ### The gate replay is a replay
 
-The "merge gate" section on `how.html` does not reimplement the gate in the browser. Each scenario is a documented output
+The "merge gate" section on `gate.html` does not reimplement the gate in the browser. Each scenario is a documented output
 of the real code, taken from [`EXAMPLES.md`](../EXAMPLES.md) (examples 2 to 7), from a task in
 `evals/golden_tasks/` run through `evals/run_evals.py`, or (reviewer lockout) from the literal reason string in
 `merge_gate.py`, which `tests/app/harness/workflow/` checks. If the gate's rules or outputs change, update the
@@ -93,11 +93,11 @@ Do this only once the domain owner and the security team agree. Nothing in the r
 2. Run the checks. `tests/site/test_pages.py` fails when a local link, anchor or asset is missing, when a link into
    the repo points at a path that no longer exists, when anything loads from a third-party host, or when the
    Pages workflow stops being SHA-pinned.
-3. Update the figures that were true on 16 December 2026: 407 tests, 73 scored golden tasks (75 in total,
+3. Update the figures that were true on 16 December 2026: 409 tests, 73 scored golden tasks (75 in total,
    two documented open gaps), the blockers, the status snapshot and milestone states on `roadmap.html`, the
-   badges at the top of `index.html`, and the `ARCHITECTURE.md` state marks. `tests/site/test_pages.py` checks
+   badges on `index.html`, the "Run the six checks" block on `start.html`, and the `ARCHITECTURE.md` state marks. `tests/site/test_pages.py` checks
    the task, gap and required-check counts, that `roadmap.html` has a card for every milestone, and that the
-   control-plane card agrees with CP1 to CP7. The test count is not checked: run `uv run pytest -q` and copy the passed count to both `index.html` and `roadmap.html`.
+   control-plane card agrees with CP1 to CP7. The test count is not checked: run `uv run pytest -q` and copy the passed count to `index.html`, `start.html` and `roadmap.html`.
    `tests/docs/test_glossary.py` checks that `glossary.html` has every term in `GLOSSARY.md`, in sorted order.
 4. Keep the honest parts: the early-stage banner, the blockers, the "what the controls do not cover" list, and the
    "to be validated" items (licence, security contact). The site says "to be validated" where the docs say

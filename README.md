@@ -1,21 +1,31 @@
-# Agentic Harness Demo
+# Agent Control Plane
 
-A **governance control plane on top of Gemini Enterprise**, built with ADK. Google's platform runs the agents and
-their controls. This repo is the layer that declares what must be true as reviewed policy as code, decides with
-deterministic gates, records the evidence, and checks that what is live matches what was declared. Its three
-pillars are **governance**, **observability** and **auditability and accountability**. The control plane governs
-an agent whatever tool built it. See [`docs/tech/CONTROL_PLANE.md`](docs/tech/CONTROL_PLANE.md).
+**A governance control plane for AI agents on Gemini Enterprise Agent Platform.**
 
-The repo has two planes. The **control plane** is `policy/` (policy and role assignments as adaptable data), the
-deterministic merge gate and its detectors, and the checks that prove the controls work. The **implementation
-plane** is one reference way to build agents: an issue-to-merge loop for the Build and Verify stages, a staged
+Teams are building more and more AI agents, in many different ways. Someone has to say what each agent may do,
+prove it was checked, and notice when what is live differs from what was approved. Gemini Enterprise Agent
+Platform provides the enforcement: an identity for each agent (Agent Identity), a register of what it may reach
+(Agent Registry), and a gateway that enforces it (Agent Gateway). Agent Control Plane is the control plane on
+top. It **declares** the rules as code, **decides** with plain code, **records** the evidence, and **reconciles**
+what is live against what was approved. Its three pillars are **governance**, **observability** and
+**auditability and accountability**. See [`docs/tech/CONTROL_PLANE.md`](docs/tech/CONTROL_PLANE.md).
+
+Agents reach production through one **golden workflow** of eight stages, and the control plane applies those four
+steps at every stage. A **reference implementation** shows one governed way to build an agent. Agents built
+elsewhere, such as in Gemini Enterprise or with Antigravity, are discovered through Agent Registry and onboarded
+into the inventory. People stay accountable: plain code decides what needs a person, and people make the call.
+(The repo name, `agentic-harness-demo`, is the project's earlier name.)
+
+The repo has three layers: the Google platform, the control plane and the reference implementation. The **control plane** is `policy/` (policy and role assignments as adaptable data), the
+deterministic merge gate and its detectors, and the checks that prove the controls work. The **reference
+implementation** is one reference way to build agents: an issue-to-merge loop for the Build and Verify stages, a staged
 bootstrap CLI and the agent template. The golden workflow (eight stages, from idea to an agent running live) is the
 journey people take, and the control plane governs each stage of it. Evals gate changes to both. Humans stay accountable; `policy/raci.yaml` is an illustrative, adaptable starting point for
 roles and responsibilities.
 
-**Status.** The split into two planes and the platform-first approach are **proposed** (D-20 to D-23), and no code
-has moved. Built today, against fakes: the policy files, the merge gate, the detectors, the workflow, the
-bootstrap CLI and the evals. Proposed: the evidence ledger, the agent inventory, the stage-gate engine, the
+**Status.** The split into three layers and the platform-first approach are **proposed** (D-20 to D-23), and no code
+has moved. Built: the policy files and their validation, and the bootstrap CLI. The merge gate is against fakes
+(logic built and tested; enforced once R1 lands), as are the input guard and the issue-to-merge workflow. Proposed: the evidence ledger, the agent inventory, the stage-gate engine, the
 reconciler, platform evidence ingestion and generated platform policy (CP1 to CP7 in
 [`docs/ROADMAP.md`](docs/ROADMAP.md)). See [`docs/CHANGELOG.md`](docs/CHANGELOG.md) for what changed and
 [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md) for what is still open.
@@ -41,12 +51,12 @@ A visual overview lives in [`site/`](site) and deploys to GitHub Pages; see [Pro
 
 ## Layout
 
-Plane is where the path sits in the proposed two-plane split ([Control plane](docs/tech/CONTROL_PLANE.md#where-todays-code-sits)).
-Code has not moved; splitting it is CP1. `app/harness/workflow.py` and the other implementation files call the
-control plane's checks today, so the rule that the control plane never depends on the implementation plane will
+Layer is where the path sits in the proposed split into three layers ([Control plane](docs/tech/CONTROL_PLANE.md#where-todays-code-sits)).
+Code has not moved; splitting it is CP1, which also reorganises the `app/harness/` folder name. `app/harness/workflow.py` and the other implementation files call the
+control plane's checks today, so the rule that the control plane never depends on the reference implementation will
 be enforced by CP1's import-boundary tests, not yet.
 
-| Path | Plane | What it is | Status |
+| Path | Layer | What it is | Status |
 | --- | --- | --- | --- |
 | `policy/` | Control | `golden_workflow`, `raci`, `risk_tiers` (phases, approvers, required checks), `routing`, `residency`, `review_checklist`, `capabilities` (allowlists for new-capability detectors), `automations` (scheduled and alert-triggered issues) | Working; confirm TODOs |
 | `app/harness/golden.py` | Control | Loads and validates stages and RACI (13 steps covered, one A per row) | Working, tested |
@@ -69,11 +79,11 @@ be enforced by CP1's import-boundary tests, not yet.
 
 ## Prerequisites
 
-Required for the harness and for generated agent repos (their `lint` check and `AGENTS.md` commands call `agents-cli`; `evals_no_regression` will once it is wired, E3):
+Required for this repo and for generated agent repos (their `lint` check and `AGENTS.md` commands call `agents-cli`; `evals_no_regression` will once it is wired, E3):
 
 | Tool | Why | Install |
 | --- | --- | --- |
-| Python 3.11+ | harness and agents | python.org |
+| Python 3.11+ | this repo and agents | python.org |
 | [uv](https://docs.astral.sh/uv/getting-started/installation/) | runs/installs `agents-cli` | Windows: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 \| iex"` |
 | Node.js | needed by `agents-cli` setup | nodejs.org |
 | [`agents-cli`](https://github.com/google/agents-cli) (`google-agents-cli` on PyPI) | lint, evals, scaffold, deploy | `uvx --python 3.13 google-agents-cli setup` |
@@ -100,16 +110,16 @@ uv run pytest -q                         # policy, gate, workflow, golden, boots
 uv run python evals/run_evals.py --out .m0-eval-report.json   # dry-run evals + metrics
 uv run agentic-bootstrap plan spec.yaml             # illustrative workload-infrastructure plan
 uv run agentic-bootstrap new spec.yaml ./my-agent   # render agent repo from agent-template/
-uv run agentic-bootstrap check ./my-agent           # harness policy checks (exit 1 on findings)
+uv run agentic-bootstrap check ./my-agent           # policy checks for the generated repo (exit 1 on findings)
 ```
 
-`agentic-bootstrap check` validates harness-specific framework, residency, and required-file rules; it does not
+`agentic-bootstrap check` validates policy-specific framework, residency, and required-file rules; it does not
 detect secrets. CI runs Gitleaks for secret detection. CodeQL and pull-request dependency review run
 on public repositories or when `GHAS_ENABLED=true` is set after enabling GitHub Code Security.
 Dependency review also requires the dependency graph to be enabled. Gitleaks CLI
 v8.30.1 is installed from its official release using a verified SHA-256 digest; GitHub secret scanning and push protection remain an open licensing question (GHAS, Q11).
 
-> NOTE: The generated agent has its own environment. Run `deactivate` (or open a new terminal) after `agentic-bootstrap`, then `cd my-agent` for the `agents-cli` commands. Staying in the harness venv causes uv's harmless "`VIRTUAL_ENV` does not match the project environment path" warning.
+> NOTE: The generated agent has its own environment. Run `deactivate` (or open a new terminal) after `agentic-bootstrap`, then `cd my-agent` for the `agents-cli` commands. Staying in this repo's venv causes uv's harmless "`VIRTUAL_ENV` does not match the project environment path" warning.
 
 ## Next steps
 
@@ -117,7 +127,7 @@ The full backlog, decisions and per-task Claude Code prompts live in [`docs/ROAD
 The list below is the short version. The control plane milestone (CP1 to CP7) is the new top milestone. CP1, CP2
 and CP3 are P0. Everything in it is **proposed** until the owners sign off on D-20 to D-23.
 
-1. **CP1:** split the code into a control plane package and an implementation plane package, with the shared types
+1. **CP1:** split the code into a control plane package and a reference implementation package, with the shared types
    and ports as the contract and import-boundary tests. The merge gate's decisions must not change. See
    [`docs/tech/CONTROL_PLANE.md`](docs/tech/CONTROL_PLANE.md).
 2. **CP2:** define the evidence schema and an insert-only ledger (a JSONL fake first, BigQuery later).
@@ -126,7 +136,7 @@ and CP3 are P0. Everything in it is **proposed** until the owners sign off on D-
 5. Resolve the R2 auth blocker with security team: GitHub's Copilot issue-assignment API requires a user token (a personal access token or a GitHub App user-to-server token), and its agent-tasks API refuses installation tokens, which this harness requires. Then implement the `GitHubPort`; see [`docs/ROADMAP.md`](docs/ROADMAP.md#r2--real-githubport-on-the-github-app-copilot-aware).
 6. Install `.[adk]`, set `GOOGLE_GENAI_USE_ENTERPRISE=TRUE` (the old `GOOGLE_GENAI_USE_VERTEXAI` is still accepted), `GOOGLE_CLOUD_LOCATION=australia-southeast2`, `HARNESS_MODEL_DEFAULT`, `HARNESS_SKILLS_DIR` (pinned skills repository); exercise the adapters in `adk web`.
 7. Wire `agents-cli eval run` and the existing `eval_gate.py` comparator into the `evals_no_regression` job of `agent-template/.github/workflows/agent-checks.yml` (E3); replace golden tasks with closed PRs from representative repositories.
-8. Stage 3: generate HCL from designs against the cloud platform module. Port to an ADK 2.0 Workflow (`docs/tech/ADK_PORT.md`).
+8. Stage 3: generate HCL from designs against the Google platform module. Port to an ADK 2.0 Workflow (`docs/tech/ADK_PORT.md`).
 
 ## Ground rules
 
@@ -136,6 +146,6 @@ and CP3 are P0. Everything in it is **proposed** until the owners sign off on D-
 - Every prompt, model, skill or policy change goes through `evals/` before merge.
 - Every change is a PR; no console changes. No personal tokens: GitHub App + Workload Identity Federation only.
 - Google ADK is the only agent framework.
-- The control plane governs an agent whatever tool built it, and it never depends on the implementation plane (D-20, proposed; CP1 will add the tests that enforce it).
+- The control plane governs an agent whatever tool built it, and it never depends on the reference implementation (D-20, proposed; CP1 will add the tests that enforce it).
 - Use Google's controls and configure them as reviewed code; do not rebuild them or add a second console (D-21, proposed).
 - DDRR complements the golden workflow. It does not replace it, and it adds no LLM to a decision.

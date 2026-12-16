@@ -1,20 +1,20 @@
 # Getting started
 
-How to install the harness, run its checks, and try the bootstrap. Commands come from the
+How to install this repo, run its checks, and try the bootstrap. Commands come from the
 [README](../README.md) and [`AGENTS.md`](../AGENTS.md).
 
 ## What you need
 
 | Tool | Why | Notes |
 |---|---|---|
-| Python 3.11, 3.12 or 3.13 | Runs the harness | The repo pins 3.13 locally (`.python-version`). It needs `<3.14`. |
+| Python 3.11, 3.12 or 3.13 | Runs this repo's code | The repo pins 3.13 locally (`.python-version`). It needs `<3.14`. |
 | [uv](https://docs.astral.sh/uv/getting-started/installation/) | Installs packages and runs `agents-cli` | |
 | Node.js | Needed by `agents-cli` setup | |
 | [`agents-cli`](https://github.com/google/agents-cli) | Used by generated agents for lint, evals and deploy | `uvx --python 3.13 google-agents-cli setup` |
 
-You only need `agents-cli` for generated agent repos. The harness itself needs Python and `uv`.
+You only need `agents-cli` for generated agent repos. This repo itself needs Python and `uv`.
 
-Cloud access is **not** needed to run the harness tests or the dry-run evals. Local runs can use an
+Cloud access is **not** needed to run the tests or the dry-run evals. Local runs can use an
 AI Studio key. Cloud features need Google Cloud sign-in (`agents-cli login`).
 
 ## Set up
@@ -23,7 +23,7 @@ AI Studio key. Cloud features need Google Cloud sign-in (`agents-cli login`).
 uv sync --extra dev
 ```
 
-This installs the harness and the dev tools (`pytest`, `hypothesis`, `ruff`, `ty`, `codespell`, `sunglasses`).
+This installs this repo and the dev tools (`pytest`, `hypothesis`, `ruff`, `ty`, `codespell`, `sunglasses`).
 
 ## Check that everything works
 
@@ -47,7 +47,7 @@ uv run python evals/run_evals.py --out .m0-eval-report.json
 | `pytest -q` | The code and the policy files behave, and every docs link and heading anchor resolves |
 | `run_evals.py` | The gate and workflow give the right answer on the golden tasks |
 
-For a full end-to-end run (harness, then a new agent, then the agent's checks, then cleanup):
+For a full end-to-end run (this repo, then a new agent, then the agent's checks, then cleanup):
 
 ```bash
 python scripts/e2e.py          # or: make e2e
@@ -98,7 +98,7 @@ agents-cli install && agents-cli lint && uv run pytest
 | Setting | Meaning |
 |---|---|
 | `HARNESS_ENV=local` | Allows an AI Studio key for development. Anything else needs Gemini models on [Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) (formerly Vertex AI). |
-| `GOOGLE_GENAI_USE_ENTERPRISE=TRUE` | Use Gemini models on Agent Platform. The old name `GOOGLE_GENAI_USE_VERTEXAI` is still accepted. If both are set and disagree, the harness refuses. |
+| `GOOGLE_GENAI_USE_ENTERPRISE=TRUE` | Use Gemini models on Agent Platform. The old name `GOOGLE_GENAI_USE_VERTEXAI` is still accepted. If both are set and disagree, the code refuses. |
 | `AGENTS_CLI_TELEMETRY=0` | Turns off agents-cli usage telemetry, which is on by default since v1.9.0. Set in the template workflows. It keeps egress and residency under our control. |
 | `GOOGLE_CLOUD_LOCATION` | Must be an allowed Australian region. Never `global`. |
 | `HARNESS_MODEL_DEFAULT` | The model name. Override per role with `HARNESS_MODEL_TRIAGE`, `_PLANNER`, `_REVIEWER`. |

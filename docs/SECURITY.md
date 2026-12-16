@@ -1,6 +1,6 @@
 # Security
 
-What the harness does to stay safe, what it does not cover, and what is still open.
+What this repo does to stay safe, what it does not cover, and what is still open.
 This page describes the repo as it is. It is not a promise about anything outside the repo.
 
 Not yet reviewed by security team. TODO: UNCONFIRMED sign-off (see the `TODO(security)`
@@ -32,7 +32,7 @@ more widely.
 | Missing or false check results | The gate escalates when any required check is missing or failing | `nodes/merge_gate.py` |
 | An agent approves its own work | Reviewer lockout | `nodes/merge_gate.py` |
 | Prompt injection in issues, CI output, review findings, PR comments or repo files | Input guard: Model Armor and Sunglasses together, blocked if either blocks. Fails closed on any scanner error. Ships in `shadow` mode. | `nodes/input_guard.py`, `adapters/composite_scanner.py`, `policy/input_guard.yaml` |
-| A model call is steered or leaks | `ModelArmorPlugin` on the harness's ADK app screens model input and replies. Outside local use both templates are required. | `adapters/adk_agents.py` |
+| A model call is steered or leaks | `ModelArmorPlugin` on this repo's ADK app screens model input and replies. Outside local use both templates are required. | `adapters/adk_agents.py` |
 | A model-chosen file name reads a secret | Repo context refuses absolute paths, `..` and a deny list. Caps the size. | `nodes/repo_context.py`, `policy/routing.yaml` |
 | An LLM reply is malformed or hostile | Output is parsed against a schema. One retry, then escalate. | `adapters/adk_agents.py` |
 | Data leaves Australia | Allowed regions only. Model backend must be Gemini models on [Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) (formerly Vertex AI) outside local use. Conflicting backend variables are refused. agents-cli usage telemetry is switched off (`AGENTS_CLI_TELEMETRY=0`) so no usage data leaves through an unmanaged egress path. | `residency.py`, `policy/residency.yaml` |

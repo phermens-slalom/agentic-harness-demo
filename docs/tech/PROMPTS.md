@@ -1,6 +1,6 @@
 # Prompts and agent signals
 
-How the harness's agents are instructed, and how they tell the harness they are stuck. This is roadmap item
+How this repo's agents are instructed, and how they tell the workflow they are stuck. This is roadmap item
 [H4](../ROADMAP.md#h4--unhobble-prompts-and-agent-signals). Prompts, skills and builder profiles change behaviour,
 so a change to them is tier 3 and needs a behaviour eval. The builder is the GitHub Copilot coding agent today; Antigravity ([enterprise controls](https://docs.cloud.google.com/gemini/enterprise/docs/ai-developer-tools-settings)) is a candidate builder (D-23, proposed; residency Q36).
 
@@ -16,7 +16,7 @@ the dry-run evals only prove the orchestration, not how a model responds to the 
 | Give the goal, the reasons and the completion criteria, not a fixed script | The builder is told which issue to resolve and gets the acceptance criteria as its definition of done. The plan's steps are a suggested approach it may depart from if it explains why in the PR body. Triage, planner and reviewer prompts open with their goal. | `CopilotBuilder._instructions`, the `_INSTRUCTION` text in `adk_agents.py`, `agent-builder.agent.md` |
 | Show the real limits | Every feedback message to the builder says "Attempt n of N" and how many remain. The reviewer is told it sees file names and repo context but not the diff. R5 adds time and premium requests. | `IssueToMerge._attempt_note`, `AdkReviewer`, [R5](../ROADMAP.md#r5--operational-controls-kill-switch-allowlist-concurrency-time-and-budget-caps) |
 | Let an unattended agent report a problem instead of guessing | Triage, plan and review output carry an optional `problem`. The builder asks Copilot to write a "Problems" section in the PR body. | `ProblemOut`, `AgentProblem`, `agent-builder.agent.md` |
-| Say why each kept rule exists | Each rule in the template's `AGENTS.md` and `prompts.py` has a short reason, for example the PR size limit points to `max_lines_for_tier_1` in the harness policy. No new rules and no capitals or emphatic words. | `agent-template/AGENTS.md`, `agent/prompts.py` |
+| Say why each kept rule exists | Each rule in the template's `AGENTS.md` and `prompts.py` has a short reason, for example the PR size limit points to `max_lines_for_tier_1` in the repo policy. No new rules and no capitals or emphatic words. | `agent-template/AGENTS.md`, `agent/prompts.py` |
 | Adjust effort with config, not emphasis | `HARNESS_THINKING_DEFAULT` and `HARNESS_THINKING_<ROLE>` (see [ADK port notes](ADK_PORT.md)). Unset means the model's default. | `thinking_for()` |
 
 A prompt is not authorisation. Permissions, egress, residency and merge rights stay in code, GitHub settings and

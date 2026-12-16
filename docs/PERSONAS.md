@@ -1,6 +1,6 @@
 # Personas
 
-Who works with the harness and the [delivery process](DELIVERY.md), which lanes they work in, how they come in,
+Who works with the control plane and the [delivery process](DELIVERY.md), which lanes they work in, how they come in,
 and what they raise or approve. People are described by role only. There is one section per policy role.
 
 Approvals here come from `policy/raci.yaml`, `policy/risk_tiers.yaml` and `policy/golden_workflow.yaml` as they

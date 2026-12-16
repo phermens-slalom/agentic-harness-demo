@@ -1,8 +1,8 @@
 # Delivery process
 
-How a person takes an idea to a running agent, and how that relates to the harness in this repo.
+How a person takes an idea to a running agent, and how that relates to the control plane in this repo.
 
-Status: **a proposal**. The harness (the controls) is built and tested against fakes. The delivery process
+Status: **a proposal**. The control plane's controls are built and tested, the merge gate against fakes (logic built and tested; enforced once R1 lands). The delivery process
 (the lanes below) is a design. It has not been tested on real work and nothing in the code knows what a lane
 is. Where something is not built, this page says so and gives the roadmap ID. New words are in the
 [Glossary](GLOSSARY.md).
@@ -17,12 +17,12 @@ is. Where something is not built, this page says so and gives the roadmap ID. Ne
 | Changes by | Reviewed PRs to `policy/` and `app/harness/` | Reviewed PRs to this page, then to policy once the owner agrees (D-16, Q20) |
 | Status | Built, with fakes. Real GitHub client blocked (R2). | Design only |
 
-The harness stays as it is. The delivery process sits on top and says *when* a piece of work may move on. The
-harness is what *enforces* each exit, where an enforcing control exists.
+The merge gate stays as it is. The delivery process sits on top and says *when* a piece of work may move on. The
+control plane is what *enforces* each exit, where an enforcing control exists.
 
 ## How this relates to the control plane
 
-The harness is the first part of a proposed **governance control plane** on top of Gemini Enterprise (D-20, see
+The code in this repo is the first part of a proposed **governance control plane** for Gemini Enterprise Agent Platform (D-20, see
 [Control plane](tech/CONTROL_PLANE.md)). The lanes below are the human journey, and the control plane governs
 each stage of that journey with four verbs: Declare, Decide, Record and Reconcile (DDRR). DDRR is vocabulary for
 the control plane. It does not replace the golden workflow, and nobody is trained on it as a process.
@@ -37,7 +37,7 @@ Each golden-workflow stage is one row of the
 | provision | Harden | **Provision** row. Residency and tier 3 for Terraform are built. |
 | connect | Harden | **Connect** row. Agent Gateway and IAM access policies enforce; generated policy is proposed (CP7). |
 | build | Prototype (sandbox) and Verify | **Build** row. The input guard and plan approval run against fakes. |
-| verify | Verify | **Verify** row. The merge gate is the **Verify × Decide** cell, against fakes until R1. |
+| verify | Verify | **Verify** row. The merge gate is the **Verify × Decide** cell, against fakes (logic built and tested; enforced once R1 lands). |
 | release | Harden | **Release** row. A release stage gate is proposed (CP4). |
 | operate | Operate | **Operate** row. Platform logs and Agent Gateway; our metrics and kill switch are proposed (CP6, O2, R5). |
 
@@ -116,14 +116,14 @@ Three parts, each with one job. This is a proposal (D-17, owner unassigned, Buil
 | Part | Job |
 |---|---|
 | **An external process orchestrator** | The intended home for the delivery process. It holds each idea-to-production journey as a long-running case (the **delivery-process record**), routes human tasks with SLAs, waits on reviews, and is the UI for non-engineers. It coordinates agents. It does not author them. |
-| **The harness** | The deterministic evidence-and-decision engine the orchestrator calls, for questions like "does this lane's exit pass?" and "what tier is this PR, and who approves?". It never calls an LLM. |
+| **The control plane** | The deterministic evidence-and-decision engine the orchestrator calls, for questions like "does this lane's exit pass?" and "what tier is this PR, and who approves?". It never calls an LLM. |
 | **GitHub** | Enforces merges (D-03). Not built yet: the gate's decision is not yet published as a required check (R1, blocked by R2). |
 
 Rules that keep the three apart:
 
 - **An orchestrator approval never replaces the merge gate or a GitHub review.** It must map to the same team
   identities, and reviewer lockout (R7) still applies.
-- **Agents built through the harness stay ADK only.** The orchestrator coordinates them but does not replace
+- **Agents built through the reference implementation stay ADK only.** The orchestrator coordinates them but does not replace
   the framework.
 - **The orchestrator is not named in this repo.** It is a category: an external process orchestrator for
   long-lived processes that mix agents, APIs and people.
@@ -135,7 +135,7 @@ Rules that keep the three apart:
 - `agentic-bootstrap lane status|next` (DP3) is an engineer convenience. It reads the same lane-exit contract
   (DP10) as the orchestrator.
 - **Ownership of the delivery process stays open (Q20).** So does whether long human waits live in the
-  orchestrator or in the harness's own durable runtime (Q21).
+  orchestrator or in the control plane's own durable runtime (Q21).
 
 ## Exit requirements and what enforces them
 
@@ -292,7 +292,7 @@ Controls listed as "candidates" exist today but have **not** been mapped to a st
 - **Q19:** who the security-team reviewers are, and the escalation process. It blocks tier-3 approvals and the
   D-02 sign-off.
 - **Q20:** whether the lanes and the D-16 RACI proposal stand, and who owns the delivery process.
-- **Q21:** for long human waits, whether the harness keeps its own durable runtime (D-05, R3, W5) or hands them to
+- **Q21:** for long human waits, whether the control plane keeps its own durable runtime (D-05, R3, W5) or hands them to
   the orchestrator and keeps only the short issue-to-merge loop.
 - **Q22:** how generated agents are invoked at runtime (API, A2A, or as steps in orchestrated business
   processes), and what invocation contract the template must expose.

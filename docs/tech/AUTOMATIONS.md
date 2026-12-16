@@ -1,14 +1,14 @@
 # Automations
 
 An automation starts work from a schedule or an alert instead of a person typing an issue. It does one thing: it opens a
-GitHub issue. Everything after that is the harness as it was. Roadmap item R8, decision D-18.
+GitHub issue. Everything after that is the workflow as it was. Roadmap item R8, decision D-18.
 
 Source idea: the Open Factory Spec's automations (see [the spec mapping](comparisons/OPEN_FACTORY_SPEC.md)). We keep the idea and
 add the limits our governance needs.
 
 ## What and why
 
-Today a person must label an issue `agent:*` before the harness acts. Some work should start without that: a weekly
+Today a person must label an issue `agent:*` before the workflow acts. Some work should start without that: a weekly
 dependency check, or a bug fix after a production alert. The risk is that a trigger becomes a way round the controls.
 So the only thing a trigger can do is open an issue with two labels:
 
@@ -20,7 +20,7 @@ So the only thing a trigger can do is open an issue with two labels:
                          ├─► automation ─► issue [agent:deps, automation:<name>]
  alert payload ──────────┘   (renders,        │
    (untrusted, allowlisted,   skips if        ▼
-    size-capped, scanned)     one is open)   the harness, unchanged:
+    size-capped, scanned)     one is open)   the workflow, unchanged:
                                              route ─► input guard ─► triage ─► plan approval
                                              ─► build ─► review ─► merge gate ─► approvers
 ```
@@ -111,7 +111,7 @@ open-issue check was not made. The printed body holds template text and capped, 
 
 ## What waits on others
 
-- Live issue creation and the real `find_open_issues`: **R2**. The real lookup must count only issues the harness's GitHub App
+- Live issue creation and the real `find_open_issues`: **R2**. The real lookup must count only issues the workflow's GitHub App
   opened, because anyone with triage access can add an `automation:<name>` label and would otherwise stop an automation
   firing.
 - Receiving a real alert: **R4** (the ingress), and which alert source to use (for example Cloud Monitoring): **Q28**,

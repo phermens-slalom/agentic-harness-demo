@@ -2,7 +2,7 @@
 
 A technical breakdown of the repo in three levels, in the style of the C4 model:
 
-- **Level 1 (C1), System context:** the harness and control plane, the people and the outside systems they touch.
+- **Level 1 (C1), System context:** this repo and the control plane, the people and the outside systems they touch.
 - **Level 2 (C2), Containers:** the main parts, one per top-level folder.
 - **Level 3 (C3), Components:** what is inside each part.
 
@@ -23,12 +23,12 @@ New words are in the [Glossary](GLOSSARY.md). The big picture is in the [Vision]
 
 ---
 
-## Two planes: control and implementation
+## Three layers: platform, control plane and reference implementation
 
-This repo is becoming a governance control plane on top of Gemini Enterprise, built with ADK. The split is
+This repo is becoming a governance control plane for AI agents on Gemini Enterprise Agent Platform, built with ADK. The split is
 **proposed** ([D-20](ROADMAP.md#decisions) to [D-23](ROADMAP.md#decisions)). [Control plane](tech/CONTROL_PLANE.md)
 is the canonical description; this section is the architecture view of it. **No code has moved yet.** The package
-below is still one package, `app/harness/`.
+below is still one package, `app/harness/`; CP1 reorganises that folder name.
 
 ```ascii
  GOOGLE PLATFORM (provided): Gemini Enterprise · Agent Platform · Agent Identity · Agent Registry ·
@@ -36,7 +36,7 @@ below is still one package, `app/harness/`.
                              Cloud Logging · Cloud Trace · BigQuery · Antigravity
         ▲ configures, then reads evidence                         ▲ runs on
  ┌──────┴───────────────────────────┐     ┌───────────────────────┴──────────────┐
- │ CONTROL PLANE                    │     │ IMPLEMENTATION PLANE                 │
+ │ CONTROL PLANE                    │     │ REFERENCE IMPLEMENTATION             │
  │ Declare · Decide · Record ·      │◄────│ bootstrap · agent-template/ ·        │
  │ Reconcile (DDRR)                 │────►│ issue-to-merge workflow · builders   │
  └──────────────────────────────────┘     └──────────────────────────────────────┘
@@ -44,13 +44,13 @@ below is still one package, `app/harness/`.
 ```
 
 The **control plane** declares what must be true (`policy/`), decides with plain code (the merge gate and the
-detectors), records the evidence, and compares what was declared with what is live. The **implementation plane**
-is one reference way to build agents. The control plane never imports, calls or waits on the implementation
-plane, so an agent built in Gemini Enterprise or Antigravity is governed in the same way.
+detectors), records the evidence, and compares what was declared with what is live. The **reference implementation**
+(formally, the implementation plane) is one governed way to build agents. The control plane never imports, calls or waits on the reference
+implementation, so an agent built in Gemini Enterprise or Antigravity is governed in the same way.
 
-### The contract between the planes
+### The contract between the layers
 
-The implementation plane sends evidence and asks for decisions. The control plane answers and records. The
+The reference implementation sends evidence and asks for decisions. The control plane answers and records. The
 shared data types (`models.py`, `ports.py`) are the contract. These ports are **Planned** (CP1) unless noted.
 
 | Port | Direction | What crosses it | Today |
@@ -63,19 +63,19 @@ shared data types (`models.py`, `ports.py`) are the contract. These ports are **
 
 ### Where today's code sits
 
-| Today | Plane | Notes |
+| Today | Layer | Notes |
 |---|---|---|
 | `policy/`, `app/harness/policy.py`, `app/harness/policy_validation/` | Control | Declare |
 | `app/harness/nodes/merge_gate.py`, `tamper_check.py`, `capability_check.py`, `diff_parse.py`, `app/harness/residency.py`, `app/harness/skills.py` | Control | Decide |
 | `app/harness/scorers.py`, `evals/scorers/` | Control | Advisory only, off the decision path (D-19) |
 | `app/harness/nodes/input_guard.py` | Control | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
 | `app/harness/models.py`, `app/harness/ports.py` | Contract | Shared types and ports |
-| `app/harness/workflow.py`, `app/harness/nodes/repo_context.py`, `app/harness/adapters/`, `app/harness/bootstrap/`, `app/harness/automations.py`, `agent-template/` | Implementation | Automations stay the one way Reconcile raises work (D-18) |
-| `evals/`, `tests/` | Both | They prove both planes behave |
+| `app/harness/workflow.py`, `app/harness/nodes/repo_context.py`, `app/harness/adapters/`, `app/harness/bootstrap/`, `app/harness/automations.py`, `agent-template/` | Reference implementation | Automations stay the one way Reconcile raises work (D-18) |
+| `evals/`, `tests/` | Both | They prove both layers behave |
 
-**What moves in CP1 (proposed, P0).** The package split: the control plane and the implementation plane become
+**What moves in CP1 (proposed, P0).** The package split: the control plane and the reference implementation become
 separate packages, with the shared types and ports as the contract between them. Import-boundary tests then fail
-if the control plane imports the implementation plane. The merge gate's decisions must not change; the
+if the control plane imports the reference implementation. The merge gate's decisions must not change; the
 roadmap's property tests are how that is shown. Until CP1 is done, the table above is a map, not a layout.
 
 **What is added after CP1 (all proposed).** The evidence ledger (CP2, P0), the agent inventory (CP3, P0), the
@@ -120,7 +120,7 @@ Language features the code relies on:
 
 ## C1: System context
 
-Who and what the harness, today's part of the control plane, deals with.
+Who and what the control plane's code in this repo deals with.
 
 ```ascii
                          ┌─────────────────────────┐
@@ -137,7 +137,7 @@ Who and what the harness, today's part of the control plane, deals with.
              reviewed by people ──┘              (`workload-infrastructure`, `platform.tf`)
 ```
 
-| Actor or system | What it does with the harness | State |
+| Actor or system | What it does with this repo | State |
 |---|---|---|
 | `app_team` (application team) | Fills in the spec, raises issues with an `agent:*` label, approves PRs | Working (as people) |
 | `ai_governance` (AI governance team) | Approves agent PRs. Owns the template and the checklist. | Working (as people) |
@@ -150,7 +150,7 @@ Who and what the harness, today's part of the control plane, deals with.
 | Requesters (anyone with repository access) | Raise an `AgentRequest` issue with the issue form. A person with access to the repository may ask; a draft is only ever a draft. | Working offline. The hosted access lookup is I7. |
 | `workload-infrastructure` repository | Illustrative name for a possible cloud-project repository; actual layout is unconfirmed | Plan only (`agentic-bootstrap plan`) |
 
-The harness has no database, no web server and no queue today. It is a library and a command-line tool.
+This repo has no database, no web server and no queue today. It is a library and a command-line tool.
 
 ---
 
@@ -185,11 +185,11 @@ The harness has no database, no web server and no queue today. It is a library a
 | `policy/` | The rules, as data | YAML | Working. Several `TODO`s need owners. |
 | `evals/` | Golden tasks, request-parsing cases and the runner | Python, YAML | Dry-run working. Live mode is a stub. |
 | `agent-template/` | The starting repo for one agent | Python, ADK, `agents-cli`, YAML, GitHub Actions | Working as a starter |
-| `tests/` | Tests for the harness. The folders mirror the repository (`tests/app/harness/nodes/test_tamper_check.py` tests `app/harness/nodes/tamper_check.py`), and `tests/test_layout.py` enforces it | `pytest`, `unittest`, `hypothesis` | Working |
+| `tests/` | Tests for the code. The folders mirror the repository (`tests/app/harness/nodes/test_tamper_check.py` tests `app/harness/nodes/tamper_check.py`), and `tests/test_layout.py` enforces it | `pytest`, `unittest`, `hypothesis` | Working |
 | `scripts/` | End-to-end script (`e2e.py`) with shell and PowerShell wrappers | Python standard library | Working |
-| `.github/workflows/ci.yml` | The harness's own CI | GitHub Actions | Working |
+| `.github/workflows/ci.yml` | This repo's own CI | GitHub Actions | Working |
 | `.github/ISSUE_TEMPLATE/` | The `AgentRequest` issue form that asks a requester for the facts an agent needs | GitHub issue form (YAML) | Working. Nothing reads it live yet (I7). |
-| `deployment/terraform/` | A README on how the harness should be hosted | Markdown | Notes only. No Terraform files. |
+| `deployment/terraform/` | A README on how the control plane should be hosted | Markdown | Notes only. No Terraform files. |
 | `sandbox/` | An optional builder container and runner | Docker (`node:22-slim`), shell | **Stub** |
 | `skills/` | A note on skills | Markdown | Notes only |
 | `docs/` | Documentation and the roadmap | Markdown | Working |
@@ -414,7 +414,7 @@ The run passes only if these hold: decision, tier and approver accuracy at least
  agent repo
  ├─ agent/         agent.py (ADK root agent) · prompts.py · tools.py · config.py
  │                 telemetry.py (redacted tool diagnostics) · data/ · skills/ (one pinned skill)
- │                 harness_bootstrap.py (the harness policy check, so CI can run it)
+ │                 harness_bootstrap.py (the policy check, so CI can run it)
  ├─ tests/         unit tests (no cloud needed) · eval/ (two starter eval cases)
  ├─ evals/         golden_set.yaml · thresholds.yaml (80% starter marks) · baseline/ · holdout/ (README only)
  ├─ docs/          mission-brief.md · runbook.md · copilot-agent-environment.md
@@ -494,7 +494,7 @@ These appear in the roadmap and in comments, but not as working code.
 | Generated Agent Registry entries, Agent Gateway and IAM access policies, with the audit-only (dry-run) shadow step | CP7 (D-21, proposed) |
 | Governance metrics (unowned agents, drift, overdue access reviews, gate overrides) | O2 |
 | Antigravity as a candidate builder | D-23 (proposed), D1 |
-| Where the harness runs (Cloud Run, Cloud SQL) | D-05, still a proposal |
+| Where the control plane runs (Cloud Run, Cloud SQL) | D-05, still a proposal |
 | Delivery lanes and standards as policy data, with the `lane` CLI | DP2, DP3 (proposal; see [Delivery process](DELIVERY.md)) |
 | Multi-agent template variant and a detector for new sub-agents or remote agent cards | DP4 |
 | Agent identity integration | DP5 |
