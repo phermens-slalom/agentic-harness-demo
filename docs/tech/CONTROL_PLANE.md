@@ -142,8 +142,8 @@ was built. Agents built elsewhere do not use these ports: they enter through Rec
 | `DecisionPort` | reference implementation → control plane | "Stage *s*, these facts: what is the decision and who must approve?" Today this is a direct call to `merge_gate.decide`. |
 | `AuditPort` | reference implementation → control plane | A versioned evidence record, written insert-only (CP2). Today trace events stay in memory. |
 | `PolicyPort` | control plane, read-only | The declared policy at a pinned commit SHA. Today `policy.py` loads it. |
-| `InventoryPort` | control plane, read-only | One agent's accountability record (CP3). Not built. |
-| `PlatformStatePort` | control plane ← Google platform, read-only | What is actually live in Agent Registry and Agent Gateway, for Reconcile (CP5). Not built. |
+| `InventoryPort` | control plane, read-only | One agent's accountability record. Proposed (CP3). |
+| `PlatformStatePort` | control plane ← Google platform, read-only | What is actually live in Agent Registry and Agent Gateway, for Reconcile. Proposed (CP5). |
 
 The shared data types (`models.py`, `ports.py`) form the contract. The `app/harness/` folder name is a code name, kept until CP1 reorganises the code. How the code is split into packages, and the
 import-boundary tests that keep it split, are CP1. See [Architecture](../ARCHITECTURE.md) for today's layout.
