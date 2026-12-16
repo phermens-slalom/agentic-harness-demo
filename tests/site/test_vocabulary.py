@@ -17,8 +17,6 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import ClassVar
 
-import pytest
-
 from tests.helpers import ROOT
 
 # Retired everywhere (case ignored). "Agentic Harness" was the old product name.
@@ -196,8 +194,6 @@ class VocabularyTests(unittest.TestCase):
         self.assertTrue(CARS.search("two cars and a toll gate"))
         self.assertFalse(CARS.search("a card, a scarf and an engine"))
 
-    # TODO: remove this marker in the last "Simplify N/5" PR to merge, once every page uses the vocabulary.
-    @pytest.mark.xfail(reason="the Simplify 1/5 to 5/5 PRs clean the pages and docs", strict=False)
     def test_no_retired_terms_or_stray_metaphor(self) -> None:
         offences = _offences()
         self.assertEqual(offences, [], "\n".join(offences))
