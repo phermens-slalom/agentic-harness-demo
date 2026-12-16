@@ -1,6 +1,6 @@
 # Input guard: Model Armor and Sunglasses
 
-How the harness scans untrusted text before an LLM reads it. This page was called `SUNGLASSES_EVALUATION.md`.
+How the control plane's code scans untrusted text before an LLM reads it. This page was called `SUNGLASSES_EVALUATION.md`.
 It is now about both scanners, so it is `INPUT_GUARD.md`.
 
 - **[Model Armor](https://docs.cloud.google.com/model-armor/model-armor-agent-gateway-integration)** is the primary scanner (D-09). A machine-learning service that screens prompts and responses, called once per scan. It also integrates with [Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) on [Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern). For the plane split and the platform table, see [Control plane](CONTROL_PLANE.md).
@@ -10,7 +10,7 @@ It is now about both scanners, so it is `INPUT_GUARD.md`.
 Neither scanner is the control. The merge gate and the human approvers are. A clean scan is a confidence floor.
 Not yet reviewed by Security Architecture.
 
-## Where untrusted text enters the harness
+## Where untrusted text enters this repo's workflow
 
 | Surface (`policy/input_guard.yaml`) | What it is | Scanned |
 |---|---|---|
@@ -39,7 +39,7 @@ The guard is opt-in: it is off unless an `InputGuard` is passed to `IssueToMerge
 | `adapters/sunglasses_scanner.py` | The Sunglasses scanner behind the `InputScanner` port. Extra `.[guard]`, exact pin. |
 | `adapters/model_armor_scanner.py` | The Model Armor scanner behind the same port. Extra `.[armor]`. |
 | `adapters/composite_scanner.py` | `CompositeScanner` (blocks if any scanner blocks) and `default_scanner(env)` |
-| `adapters/adk_agents.py` | Registers `ModelArmorPlugin` on the harness's own ADK app, for model input and output |
+| `adapters/adk_agents.py` | Registers `ModelArmorPlugin` on this repo's own ADK app, for model input and output |
 | `workflow.py` | Scans each surface before use. Runs scanners in a worker thread so a network call does not stall the event loop. |
 
 The scan result in the trace holds the surface and the rule IDs. It never holds the scanned text.
@@ -93,7 +93,7 @@ The scanner treats the channel as irrelevant: every surface goes through `saniti
 
 `ModelArmorPlugin` is registered on an ADK `App` ([ADK Model Armor plugin](https://adk.dev/integrations/model-armor/)).
 It screens the latest user content and the model reply, and replaces blocked content with a safe message.
-Both templates must be in one region. The harness keeps `block_on_screening_failure` at its default of `True`,
+Both templates must be in one region. The code keeps `block_on_screening_failure` at its default of `True`,
 so content that could not be screened is blocked. A blocked reply is never retried: the workflow escalates.
 
 Checked on 26 November 2026 against `google-adk` 2.15.1 (the latest on PyPI) and 2.14.0 (the version in `uv.lock`), each
@@ -135,7 +135,7 @@ Do not rely on either for auto-merge decisions, tier boundaries, or anything in 
 - A real call to Model Armor. Nothing here has run against a live template: there is no approved project yet.
 - The Claude Code PreToolUse hook and an MCP proxy (relevant to generated agents and dev sessions; the hook can lock a session out, trial only in a disposable project).
 - Scanning the reviewer's PR diff (R7) and third-party tool results in generated agents.
-- Model Armor `sanitizeModelResponse` for the input guard. The harness screens model replies through the ADK plugin only.
+- Model Armor `sanitizeModelResponse` for the input guard. The code screens model replies through the ADK plugin only.
 
 ## Adversarial golden tasks (`evals/golden_tasks/adversarial_*.yaml`)
 

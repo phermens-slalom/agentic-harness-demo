@@ -64,10 +64,10 @@ file) are enforced before anything reaches a model, and the text is scanned by t
 **Why not the GitHub MCP server for this.** Its `--read-only` mode would also work, but the model would
 choose what to read (non-deterministic reads, more injected-text surface), tool results would reach the
 model unless a plugin scanned them, and it brings credential and scope questions (audience-bound tokens,
-no caller-token forwarding). A fixed, capped, scanned read by the harness is simpler to audit. Tracked in
+no caller-token forwarding). A fixed, capped, scanned read by this repo's code is simpler to audit. Tracked in
 the PR for R6 with the comparison.
 
-**MCP and A2A are opt-in.** Neither is used by the harness. If a team adds an MCP server: allowlist each
+**MCP and A2A are opt-in.** Neither is used by this repo. If a team adds an MCP server: allowlist each
 server by exact host in `policy/capabilities.yaml` review (S3 flags new MCP toolsets), grant the least
 scopes, use audience-bound credentials issued for that server, never forward a caller's token, and treat tool
 output as untrusted input to the guard. Defer A2A until cross-agent delegation is a real requirement.
@@ -76,10 +76,10 @@ code and platform IAM.
 
 ### Model Armor
 
-`ModelArmorPlugin` is registered on the harness's own ADK `App` when Model Armor templates are configured
+`ModelArmorPlugin` is registered on this repo's own ADK `App` when Model Armor templates are configured
 (`HARNESS_MODEL_ARMOR_PROMPT_TEMPLATE` and `_RESPONSE_TEMPLATE`; both are required outside `HARNESS_ENV=local`).
 It screens the latest user content and the model's reply ([ADK Model Armor plugin](https://adk.dev/integrations/model-armor/)).
-Both templates must be in one allowed location, and the harness keeps `block_on_screening_failure` on. A blocked
+Both templates must be in one allowed location, and the code keeps `block_on_screening_failure` on. A blocked
 reply raises `AgentOutputError` straight away: it is never retried. The same templates feed the input guard.
 See [`INPUT_GUARD.md`](INPUT_GUARD.md).
 

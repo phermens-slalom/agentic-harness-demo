@@ -1,28 +1,28 @@
 # Delivery process
 
-How a person takes an idea to a running agent, and how that relates to the harness in this repo.
+How a person takes an idea to a running agent, and how that relates to the control plane in this repo.
 
-Status: **a proposal**. The harness (the controls) is built and tested against fakes. The delivery process
+Status: **a proposal**. The control plane's controls are built and tested, the merge gate against fakes (logic built and tested; enforced once R1 lands). The delivery process
 (the lanes below) is a design. It has not been tested on real work and nothing in the code knows what a lane
 is. Where something is not built, this page says so and gives the roadmap ID. New words are in the
 [Glossary](GLOSSARY.md).
 
-## Two layers
+## The control plane and the delivery process
 
-| | Harness | Delivery process |
+| | Control plane (and the reference implementation it governs) | Delivery process |
 |---|---|---|
 | What it is | The software controls: merge gate, risk tiers, input guard, evals, detectors, residency, secret handling | The path a person follows from idea to production, in **lanes**, each with **exit requirements** |
 | Who uses it | Nobody "uses" it. It runs on every change and decides. | Personas: product manager, application engineer, AI governance, security, platform and architecture ([Personas](PERSONAS.md)) |
 | Entry point | Pull requests and the `agentic-bootstrap` CLI | Proposed: an external process orchestrator for non-engineers. The issue form and the CLI remain. See [Who runs the process](#who-runs-the-process). |
-| Changes by | Reviewed PRs to `policy/` and `app/harness/` | Reviewed PRs to this page, then to policy once the owner agrees (D-16, Q20) |
-| Status | Built, with fakes. Real GitHub client blocked (R2). | Design only |
+| Changes by | Reviewed PRs to `policy/` and `app/harness/` (a folder name CP1 reorganises) | Reviewed PRs to this page, then to policy once the owner agrees (D-16, Q20) |
+| Status | Policy files and the bootstrap are built; the merge gate, input guard and workflow are against fakes (the gate's logic is built and tested; it is enforced once R1 lands). The real GitHub client is blocked (R2). | Proposed (a design only) |
 
-The harness stays as it is. The delivery process sits on top and says *when* a piece of work may move on. The
-harness is what *enforces* each exit, where an enforcing control exists.
+The merge gate stays as it is. The delivery process sits on top and says *when* a piece of work may move on. The
+control plane is what *enforces* each exit, where an enforcing control exists.
 
 ## How this relates to the control plane
 
-The harness is the first part of a proposed **governance control plane** on top of Gemini Enterprise (D-20, see
+The code in this repo is the first part of a proposed **governance control plane** for Gemini Enterprise Agent Platform (D-20, see
 [Control plane](tech/CONTROL_PLANE.md)). The lanes below are the human journey, and the control plane governs
 each stage of that journey with four verbs: Declare, Decide, Record and Reconcile (DDRR). DDRR is vocabulary for
 the control plane. It does not replace the golden workflow, and nobody is trained on it as a process.
@@ -37,7 +37,7 @@ Each golden-workflow stage is one row of the
 | provision | Harden | **Provision** row. Residency and tier 3 for Terraform are built. |
 | connect | Harden | **Connect** row. Agent Gateway and IAM access policies enforce; generated policy is proposed (CP7). |
 | build | Prototype (sandbox) and Verify | **Build** row. The input guard and plan approval run against fakes. |
-| verify | Verify | **Verify** row. The merge gate is the **Verify × Decide** cell, against fakes until R1. |
+| verify | Verify | **Verify** row. The merge gate is the **Verify × Decide** cell, against fakes (logic built and tested; enforced once R1 lands). |
 | release | Harden | **Release** row. A release stage gate is proposed (CP4). |
 | operate | Operate | **Operate** row. Platform logs and Agent Gateway; our metrics and kill switch are proposed (CP6, O2, R5). |
 
@@ -116,14 +116,14 @@ Three parts, each with one job. This is a proposal (D-17, owner unassigned, Buil
 | Part | Job |
 |---|---|
 | **An external process orchestrator** | The intended home for the delivery process. It holds each idea-to-production journey as a long-running case (the **delivery-process record**), routes human tasks with SLAs, waits on reviews, and is the UI for non-engineers. It coordinates agents. It does not author them. |
-| **The harness** | The deterministic evidence-and-decision engine the orchestrator calls, for questions like "does this lane's exit pass?" and "what tier is this PR, and who approves?". It never calls an LLM. |
-| **GitHub** | Enforces merges (D-03). Not built yet: the gate's decision is not yet published as a required check (R1, blocked by R2). |
+| **The control plane** | The deterministic evidence-and-decision engine the orchestrator calls, for questions like "does this lane's exit pass?" and "what tier is this PR, and who approves?". It never calls an LLM. |
+| **GitHub** | Enforces merges (D-03). Proposed: the gate's decision is not yet published as a required check (R1, blocked by R2). |
 
 Rules that keep the three apart:
 
 - **An orchestrator approval never replaces the merge gate or a GitHub review.** It must map to the same team
   identities, and reviewer lockout (R7) still applies.
-- **Agents built through the harness stay ADK only.** The orchestrator coordinates them but does not replace
+- **Agents built through the reference implementation stay ADK only.** The orchestrator coordinates them but does not replace
   the framework.
 - **The orchestrator is not named in this repo.** It is a category: an external process orchestrator for
   long-lived processes that mix agents, APIs and people.
@@ -135,14 +135,14 @@ Rules that keep the three apart:
 - `agentic-bootstrap lane status|next` (DP3) is an engineer convenience. It reads the same lane-exit contract
   (DP10) as the orchestrator.
 - **Ownership of the delivery process stays open (Q20).** So does whether long human waits live in the
-  orchestrator or in the harness's own durable runtime (Q21).
+  orchestrator or in the control plane's own durable runtime (Q21).
 
 ## Exit requirements and what enforces them
 
-**Status rule.** **Built** means the check or rule exists and is tested. It is **not yet enforced on real PRs**
-until the gate's decision is published as a required check (D-03, R1, blocked by R2). The gate runs against
-fakes today. **Partly built** and **Not built** are as described in each row. The roadmap ID is the work that
-would finish it.
+**Status rule.** The rows use the four labels from the [status rule](tech/CONTROL_PLANE.md#status-rule): a row
+takes the label of its least-finished part, with a few words on why. **Against fakes** here means the check or rule
+exists and is tested but is **not yet enforced on real PRs** until the gate's decision is published as a required
+check (D-03, R1, blocked by R2). The roadmap ID is the work that would finish it.
 
 "Enforced today" cites an existing check, gate rule, checklist item or eval.
 
@@ -150,32 +150,32 @@ would finish it.
 
 | Exit requirement | Enforced today by | Status |
 |---|---|---|
-| Mission Brief done | The template ships `docs/mission-brief.md` starting with `PLACEHOLDER`. The request parser (I1) drafts a brief and lists missing fields offline. Nothing checks that a finished brief is complete. | **Not built**: I3 (intake agent), W3 (pack fails on `PLACEHOLDER`), DP2 |
-| Hypotheses written as eval criteria, and visible in the demo | The brief has a "hypotheses to test" field, as guidance only. Nothing checks it. | **Not built**: I3, I5 (adversarial case proposals), DP2 |
-| Golden data set drafted | The template ships a small starter dataset and a planning set (`evals/golden_set.yaml`) (E3, first slice). Nothing checks that an agent's set goes beyond the starter. | **Partly built**. The check is **Not built**: DP2, DP10 |
-| Demo runs in the sandbox on synthetic data through the main cases of the drafted set. A recorded demo is the evidence. | None. The sandbox builder is a stub (D1), the connector library does not exist (I2) and nothing records a demo. | **Not built**: D1, I2, DP2 |
+| Mission Brief done | The template ships `docs/mission-brief.md` starting with `PLACEHOLDER`. The request parser (I1) drafts a brief and lists missing fields offline. Nothing checks that a finished brief is complete. | **proposed**: I3 (intake agent), W3 (pack fails on `PLACEHOLDER`), DP2 |
+| Hypotheses written as eval criteria, and visible in the demo | The brief has a "hypotheses to test" field, as guidance only. Nothing checks it. | **proposed**: I3, I5 (adversarial case proposals), DP2 |
+| Golden data set drafted | The template ships a small starter dataset and a planning set (`evals/golden_set.yaml`) (E3, first slice). Nothing checks that an agent's set goes beyond the starter. | **proposed**: the starter data is built; the check is DP2, DP10 |
+| Demo runs in the sandbox on synthetic data through the main cases of the drafted set. A recorded demo is the evidence. | None. The sandbox builder is a stub (D1), the connector library does not exist (I2) and nothing records a demo. | **proposed**: D1, I2, DP2 |
 
 ### Verify
 
 | Exit requirement | Enforced today by | Status |
 |---|---|---|
-| Golden data set and evals pass with no regression | `evals_no_regression` is in `required_checks`, and the gate escalates when a required check is missing (G1). The template job is hard-coded `exit 1`, so **today the check always fails and no agent can meet this exit until E3 wires it.** That is fail-closed by design, not a gap in the gate. `eval_gate.py` is a complete fail-closed comparator that no job calls yet. Holdout cases and live evals do not exist yet. | **Partly built**: E3 (doing), E1; Q18 blocks the evaluation setup |
-| Coverage and quality met | `coverage` (80% starter mark) and `quality` are required checks in the template and in `policy/risk_tiers.yaml` (E3, first slice). AI governance approves the baseline. | **Built** (see the status rule) |
-| Review checklist clean | `policy/review_checklist.yaml`, applied by the reviewer role. The gate does not auto-merge when the reviewer does not approve. An AI governance reviewer approves against the checklist. The reviewer sees file names only, not the diff. | **Partly built**: R7 |
-| Adversarial review done | One reviewer role exists. A second, different model family (D-15) and a measure of how well the reviewer catches seeded defects (E2) do not. | **Not built**: I5, E2 |
-| Agents meet their success criteria running in the intended non-production environment, not only locally | None. No environment is chosen or provisioned for agents, and live evals do not exist. | **Not built**: E3, W1 (provision), Q12 |
+| Golden data set and evals pass with no regression | `evals_no_regression` is in `required_checks`, and the gate escalates when a required check is missing (G1). The template job is hard-coded `exit 1`, so **today the check always fails and no agent can meet this exit until E3 wires it.** That is fail-closed by design, not a gap in the gate. `eval_gate.py` is a complete fail-closed comparator that no job calls yet. Holdout cases and live evals do not exist yet. | **proposed**: the required check is against fakes; live evals are E3 (doing) and E1, and Q18 blocks the evaluation setup |
+| Coverage and quality met | `coverage` (80% starter mark) and `quality` are required checks in the template and in `policy/risk_tiers.yaml` (E3, first slice). AI governance approves the baseline. | **against fakes** (built and tested; enforced once R1 lands) |
+| Review checklist clean | `policy/review_checklist.yaml`, applied by the reviewer role. The gate does not auto-merge when the reviewer does not approve. An AI governance reviewer approves against the checklist. The reviewer sees file names only, not the diff. | **against fakes**: the checklist and lockout logic are tested; real identities are R7 |
+| Adversarial review done | One reviewer role exists. A second, different model family (D-15) and a measure of how well the reviewer catches seeded defects (E2) do not. | **proposed**: I5, E2 |
+| Agents meet their success criteria running in the intended non-production environment, not only locally | None. No environment is chosen or provisioned for agents, and live evals do not exist. | **proposed**: E3, W1 (provision), Q12 |
 
 ### Harden
 
 | Exit requirement | Enforced today by | Status |
 |---|---|---|
-| Security sign-off | Path-driven: `security` must approve control files with `ai_governance`, IAM config, sensitive domains and agent steering files (tier 3 rules in `policy/risk_tiers.yaml`). The security team members and escalation process are unknown (Q19). A lane-level sign-off for an MVP is not a gate rule. | **Partly built**. Lane sign-off **Not built**: DP2, DP10. People: Q19 |
-| Runbooks | Review checklist item: runbook and alert changes included when behaviour or dependencies change. The template runbook is a placeholder. | **Partly built**. Placeholder check **Not built**: W3 |
-| Egress approved | (1) `app/harness/nodes/capability_check.py` adds approvers for new hosts it finds in diffs. It is regex-based and only adds approvers. (2) `app/harness/workflow.py` has a `TODO(AI governance team)` to read the spec's declared `egress_hosts` at run time (R2, R6). Until then every non-allowlisted host is treated as undeclared. (3) Network-level egress (the `connect` stage tfvars PR) is not built (W1). | **Partly built**: R2, R6, W1 |
-| Production approval | `production-deploy` is tier 3 and needs `product_owner` and `architecture`. Never auto-merged. Deployment itself is manual. | **Built** for matching paths (see the status rule). Release stage automation: W3 |
+| Security sign-off | Path-driven: `security` must approve control files with `ai_governance`, IAM config, sensitive domains and agent steering files (tier 3 rules in `policy/risk_tiers.yaml`). The security team members and escalation process are unknown (Q19). A lane-level sign-off for an MVP is not a gate rule. | **proposed**: path-driven approvals are against fakes; lane sign-off is DP2, DP10. People: Q19 |
+| Runbooks | Review checklist item: runbook and alert changes included when behaviour or dependencies change. The template runbook is a placeholder. | **proposed**: the checklist item is against fakes; the placeholder check is W3 |
+| Egress approved | (1) `app/harness/nodes/capability_check.py` adds approvers for new hosts it finds in diffs. It is regex-based and only adds approvers. (2) `app/harness/workflow.py` has a `TODO(AI governance team)` to read the spec's declared `egress_hosts` at run time (R2, R6). Until then every non-allowlisted host is treated as undeclared. (3) Network-level egress (the `connect` stage tfvars PR) is not built (W1). | **proposed**: the host detector is against fakes; the rest is R2, R6, W1 |
+| Production approval | `production-deploy` is tier 3 and needs `product_owner` and `architecture`. Never auto-merged. Deployment itself is manual. | **against fakes** for matching paths (enforced once R1 lands). Release stage automation is proposed: W3 |
 
 Register, provision and connect also happen in this lane. `agentic-bootstrap plan` lists the PRs but writes no
-Terraform (W1 is not built). Identity integration is **Not built** (DP5, W4).
+Terraform (W1 is proposed). Identity integration is **proposed** (DP5, W4).
 
 ## A proposal: formal security review moves to Harden
 
@@ -242,9 +242,9 @@ evidence-based (D-11, O3). This proposal overlaps with that.
 
 Reliability is built into the system in three places. This table says what exists and what is planned.
 
-| Part | Built | Planned |
+| Part | Built or against fakes | Proposed |
 |---|---|---|
-| **Checks in CI/CD** | Harness CI: `ruff`, `ty`, `codespell`, tests (with docs and site checks), dry-run evals, secret scan, `zizmor`. Template: `preflight`, `lint`, `tests`, `coverage` (80% starter), `quality`, `secret_scan`. The gate fails closed when a required check is missing. | Wire `evals_no_regression` to real evals and the baseline comparator; a holdout job the coding agent cannot read; live eval replay (E3, E1). Q18 blocks the evaluation setup. |
+| **Checks in CI/CD** | This repo's CI: `ruff`, `ty`, `codespell`, tests (with docs and site checks), dry-run evals, secret scan, `zizmor`. Template: `preflight`, `lint`, `tests`, `coverage` (80% starter), `quality`, `secret_scan`. The gate fails closed when a required check is missing. | Wire `evals_no_regression` to real evals and the baseline comparator; a holdout job the coding agent cannot read; live eval replay (E3, E1). Q18 blocks the evaluation setup. |
 | **Developer-agent skills** | Skills load only from a pinned, fingerprinted version (`policy/skills.lock.yaml`), and skill files are tier 3. The template has an `AGENTS.md` steering file. The skills lock is empty until skill names, source and provenance are agreed (Q7). | A **spec-gap skill** (DP6): one skill with two users. The intake agent (I3) uses it to ask the requester. The builder uses it to stop and comment on the issue instead of guessing. It produces a structured "missing information" comment and a stop that the workflow routes to a person. It never writes guessed values into the spec, evals or thresholds. |
 | **Adversarial reviewer** | A reviewer role applies the review checklist, and reviewer lockout stops a builder approving its own work. It is advisory. The gate decides. | The reviewer sees the diff (R7). A different model family reviews generated agents (D-15, I5). Measure it with seeded defects (E2, DP7 asks to raise its priority). |
 
@@ -292,7 +292,7 @@ Controls listed as "candidates" exist today but have **not** been mapped to a st
 - **Q19:** who the security-team reviewers are, and the escalation process. It blocks tier-3 approvals and the
   D-02 sign-off.
 - **Q20:** whether the lanes and the D-16 RACI proposal stand, and who owns the delivery process.
-- **Q21:** for long human waits, whether the harness keeps its own durable runtime (D-05, R3, W5) or hands them to
+- **Q21:** for long human waits, whether the control plane keeps its own durable runtime (D-05, R3, W5) or hands them to
   the orchestrator and keeps only the short issue-to-merge loop.
 - **Q22:** how generated agents are invoked at runtime (API, A2A, or as steps in orchestrated business
   processes), and what invocation contract the template must expose.

@@ -88,7 +88,7 @@ samplingRate: 100             # percent, 0 to 100; default 100; 0 disables
 The rules, from the Open Factory Spec (`SPEC.md` section 5.7), are checked on load and each has a failing-definition test:
 
 - The rubric (the body) is not empty.
-- The scorer targets exactly one of a role or the whole task. `stages` is refused: this harness has no blueprint.
+- The scorer targets exactly one of a role or the whole task. `stages` is refused: this repo has no blueprint.
 - `name` is unique across scorers.
 - `labels` has at least two entries with unique `value`s, at least one with `score >= passingScore` and one below.
 - `samplingRate` is from 0 to 100.

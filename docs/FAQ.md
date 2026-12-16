@@ -2,13 +2,13 @@
 
 Short answers. Longer explanations are linked. Unknown words are in the [Glossary](GLOSSARY.md).
 
-## About the control plane and the harness
+## About the control plane
 
 **What is this repo, in one sentence?**
-A governance control plane on top of Gemini Enterprise, built with ADK: policy as code, deterministic gates, an evidence record and a check that what is live matches what was declared, for agents built with any tool. Its first part, the harness, is the rules, checks and approvals that let an AI coding agent build software for agents safely. See the [Vision](VISION.md) and [Control plane](tech/CONTROL_PLANE.md).
+A governance control plane for AI agents on Gemini Enterprise Agent Platform, built with ADK: policy as code, deterministic gates, an evidence record and a check that what is live matches what was declared, for agents built with any tool. Its first part is the rules, checks and approvals that let an AI coding agent build software for agents safely. See the [Vision](VISION.md) and [Control plane](tech/CONTROL_PLANE.md).
 
 **Is the control plane built?**
-Only its first part, the harness, and that runs against fakes. The two-plane split, the evidence ledger, the agent inventory, the stage-gate engine, the reconciler and generated platform policy are **proposed** (CP1 to CP7, D-20 to D-23). No code has moved yet. See [Control plane](tech/CONTROL_PLANE.md) and the [Roadmap](ROADMAP.md).
+Only its first part is built: the policy files and the bootstrap CLI. The merge gate, input guard and workflow run against fakes (the merge gate's logic is built and tested, and enforced once R1 lands). The split into three layers, the evidence ledger, the agent inventory, the stage-gate engine, the reconciler and generated platform policy are **proposed** (CP0 to CP9, D-20 to D-23). No code has moved yet. See [Control plane](tech/CONTROL_PLANE.md) and the [Roadmap](ROADMAP.md).
 
 **Why not just use the Gemini Enterprise console?**
 We do use it. The decision is platform-first (D-21, proposed): the console and Agent Platform run the controls (Agent Identity, Agent Registry, Agent Gateway, IAM access policies, Model Armor and the audit logs). This repo does not rebuild them and is not a second console. It is the policy-as-code and evidence layer: it declares the configuration as reviewed code, generates it, and proves the controls are set and working. Declared intent, deterministic stage decisions and the evidence record are not provided by the platform. They are what we build. See [what the platform provides and what we build](tech/CONTROL_PLANE.md#platform-provides-vs-we-build).
@@ -17,10 +17,10 @@ We do use it. The decision is platform-first (D-21, proposed): the console and A
 No. The golden workflow is the journey people take: eight stages, lanes, and who raises and who approves. DDRR (Declare, Decide, Record, Reconcile) is a stage × verb matrix and a vocabulary for how the control plane governs each stage. Nobody is trained on it as a process. The merge gate is one cell of it: Verify × Decide. See the [stage × DDRR matrix](tech/CONTROL_PLANE.md#stage--ddrr-matrix) and [Delivery process](DELIVERY.md).
 
 **Does it deploy anything?**
-No. Deployment is gated and needs explicit human approval. The harness decides what a change needs to merge.
+No. Deployment is gated and needs explicit human approval. The merge gate decides what a change needs to merge.
 
 **Does it only govern agents built with this repo's workflow?**
-No. The control plane governs an agent whatever tool built it: this repo's workflow, Antigravity, or a team's own pipeline. The workflow here is one reference way to build agents (the implementation plane). The control plane does not depend on it. Today only the merge gate and the policy checks exist, and they run on pull requests, so the wider governance is proposed (CP3 to CP5).
+No, but not in the same way. The reference implementation (this repo's workflow) is one governed way to build an agent. Its agents pass the checks that exist today, which cover the build and verify stages (against fakes); the other stage gates are proposed, and those stages are manual for now (see [What is automated today](VISION.md#what-is-automated-today-by-stage)). Agents built elsewhere, such as no-code agents in Gemini Enterprise or agents built with Antigravity, skip those gates. Today Reconcile is the only control for them: Agent Registry lists the agent, Reconcile finds it has no inventory entry and opens an onboarding issue, the entry arrives as a reviewed PR, and the stage gates apply from then on (CP3, CP5, CP8, all proposed). See [Agents built elsewhere](tech/CONTROL_PLANE.md#agents-built-elsewhere).
 
 **Does an AI decide whether a change merges?**
 No. The merge gate is plain code and never calls an LLM. AI is used to triage, plan and review. The gate reads paths, diffs and check results.
@@ -63,7 +63,7 @@ No. It only adds approvers. People approve.
 The `ty` version is not pinned, so CI can be newer than your machine. Run `uv sync --extra dev` and try again.
 
 **`uv` warns that `VIRTUAL_ENV` does not match the project environment.**
-It is harmless. You are inside the harness environment while working in a generated agent. Run `deactivate` or open a new terminal.
+It is harmless. You are inside this repo's environment while working in a generated agent. Run `deactivate` or open a new terminal.
 
 **On Windows, install fails with "Microsoft Visual C++ 14.0 or greater is required".**
 A very new Python has no ready-made PyYAML build, so it tries to compile. Pin Python to 3.13 (3.12 also works).

@@ -1,6 +1,6 @@
 # Personas
 
-Who works with the harness and the [delivery process](DELIVERY.md), which lanes they work in, how they come in,
+Who works with the control plane and the [delivery process](DELIVERY.md), which lanes they work in, how they come in,
 and what they raise or approve. People are described by role only. There is one section per policy role.
 
 Approvals here come from `policy/raci.yaml`, `policy/risk_tiers.yaml` and `policy/golden_workflow.yaml` as they
@@ -14,10 +14,10 @@ against `app_team`. Whether those are the same people is **TODO: UNCONFIRMED**. 
 
 | Entry | Status |
 |---|---|
-| **An external process orchestrator** | Proposed as the primary entry point for non-engineers (D-17, Not built). It would hold each journey as a case, route human tasks and be the UI. |
+| **An external process orchestrator** | Proposed as the primary entry point for non-engineers (D-17). It would hold each journey as a case, route human tasks and be the UI. |
 | `AgentRequest` issue form | Built. An offline parser turns it into an untrusted draft (I1). Any person with repository access may raise one. The hosted trigger is blocked (I7). |
 | `agentic-bootstrap` CLI (`new`, `check`, `plan`) | Built for repo generation, checks and the cloud PR plan. |
-| `agentic-bootstrap lane status\|next` | Proposed (DP3, Not built). An engineer convenience that reads the same lane-exit contract (DP10) as the orchestrator. |
+| `agentic-bootstrap lane status\|next` | Proposed (DP3). An engineer convenience that reads the same lane-exit contract (DP10) as the orchestrator. |
 
 ```text
 agentic-bootstrap lane status   # which lane a piece of work is in, and which exit requirements are unmet

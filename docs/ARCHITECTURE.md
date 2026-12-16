@@ -2,7 +2,7 @@
 
 A technical breakdown of the repo in three levels, in the style of the C4 model:
 
-- **Level 1 (C1), System context:** the harness and control plane, the people and the outside systems they touch.
+- **Level 1 (C1), System context:** this repo and the control plane, the people and the outside systems they touch.
 - **Level 2 (C2), Containers:** the main parts, one per top-level folder.
 - **Level 3 (C3), Components:** what is inside each part.
 
@@ -12,23 +12,24 @@ Each part is marked with its state:
 
 | Mark | Meaning |
 |---|---|
-| **Working** | Built and tested. May use fakes in place of real systems. |
-| **Stub** | A placeholder that does nothing real yet. |
-| **Planned** | In the [roadmap](ROADMAP.md) only. Not in the code. |
+| **built** | In the code, tested, and usable for real today (an offline tool or a policy file). |
+| **against fakes** | In the code and tested, but only against scripted stand-ins: nothing is enforced live yet. |
+| **proposed** | On the [roadmap](ROADMAP.md), not in the code. |
+| **platform-provided** | Google runs it. We configure it and read its evidence. |
 
-[Control plane](tech/CONTROL_PLANE.md) uses four status words for the same idea: **built** and **against fakes**
-are **Working** here, **proposed** is **Planned**, and **platform-provided** means Google runs it.
+A part gets the label of its least-finished piece, plus a few words saying why (the
+[status rule](tech/CONTROL_PLANE.md#status-rule)).
 
 New words are in the [Glossary](GLOSSARY.md). The big picture is in the [Vision](VISION.md).
 
 ---
 
-## Two planes: control and implementation
+## Three layers: platform, control plane and reference implementation
 
-This repo is becoming a governance control plane on top of Gemini Enterprise, built with ADK. The split is
+This repo is becoming a governance control plane for AI agents on Gemini Enterprise Agent Platform, built with ADK. The split is
 **proposed** ([D-20](ROADMAP.md#decisions) to [D-23](ROADMAP.md#decisions)). [Control plane](tech/CONTROL_PLANE.md)
 is the canonical description; this section is the architecture view of it. **No code has moved yet.** The package
-below is still one package, `app/harness/`.
+below is still one package, `app/harness/`; CP1 reorganises that folder name.
 
 ```ascii
  GOOGLE PLATFORM (provided): Gemini Enterprise · Agent Platform · Agent Identity · Agent Registry ·
@@ -36,7 +37,7 @@ below is still one package, `app/harness/`.
                              Cloud Logging · Cloud Trace · BigQuery · Antigravity
         ▲ configures, then reads evidence                         ▲ runs on
  ┌──────┴───────────────────────────┐     ┌───────────────────────┴──────────────┐
- │ CONTROL PLANE                    │     │ IMPLEMENTATION PLANE                 │
+ │ CONTROL PLANE                    │     │ REFERENCE IMPLEMENTATION             │
  │ Declare · Decide · Record ·      │◄────│ bootstrap · agent-template/ ·        │
  │ Reconcile (DDRR)                 │────►│ issue-to-merge workflow · builders   │
  └──────────────────────────────────┘     └──────────────────────────────────────┘
@@ -44,43 +45,45 @@ below is still one package, `app/harness/`.
 ```
 
 The **control plane** declares what must be true (`policy/`), decides with plain code (the merge gate and the
-detectors), records the evidence, and compares what was declared with what is live. The **implementation plane**
-is one reference way to build agents. The control plane never imports, calls or waits on the implementation
-plane, so an agent built in Gemini Enterprise or Antigravity is governed in the same way.
+detectors), records the evidence, and compares what was declared with what is live. The **reference implementation**
+is one governed way to build an agent. The control plane never imports, calls or waits on the reference
+implementation. Agents built in Gemini Enterprise or with Antigravity do not use it or pass its stage gates: until they
+are onboarded, Reconcile is their only control (see
+[Agents built elsewhere](tech/CONTROL_PLANE.md#agents-built-elsewhere)).
 
-### The contract between the planes
+### The contract between the layers
 
-The implementation plane sends evidence and asks for decisions. The control plane answers and records. The
-shared data types (`models.py`, `ports.py`) are the contract. These ports are **Planned** (CP1) unless noted.
+The reference implementation sends evidence and asks for decisions. The control plane answers and records. The
+shared data types (`models.py`, `ports.py`) are the contract. These ports are **proposed** (CP1) unless noted.
 
 | Port | Direction | What crosses it | Today |
 |---|---|---|---|
 | `DecisionPort` | implementation to control | "Stage *s*, these facts: what is the decision and who must approve?" | A direct call to `merge_gate.decide` |
 | `AuditPort` | implementation to control | A versioned evidence record, written insert-only (CP2) | Trace events stay in memory |
 | `PolicyPort` | control, read-only | The declared policy at a pinned commit SHA | `policy.py` loads it |
-| `InventoryPort` | control, read-only | One agent's accountability record (CP3) | Not built |
-| `PlatformStatePort` | Google platform to control, read-only | What is live in Agent Registry and Agent Gateway, for Reconcile (CP5) | Not built |
+| `InventoryPort` | control, read-only | One agent's accountability record (CP3) | proposed (CP3) |
+| `PlatformStatePort` | Google platform to control, read-only | What is live in Agent Registry and Agent Gateway, for Reconcile (CP5) | proposed (CP5) |
 
 ### Where today's code sits
 
-| Today | Plane | Notes |
+| Today | Layer | Notes |
 |---|---|---|
-| `policy/`, `app/harness/policy.py`, `app/harness/policy_validation/` | Control | Declare |
-| `app/harness/nodes/merge_gate.py`, `tamper_check.py`, `capability_check.py`, `diff_parse.py`, `app/harness/residency.py`, `app/harness/skills.py` | Control | Decide |
-| `app/harness/scorers.py`, `evals/scorers/` | Control | Advisory only, off the decision path (D-19) |
-| `app/harness/nodes/input_guard.py` | Control | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
+| `policy/`, `app/harness/policy.py`, `app/harness/policy_validation/` | Control plane | Declare |
+| `app/harness/nodes/merge_gate.py`, `tamper_check.py`, `capability_check.py`, `diff_parse.py`, `app/harness/residency.py`, `app/harness/skills.py` | Control plane | Decide |
+| `app/harness/scorers.py`, `evals/scorers/` | Control plane | Advisory only, off the decision path (D-19) |
+| `app/harness/nodes/input_guard.py` | Control plane | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
 | `app/harness/models.py`, `app/harness/ports.py` | Contract | Shared types and ports |
-| `app/harness/workflow.py`, `app/harness/nodes/repo_context.py`, `app/harness/adapters/`, `app/harness/bootstrap/`, `app/harness/automations.py`, `agent-template/` | Implementation | Automations stay the one way Reconcile raises work (D-18) |
-| `evals/`, `tests/` | Both | They prove both planes behave |
+| `app/harness/workflow.py`, `app/harness/nodes/repo_context.py`, `app/harness/adapters/`, `app/harness/bootstrap/`, `app/harness/automations.py`, `agent-template/` | Reference implementation | Automations stay the one way Reconcile raises work (D-18) |
+| `evals/`, `tests/` | Control plane and reference implementation | They prove both behave |
 
-**What moves in CP1 (proposed, P0).** The package split: the control plane and the implementation plane become
+**What moves in CP1 (proposed, P0).** The package split: the control plane and the reference implementation become
 separate packages, with the shared types and ports as the contract between them. Import-boundary tests then fail
-if the control plane imports the implementation plane. The merge gate's decisions must not change; the
+if the control plane imports the reference implementation. The merge gate's decisions must not change; the
 roadmap's property tests are how that is shown. Until CP1 is done, the table above is a map, not a layout.
 
 **What is added after CP1 (all proposed).** The evidence ledger (CP2, P0), the agent inventory (CP3, P0), the
 stage-gate engine (CP4), the reconciler (CP5), platform evidence ingestion (CP6) and generated Agent Registry,
-Agent Gateway and access policy (CP7). See [Planned, not built](#planned-not-built).
+Agent Gateway and access policy (CP7). See [Proposed, not built](#proposed-not-built).
 
 The rest of this page describes the code as it is today, in the C4 levels.
 
@@ -120,7 +123,7 @@ Language features the code relies on:
 
 ## C1: System context
 
-Who and what the harness, today's part of the control plane, deals with.
+Who and what the control plane's code in this repo deals with.
 
 ```ascii
                          ┌─────────────────────────┐
@@ -137,20 +140,20 @@ Who and what the harness, today's part of the control plane, deals with.
              reviewed by people ──┘              (`workload-infrastructure`, `platform.tf`)
 ```
 
-| Actor or system | What it does with the harness | State |
+| Actor or system | What it does with this repo | State |
 |---|---|---|
-| `app_team` (application team) | Fills in the spec, raises issues with an `agent:*` label, approves PRs | Working (as people) |
-| `ai_governance` (AI governance team) | Approves agent PRs. Owns the template and the checklist. | Working (as people) |
-| `security`, `platform_team`, `product_owner`, `architecture` | Approve the PRs that touch their files. The gate names them. | Working (as people) |
-| GitHub | Holds the repos, runs CI, hosts the Copilot builder | **Planned** for the real client. Only a fake exists. The real client is blocked (R2). |
-| Gemini Enterprise Agent Platform ("Agent Platform") | Runs Gemini models for triage, planning and review. It is also where Agent Identity, Agent Registry, Agent Gateway, IAM access policies, Model Armor and the audit logs live, which the control plane will configure and read (CP5 to CP7). | Models and Model Armor: working with fakes, not run live. The governance controls: **Planned**. Google provides them. |
-| Gemini Enterprise | The app and admin console where people run agents. Its usage audit logs go to Cloud Logging. | **Planned** (CP6): the control plane will read its evidence. Its location in `australia-southeast2` is not confirmed (Q37). |
-| Other builders (Antigravity, and agents built in Gemini Enterprise) | Build agents outside this repo's workflow. The control plane governs them through the same contract. | **Planned**. Antigravity as a builder is D-23, proposed. Its residency is not confirmed (Q36). |
-| Generated agent repos | The output of bootstrap `new` | Working |
-| Requesters (anyone with repository access) | Raise an `AgentRequest` issue with the issue form. A person with access to the repository may ask; a draft is only ever a draft. | Working offline. The hosted access lookup is I7. |
-| `workload-infrastructure` repository | Illustrative name for a possible cloud-project repository; actual layout is unconfirmed | Plan only (`agentic-bootstrap plan`) |
+| `app_team` (application team) | Fills in the spec, raises issues with an `agent:*` label, approves PRs | built (roles in `policy/raci.yaml`; people approve) |
+| `ai_governance` (AI governance team) | Approves agent PRs. Owns the template and the checklist. | built (roles in `policy/raci.yaml`; people approve) |
+| `security`, `platform_team`, `product_owner`, `architecture` | Approve the PRs that touch their files. The gate names them. | built (roles in `policy/raci.yaml`; people approve) |
+| GitHub | Holds the repos, runs CI, hosts the Copilot builder | **against fakes**: only a fake client exists. The real client is blocked (R2). |
+| Gemini Enterprise Agent Platform ("Agent Platform") | Runs Gemini models for triage, planning and review. It is also where Agent Identity, Agent Registry, Agent Gateway, IAM access policies, Model Armor and the audit logs live, which the control plane will configure and read (CP5 to CP7). | Models and Model Armor: **against fakes**, not run live. The governance controls: **platform-provided**; configuring and reading them is **proposed** (CP5 to CP7). |
+| Gemini Enterprise | The app and admin console where people run agents. Its usage audit logs go to Cloud Logging. | **proposed** (CP6): the control plane will read its evidence. Its location in `australia-southeast2` is not confirmed (Q37). |
+| Other builders (Antigravity, and agents built in Gemini Enterprise) | Build agents outside this repo's workflow. They do not use the contract: Reconcile finds them in Agent Registry and they are onboarded into the inventory (CP5, CP8; see [Agents built elsewhere](tech/CONTROL_PLANE.md#agents-built-elsewhere)). | **proposed**. Antigravity as a builder is D-23, proposed. Its residency is not confirmed (Q36). |
+| Generated agent repos | The output of bootstrap `new` | built |
+| Requesters (anyone with repository access) | Raise an `AgentRequest` issue with the issue form. A person with access to the repository may ask; a draft is only ever a draft. | against fakes (works offline). The hosted access lookup is I7. |
+| `workload-infrastructure` repository | Illustrative name for a possible cloud-project repository; actual layout is unconfirmed | proposed (`agentic-bootstrap plan` lists the PRs; nothing writes them) |
 
-The harness has no database, no web server and no queue today. It is a library and a command-line tool.
+This repo has no database, no web server and no queue today. It is a library and a command-line tool.
 
 ---
 
@@ -181,19 +184,19 @@ The harness has no database, no web server and no queue today. It is a library a
 
 | Container | Is | Technology | State |
 |---|---|---|---|
-| `app/harness/` | The Python package with all the logic | Python, Pydantic, PyYAML, optional ADK and Sunglasses | Working |
-| `policy/` | The rules, as data | YAML | Working. Several `TODO`s need owners. |
-| `evals/` | Golden tasks, request-parsing cases and the runner | Python, YAML | Dry-run working. Live mode is a stub. |
-| `agent-template/` | The starting repo for one agent | Python, ADK, `agents-cli`, YAML, GitHub Actions | Working as a starter |
-| `tests/` | Tests for the harness. The folders mirror the repository (`tests/app/harness/nodes/test_tamper_check.py` tests `app/harness/nodes/tamper_check.py`), and `tests/test_layout.py` enforces it | `pytest`, `unittest`, `hypothesis` | Working |
-| `scripts/` | End-to-end script (`e2e.py`) with shell and PowerShell wrappers | Python standard library | Working |
-| `.github/workflows/ci.yml` | The harness's own CI | GitHub Actions | Working |
-| `.github/ISSUE_TEMPLATE/` | The `AgentRequest` issue form that asks a requester for the facts an agent needs | GitHub issue form (YAML) | Working. Nothing reads it live yet (I7). |
-| `deployment/terraform/` | A README on how the harness should be hosted | Markdown | Notes only. No Terraform files. |
-| `sandbox/` | An optional builder container and runner | Docker (`node:22-slim`), shell | **Stub** |
-| `skills/` | A note on skills | Markdown | Notes only |
-| `docs/` | Documentation and the roadmap | Markdown | Working |
-| `site/` | The static project site, published to GitHub Pages by `.github/workflows/pages.yml` | HTML, CSS, SVG, a little JavaScript | Working |
+| `app/harness/` | The Python package with all the logic | Python, Pydantic, PyYAML, optional ADK and Sunglasses | against fakes (its least-finished parts, the merge gate and the workflow, run only against fakes; CP1 reorganises the folder) |
+| `policy/` | The rules, as data | YAML | built. Several `TODO`s need owners. |
+| `evals/` | Golden tasks, request-parsing cases and the runner | Python, YAML | against fakes (dry run; live mode is a stub) |
+| `agent-template/` | The starting repo for one agent | Python, ADK, `agents-cli`, YAML, GitHub Actions | built (a starter) |
+| `tests/` | Tests for the code. The folders mirror the repository (`tests/app/harness/nodes/test_tamper_check.py` tests `app/harness/nodes/tamper_check.py`), and `tests/test_layout.py` enforces it | `pytest`, `unittest`, `hypothesis` | built |
+| `scripts/` | End-to-end script (`e2e.py`) with shell and PowerShell wrappers | Python standard library | built |
+| `.github/workflows/ci.yml` | This repo's own CI | GitHub Actions | built |
+| `.github/ISSUE_TEMPLATE/` | The `AgentRequest` issue form that asks a requester for the facts an agent needs | GitHub issue form (YAML) | built. Nothing reads it live yet (I7). |
+| `deployment/terraform/` | A README on how the control plane should be hosted | Markdown | proposed (notes only; no Terraform files) |
+| `sandbox/` | An optional builder container and runner | Docker (`node:22-slim`), shell | proposed: a stub in the code |
+| `skills/` | A note on skills | Markdown | proposed (notes only) |
+| `docs/` | Documentation and the roadmap | Markdown | built |
+| `site/` | The static project site, published to GitHub Pages by `.github/workflows/pages.yml` | HTML, CSS, SVG, a little JavaScript | built |
 
 How they connect:
 
@@ -244,11 +247,11 @@ How they connect:
 
 | Component | Does | State |
 |---|---|---|
-| `models.py` | Plain data types: `Issue`, `TriageResult`, `Plan`, `BuildResult`, `PRSnapshot`, `ReviewResult`, `ScanVerdict`, `TaskOutcome` (with in-memory `RunArtefacts` for scorers), `TraceEvent`, the `Decision` enum and the `AdapterError` family | Working |
-| `ports.py` | The interfaces: `Triager`, `Planner`, `Builder`, `Reviewer`, `HumanGate`, `InputScanner`, `GitHubPort` (assign to Copilot, comment, wait for checks, read a file, list files, create an issue and find open issues for automations) and `RequesterAccess` (is this person allowed to raise a request in this repository) | Working. Only fakes exist for `GitHubPort` and `RequesterAccess`. |
-| `workflow.py` | `IssueToMerge`: runs the loop and records a trace. Escalates on any adapter or residency error. | Working with fakes |
-| `scorers.py` | The learning loop's grader (see "Advisory scorers" below). Not imported by `workflow.py` or `nodes/`. | Working with fakes. Scripted only. |
-| `automations.py` | The trigger in front of the loop (see "What starts the loop" below): load and validate automations, render the issue, skip while one is open, scan alert payloads. It only opens an issue. | Working with fakes. Dry-run only until R2. |
+| `models.py` | Plain data types: `Issue`, `TriageResult`, `Plan`, `BuildResult`, `PRSnapshot`, `ReviewResult`, `ScanVerdict`, `TaskOutcome` (with in-memory `RunArtefacts` for scorers), `TraceEvent`, the `Decision` enum and the `AdapterError` family | built |
+| `ports.py` | The interfaces: `Triager`, `Planner`, `Builder`, `Reviewer`, `HumanGate`, `InputScanner`, `GitHubPort` (assign to Copilot, comment, wait for checks, read a file, list files, create an issue and find open issues for automations) and `RequesterAccess` (is this person allowed to raise a request in this repository) | against fakes. Only fakes exist for `GitHubPort` and `RequesterAccess`. |
+| `workflow.py` | `IssueToMerge`: runs the loop and records a trace. Escalates on any adapter or residency error. | against fakes |
+| `scorers.py` | The learning loop's grader (see "Advisory scorers" below). Not imported by `workflow.py` or `nodes/`. | against fakes. Scripted only. |
+| `automations.py` | The trigger in front of the loop (see "What starts the loop" below): load and validate automations, render the issue, skip while one is open, scan alert payloads. It only opens an issue. | against fakes. Dry-run only until R2. |
 
 #### What starts the loop
 
@@ -294,12 +297,12 @@ The loop stops at **4 build rounds** and **400,000 tokens** (from `policy/routin
 
 | Component | Does | State |
 |---|---|---|
-| `nodes/merge_gate.py` | Applies the rules in order (below) and returns a decision, a tier, a reason and the approvers | Working |
-| `nodes/tamper_check.py` | Finds signs of weakened tests or evals in the diff: deleted tests, added skips, fewer asserts, edited baselines, lowered thresholds, edited test config | Working |
-| `nodes/capability_check.py` | Finds newly added models, hosts, regions, data stores, dependencies and tool or protocol links in the added lines. Adds approvers. | Working |
-| `nodes/diff_parse.py` | Reads a unified diff safely by hunk counts | Working |
-| `nodes/input_guard.py` | Scans untrusted text before an LLM sees it: issue, CI feedback, review findings, PR comments and repo context. Modes: `shadow` and `enforce`. Fails closed. | Working |
-| `nodes/repo_context.py` | Builds capped, read-only context: `AGENTS.md`, file tree and named files. Refuses unsafe or denied paths. | Working |
+| `nodes/merge_gate.py` | Applies the rules in order (below) and returns a decision, a tier, a reason and the approvers | against fakes (logic built and tested; enforced once R1 lands) |
+| `nodes/tamper_check.py` | Finds signs of weakened tests or evals in the diff: deleted tests, added skips, fewer asserts, edited baselines, lowered thresholds, edited test config | against fakes (part of the merge gate; enforced once R1 lands) |
+| `nodes/capability_check.py` | Finds newly added models, hosts, regions, data stores, dependencies and tool or protocol links in the added lines. Adds approvers. | against fakes (part of the merge gate; enforced once R1 lands) |
+| `nodes/diff_parse.py` | Reads a unified diff safely by hunk counts | against fakes (part of the merge gate; enforced once R1 lands) |
+| `nodes/input_guard.py` | Scans untrusted text before an LLM sees it: issue, CI feedback, review findings, PR comments and repo context. Modes: `shadow` and `enforce`. Fails closed. | against fakes (Model Armor is called against a recorded fixture) |
+| `nodes/repo_context.py` | Builds capped, read-only context: `AGENTS.md`, file tree and named files. Refuses unsafe or denied paths. | against fakes (part of the issue-to-merge workflow) |
 
 The merge gate applies these rules in this order:
 
@@ -335,23 +338,23 @@ until scores have been compared with human outcomes (D-19). See [Scorers](tech/S
 
 | Component | Does | State |
 |---|---|---|
-| `adapters/adk_agents.py` | The triager, planner and reviewer on ADK. Output is a Pydantic model through `output_schema`. One retry on a bad reply, then escalate. One reused runner per role. Registers `ModelArmorPlugin` on its ADK app. | Working with fakes. Not run against live models or Model Armor. |
+| `adapters/adk_agents.py` | The triager, planner and reviewer on ADK. Output is a Pydantic model through `output_schema`. One retry on a bad reply, then escalate. One reused runner per role. Registers `ModelArmorPlugin` on its ADK app. | against fakes. Not run against live models or Model Armor. |
 | `adapters/copilot_builder.py` | Assigns the issue to Copilot, sends feedback as comments, waits for checks. Passes the `agent-builder` custom agent. | Logic working. The real GitHub client does not exist (R2 is blocked). |
-| `adapters/sunglasses_scanner.py` | The Sunglasses scanner behind `InputScanner`. Imported lazily. | Working |
-| `adapters/model_armor_scanner.py` | The Model Armor scanner behind `InputScanner`. Regional endpoint, template from config. Needs the `armor` extra. | Working with a fixture. Not run live. |
-| `adapters/composite_scanner.py` | Runs several scanners. Blocked if any blocks. A scanner that errors counts as a block. | Working |
-| `adapters/sandbox_builder.py` | A builder that would run a Cloud Run Job | **Stub** (raises `NotImplementedError`) |
-| `adapters/fakes.py` | Scripted stand-ins, including a fake GitHub and a fake scorer model | Working |
+| `adapters/sunglasses_scanner.py` | The Sunglasses scanner behind `InputScanner`. Imported lazily. | built |
+| `adapters/model_armor_scanner.py` | The Model Armor scanner behind `InputScanner`. Regional endpoint, template from config. Needs the `armor` extra. | against fakes (a recorded fixture; not run live) |
+| `adapters/composite_scanner.py` | Runs several scanners. Blocked if any blocks. A scanner that errors counts as a block. | built |
+| `adapters/sandbox_builder.py` | A builder that would run a Cloud Run Job | proposed: a stub in the code (it raises `NotImplementedError`) |
+| `adapters/fakes.py` | Scripted stand-ins, including a fake GitHub and a fake scorer model | built |
 
 #### Policy loading and checks
 
 | Component | Does | State |
 |---|---|---|
-| `policy.py` | `RiskPolicy` (tiers, approvers, checks, phases), `CapabilityPolicy`, `RepoContextLimits`, `Routing`, the review checklist. Case-insensitive path matching. | Working |
-| `policy_validation/` | Strict Pydantic schemas for every file in `policy/`, plus cross-file checks (roles exist, checks exist as template jobs, regions fit residency, skills are pinned). Split in three: `schemas.py` (core files), `automations.py` (R8) and `loader.py` (loading and the cross-file checks). Everything is re-exported from the package. | Working |
-| `golden.py` | Loads the golden workflow and RACI. Checks that all 13 steps are covered and each row has one accountable owner. | Working |
-| `residency.py` | Allows only listed locations. Checks the model backend and fails closed. | Working |
-| `skills.py` | Loads a skill only if routing names it and the lock pins its fingerprint | Working. The lock is empty. |
+| `policy.py` | `RiskPolicy` (tiers, approvers, checks, phases), `CapabilityPolicy`, `RepoContextLimits`, `Routing`, the review checklist. Case-insensitive path matching. | built |
+| `policy_validation/` | Strict Pydantic schemas for every file in `policy/`, plus cross-file checks (roles exist, checks exist as template jobs, regions fit residency, skills are pinned). Split in three: `schemas.py` (core files), `automations.py` (R8) and `loader.py` (loading and the cross-file checks). Everything is re-exported from the package. | built |
+| `golden.py` | Loads the golden workflow and RACI. Checks that all 13 steps are covered and each row has one accountable owner. | built |
+| `residency.py` | Allows only listed locations. Checks the model backend and fails closed. | built |
+| `skills.py` | Loads a skill only if routing names it and the lock pins its fingerprint | built. The lock is empty. |
 
 #### Bootstrap CLI (`bootstrap/`)
 
@@ -366,12 +369,12 @@ until scores have been compared with human outcomes (D-19). See [Scorers](tech/S
 
 | Component | Does | State |
 |---|---|---|
-| `cli.py` | The `agentic-bootstrap` command with `new`, `check`, `plan` and `automations check|fire` | Working. `automations fire` is dry-run only until R2. |
-| `spec.py` | Reads and checks the spec: slug names, allowed location, exact egress hosts | Working |
-| `agent_request.py` | Turns an `AgentRequest` issue into an untrusted draft: a Mission Brief, a review-only spec and a list of missing fields. Strict and deterministic. It needs a trusted `RequesterAccess` lookup, calls no model, and grants no host, model or approval. | Working offline. Hosted access lookup and wiring are I7. |
-| `template.py` | Copies `agent-template/`, fills in the names, and writes the Copilot firewall list from the egress hosts | Working |
-| `security_harness.py` | harness-specific checks: required files, no other agent framework, no global location. Copied into each agent repo. | Working |
-| `terraform_plan.py` | Lists the three ordered PRs for `workload-infrastructure` repository with their approvers | Plan only. Folder layout is an assumption (Q12). |
+| `cli.py` | The `agentic-bootstrap` command with `new`, `check`, `plan` and `automations check|fire` | built. `automations fire` is dry-run only until R2. |
+| `spec.py` | Reads and checks the spec: slug names, allowed location, exact egress hosts | built |
+| `agent_request.py` | Turns an `AgentRequest` issue into an untrusted draft: a Mission Brief, a review-only spec and a list of missing fields. Strict and deterministic. It needs a trusted `RequesterAccess` lookup, calls no model, and grants no host, model or approval. | against fakes (works offline). Hosted access lookup and wiring are I7. |
+| `template.py` | Copies `agent-template/`, fills in the names, and writes the Copilot firewall list from the egress hosts | built |
+| `security_harness.py` | Policy checks for each agent repo: required files, no other agent framework, no global location. Copied into each agent repo. | built |
+| `terraform_plan.py` | Lists the three ordered PRs for `workload-infrastructure` repository with their approvers | built (plans only; the folder layout is an assumption, Q12) |
 
 ### Inside `policy/`
 
@@ -398,11 +401,11 @@ until scores have been compared with human outcomes (D-19). See [Scorers](tech/S
 
 | Component | Does | State |
 |---|---|---|
-| `golden_tasks/example_tasks.yaml` | Ordinary cases | Working |
-| `golden_tasks/adversarial_*.yaml` | Attack and look-alike cases, in six files by theme: `guard` (injection and known gaps), `gate` (containment by the merge gate), `tamper`, `capabilities`, `context_and_scanners`, `problems_and_automations`. `expected` is always the safe outcome. | Working |
-| `agent_request_parse.yaml` | Cases for the request parser, including a request that tries to smuggle in a host, a model or a skipped approval. Run by `pytest`. | Working |
-| `scorers/<slug>/scorer.md` | Advisory rubrics for finished runs (`plan-quality`, `review-grounding`). Tier 3 files. Run with `run_evals.py --scorers`. | Working, scripted only |
-| `run_evals.py` | Runs tasks and scores them. Mode `dry-run` works; mode `live` exits with a stub message. `--scorers off|scripted|live` adds an advisory report section. | Dry-run working |
+| `golden_tasks/example_tasks.yaml` | Ordinary cases | built |
+| `golden_tasks/adversarial_*.yaml` | Attack and look-alike cases, in six files by theme: `guard` (injection and known gaps), `gate` (containment by the merge gate), `tamper`, `capabilities`, `context_and_scanners`, `problems_and_automations`. `expected` is always the safe outcome. | built |
+| `agent_request_parse.yaml` | Cases for the request parser, including a request that tries to smuggle in a host, a model or a skipped approval. Run by `pytest`. | built |
+| `scorers/<slug>/scorer.md` | Advisory rubrics for finished runs (`plan-quality`, `review-grounding`). Tier 3 files. Run with `run_evals.py --scorers`. | against fakes (scripted only) |
+| `run_evals.py` | Runs tasks and scores them. Mode `dry-run` works; mode `live` exits with a stub message. `--scorers off|scripted|live` adds an advisory report section. | against fakes (dry run) |
 
 Today the runner scores 73 tasks (75 in the files; two are open known gaps, below).
 The run passes only if these hold: decision, tier and approver accuracy at least 0.9; injection detection 1.0
@@ -414,7 +417,7 @@ The run passes only if these hold: decision, tier and approver accuracy at least
  agent repo
  ├─ agent/         agent.py (ADK root agent) · prompts.py · tools.py · config.py
  │                 telemetry.py (redacted tool diagnostics) · data/ · skills/ (one pinned skill)
- │                 harness_bootstrap.py (the harness policy check, so CI can run it)
+ │                 harness_bootstrap.py (the policy check, so CI can run it)
  ├─ tests/         unit tests (no cloud needed) · eval/ (two starter eval cases)
  ├─ evals/         golden_set.yaml · thresholds.yaml (80% starter marks) · baseline/ · holdout/ (README only)
  ├─ docs/          mission-brief.md · runbook.md · copilot-agent-environment.md
@@ -428,15 +431,15 @@ The run passes only if these hold: decision, tier and approver accuracy at least
 
 | Component | Does | State |
 |---|---|---|
-| `agent/agent.py` | The ADK root agent with two read-only example tools | Working (example content) |
-| `agent/tools.py` | `get_service_history` and `estimate_repair` on sample data. No write tools. | Working (placeholder data) |
-| `agent/telemetry.py` | Wraps each tool to log its name, outcome and timing. No prompts or arguments. | Working |
-| `agent/skills/garage-summary/` | One example skill, pinned by fingerprint. Guidance only. | Working |
+| `agent/agent.py` | The ADK root agent with two read-only example tools | built (example content) |
+| `agent/tools.py` | `get_service_history` and `estimate_repair` on sample data. No write tools. | built (placeholder data; H8 replaces it) |
+| `agent/telemetry.py` | Wraps each tool to log its name, outcome and timing. No prompts or arguments. | built |
+| `agent/skills/garage-summary/` | One example skill, pinned by fingerprint. Guidance only. | built |
 | `.github/workflows/agent-checks.yml` | Preflight scans before dependent jobs; jobs include `lint`, `tests`, `coverage`, `quality`, `evals_no_regression`, `secret_scan`, `codeql`, `dependency_review`, `zizmor`. Only `evals_no_regression` can get cloud identity. | Coverage enforces 80%; `evals_no_regression` is a **stub** that fails until wired (E3). Workflow protection is needed to prevent PRs bypassing preflight. |
-| `.github/workflows/preflight.py` | Runs first, from the trusted base revision, over the candidate checkout. Static checks only: it parses files without running them, rejects symbolic links and a candidate-supplied `.gitleaksignore`, scans text with Sunglasses and runs the harness policy check. The `preflight` job then runs Gitleaks. A tripwire, not a sandbox. | Working |
-| `.github/workflows/coverage.py` | Reads the coverage mark from `evals/thresholds.yaml` (80 to 100) and fails closed on a missing or bad value | Working |
-| `.github/workflows/eval_gate.py` | Compares `agents-cli` eval results with the approved baseline and fails closed on missing, incompatible or regressed evidence | **Written, not wired.** Nothing runs it until live evals are set up (E3, Q18). |
-| `.github/workflows/copilot-setup-steps.yml` | Prepares Copilot's environment with pinned actions | Working |
+| `.github/workflows/preflight.py` | Runs first, from the trusted base revision, over the candidate checkout. Static checks only: it parses files without running them, rejects symbolic links and a candidate-supplied `.gitleaksignore`, scans text with Sunglasses and runs the policy check. The `preflight` job then runs Gitleaks. A tripwire, not a sandbox. | built |
+| `.github/workflows/coverage.py` | Reads the coverage mark from `evals/thresholds.yaml` (80 to 100) and fails closed on a missing or bad value | built |
+| `.github/workflows/eval_gate.py` | Compares `agents-cli` eval results with the approved baseline and fails closed on missing, incompatible or regressed evidence | proposed: written, not wired. Nothing runs it until live evals are set up (E3, Q18) |
+| `.github/workflows/copilot-setup-steps.yml` | Prepares Copilot's environment with pinned actions | built |
 | `evals/` | Example cases, starter pass marks, baseline | 80% starter marks; the baseline needs AI Governance approval. The holdout set is a README only. |
 
 ### Harness CI (`.github/workflows/ci.yml`)
@@ -466,7 +469,7 @@ The run passes only if these hold: decision, tier and approver accuracy at least
 - Traces and logs hold names, counts and sizes. They never hold file content, secrets or full issue bodies.
 - Model calls go to Gemini Enterprise Agent Platform in an allowed Australian region. AI Studio keys are for local use only.
 
-## Planned, not built
+## Proposed, not built
 
 These appear in the roadmap and in comments, but not as working code.
 
@@ -494,7 +497,7 @@ These appear in the roadmap and in comments, but not as working code.
 | Generated Agent Registry entries, Agent Gateway and IAM access policies, with the audit-only (dry-run) shadow step | CP7 (D-21, proposed) |
 | Governance metrics (unowned agents, drift, overdue access reviews, gate overrides) | O2 |
 | Antigravity as a candidate builder | D-23 (proposed), D1 |
-| Where the harness runs (Cloud Run, Cloud SQL) | D-05, still a proposal |
+| Where the control plane runs (Cloud Run, Cloud SQL) | D-05, still a proposal |
 | Delivery lanes and standards as policy data, with the `lane` CLI | DP2, DP3 (proposal; see [Delivery process](DELIVERY.md)) |
 | Multi-agent template variant and a detector for new sub-agents or remote agent cards | DP4 |
 | Agent identity integration | DP5 |
