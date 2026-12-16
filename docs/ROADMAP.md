@@ -117,7 +117,7 @@ Recommended order, as parallel tracks. M0 (H0, G1 to G7) is done. H8 (neutral ex
    touches only `deployment/`. The D1, Q36 and Q37 residency research can also start now: it needs no code.
 2. **Then CP2, CP3 and R1 in parallel.** CP2 and CP3 each depend only on CP1 and write to different modules. R1 depends
    only on G1 and G2: publishing a check run needs an installation token, not R2's user token. CP3 waits on the owner
-   question Q41 for its per-agent owner field, so its first PR uses placeholders.
+   question Q41 for real entries: its first PR lands the schema, validator and fixtures, and a placeholder owner fails.
 3. **Then CP5, CP4, CP6 and CP7** (each depends on CP2 and CP3, except CP6, which depends on CP2 only and is mostly log
    sinks and ingestion; CP7's shadow comparison waits for it). If capacity is tight, **do CP5 before CP4**: finding an
    agent that is live but not declared is the strongest moment in the demo, and CP0 gives it something real to find. CP5,
@@ -309,8 +309,10 @@ the docs in the item, the item status and the work log.
   - [ ] A field for the agent's platform identity exists but stays empty until Q39 is answered. This item does not choose how
         agent identity and registration work.
   - [ ] **`TODO(owner)`:** who owns the inventory, who may change it and who approves a change are Q38 (nobody is assigned).
-        The example entries use placeholders, never an invented owner. Which RACI role is each agent's accountable owner is
-        Q41: `policy/raci.yaml` has no such role today, so this item must not add one or pick one. How the local-choice
+        Which RACI role is each agent's accountable owner is Q41: `policy/raci.yaml` has no such role today, so this item
+        must not add one or pick one. Validation stays fail closed: an entry whose owner is a `TODO(owner)` placeholder, or
+        names a role that is not in `policy/raci.yaml`, fails. Until Q41 and Q38 are answered, CP3 lands the schema, the
+        validator and fixtures (which are expected to fail on the placeholder owner), and no real inventory entry is accepted. How the local-choice
         approach to identity and registration relates to Agent Identity and Agent Registry is Q39, for the platform and
         security teams.
   - [ ] Bad-file fixtures prove validation fails. A golden or adversarial eval shows a PR that adds or edits an inventory
@@ -324,7 +326,8 @@ policy/raci.yaml, policy/risk_tiers.yaml, policy/residency.yaml, policy/capabili
 its CP1 location. Start in plan mode.
 
 Design the per-agent inventory record, its schema and its cross-file checks. The accountable owner is TODO(owner) until Q38 and Q41 are answered: do not invent one, do not add a role to
-policy/raci.yaml, and do not answer Q39. Add an InventoryPort with a fake, bad-file fixtures and a golden
+policy/raci.yaml, and do not answer Q39. Keep validation fail closed: a placeholder owner fails, so until those answers
+exist the item lands the schema, validator and fixtures, and no real entry. Add an InventoryPort with a fake, bad-file fixtures and a golden
 or adversarial eval for the policy change. Do not change any tier, approver, threshold or baseline. Update the docs in the
 item, the item status and the work log.
 ```
