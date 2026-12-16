@@ -61,8 +61,8 @@ shared data types (`models.py`, `ports.py`) are the contract. These ports are **
 | `DecisionPort` | implementation to control | "Stage *s*, these facts: what is the decision and who must approve?" | A direct call to `merge_gate.decide` |
 | `AuditPort` | implementation to control | A versioned evidence record, written insert-only (CP2) | Trace events stay in memory |
 | `PolicyPort` | control, read-only | The declared policy at a pinned commit SHA | `policy.py` loads it |
-| `InventoryPort` | control, read-only | One agent's accountability record (CP3) | Not built |
-| `PlatformStatePort` | Google platform to control, read-only | What is live in Agent Registry and Agent Gateway, for Reconcile (CP5) | Not built |
+| `InventoryPort` | control, read-only | One agent's accountability record (CP3) | proposed (CP3) |
+| `PlatformStatePort` | Google platform to control, read-only | What is live in Agent Registry and Agent Gateway, for Reconcile (CP5) | proposed (CP5) |
 
 ### Where today's code sits
 
@@ -83,7 +83,7 @@ roadmap's property tests are how that is shown. Until CP1 is done, the table abo
 
 **What is added after CP1 (all proposed).** The evidence ledger (CP2, P0), the agent inventory (CP3, P0), the
 stage-gate engine (CP4), the reconciler (CP5), platform evidence ingestion (CP6) and generated Agent Registry,
-Agent Gateway and access policy (CP7). See [Planned, not built](#planned-not-built).
+Agent Gateway and access policy (CP7). See [Proposed, not built](#proposed-not-built).
 
 The rest of this page describes the code as it is today, in the C4 levels.
 
@@ -469,7 +469,7 @@ The run passes only if these hold: decision, tier and approver accuracy at least
 - Traces and logs hold names, counts and sizes. They never hold file content, secrets or full issue bodies.
 - Model calls go to Gemini Enterprise Agent Platform in an allowed Australian region. AI Studio keys are for local use only.
 
-## Planned, not built
+## Proposed, not built
 
 These appear in the roadmap and in comments, but not as working code.
 
