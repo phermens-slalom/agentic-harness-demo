@@ -87,11 +87,12 @@ Do this only once the domain owner and the security team agree. Nothing in the r
 2. Run the checks. `tests/site/test_pages.py` fails when a local link, anchor or asset is missing, when a link into
    the repo points at a path that no longer exists, when anything loads from a third-party host, or when the
    Pages workflow stops being SHA-pinned.
-3. Update the figures that were true on 26 November 2026: 265 tests, 65 scored golden tasks (67 in total,
-   two documented open gaps), the blockers, the milestone states on `index.html` and `roadmap.html`, and the
-   `ARCHITECTURE.md` state marks. `tests/site/test_pages.py` checks the task, gap and required-check counts, that
-   `glossary.html` has every term in `GLOSSARY.md`, and that `roadmap.html` has a card for every milestone.
-   The test count is not checked: run `uv run pytest -q` and copy it.
+3. Update the figures that were true on 16 December 2026: 407 tests, 73 scored golden tasks (75 in total,
+   two documented open gaps), the blockers, the status snapshot and milestone states on `roadmap.html`, the
+   badges at the top of `index.html`, and the `ARCHITECTURE.md` state marks. `tests/site/test_pages.py` checks
+   the task, gap and required-check counts, that `roadmap.html` has a card for every milestone, and that the
+   control-plane card agrees with CP1 to CP7. The test count is not checked: run `uv run pytest -q` and copy the passed count to both `index.html` and `roadmap.html`.
+   `tests/docs/test_glossary.py` checks that `glossary.html` has every term in `GLOSSARY.md`, in sorted order.
 4. Keep the honest parts: the early-stage banner, the blockers, the "what the controls do not cover" list, and the
    "to be validated" items (licence, security contact). The site says "to be validated" where the docs say
    `TODO: UNCONFIRMED`, and a test fails if "unconfirmed" appears on the site. Do not remove a limit to make the site
@@ -101,7 +102,7 @@ Do this only once the domain owner and the security team agree. Nothing in the r
 
 The `https://github.com/.../blob/main/...` links assume the repo is `phermens-slalom/agentic-harness-demo`
 and the default branch is `main`. If the repo moves or is renamed, search and replace that prefix in
-`site/index.html`.
+every page in `site/`.
 
 ## Sources used for the comparison and facts
 

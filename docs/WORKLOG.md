@@ -18,6 +18,8 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   rewritten, apart from new intros and the architecture section's heading. `docs/tech/SITE.md` and
   `docs/tech/CONTROL_PLANE.md` say the two must stay in step. The expected-pages list in `tests/site/test_pages.py`
   gains the three pages; no other test changed. `main.js` is unchanged.
+- **Refreshed:** the test count on the home page badge and the roadmap page's status snapshot, 356 to 407 (the
+  snapshot is now dated 16 December), and the figures and file names in `docs/tech/SITE.md` "Keeping the site true".
 - **Checked:** every site test (links, anchors across pages, same nav everywhere, headline figures, no third-party
   loads) passes; each page renders with no console errors and no sideways scroll at 1280 and 390 pixels wide.
 
