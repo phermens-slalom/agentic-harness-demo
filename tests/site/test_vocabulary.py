@@ -96,7 +96,8 @@ class _HtmlProse(HTMLParser):
         if tag == "p":
             self._count += 1
             self._paragraphs.append(self._count)
-        if tag == "a" and a.get("href", "").startswith("story.html"):
+        # Only a link inside a <p> marks a teaser: nav and footer links to the story sit outside paragraphs.
+        if tag == "a" and a.get("href", "").startswith("story.html") and self._paragraphs:
             self.story_paragraphs.add(self._current())
         for key in ("alt", "title", "aria-label"):
             if a.get(key):
@@ -193,6 +194,15 @@ class VocabularyTests(unittest.TestCase):
         self.assertTrue(RETIRED.search("the Golden  Path"))
         self.assertTrue(CARS.search("two cars and a toll gate"))
         self.assertFalse(CARS.search("a card, a scarf and an engine"))
+
+    def test_only_a_paragraph_link_to_the_story_marks_a_teaser(self) -> None:
+        parser = _HtmlProse()
+        parser.feed(
+            '<nav><a href="story.html">Story</a></nav><h2>A fleet</h2><p>See <a href="story.html">it</a>.</p>'
+        )
+        self.assertEqual(parser.story_paragraphs, {1})
+        heading = next(c for c in parser.chunks if "fleet" in c.text)
+        self.assertNotIn(heading.paragraph, parser.story_paragraphs)
 
     def test_no_retired_terms_or_stray_metaphor(self) -> None:
         offences = _offences()
