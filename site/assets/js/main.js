@@ -1,4 +1,4 @@
-/* Agentic Harness Demo site: small, dependency-free, progressive enhancement. */
+/* Agent Control Plane site: small, dependency-free, progressive enhancement. */
 (function () {
   "use strict";
   document.documentElement.classList.add("js");
@@ -147,7 +147,7 @@
   var out = document.getElementById("sim-out");
   var ladder = document.getElementById("sim-ladder");
   var foot = document.getElementById("sim-foot");
-  if (list && out && ladder) {
+  if (list && out && ladder && foot) {
     function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
     function row(k, v) {
       var r = el("div", "row"); r.appendChild(el("span", null, k));

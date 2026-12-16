@@ -50,6 +50,7 @@
     <div class="eyebrow">Story</div>
     <h1>A fleet, not one car</h1>
     <p class="lede">Each agent is a car. One car is easy to watch. A fleet of them needs a control plane. Scroll through five scenes to see how the parts fit, from one car to the whole road.</p>
+    <p class="lede"><strong>We build two things: the standard chassis (the reference implementation) and the fleet operations centre (the control plane).</strong></p>
     <label class="motion-toggle"><input type="checkbox" id="pause-motion"> Pause animations</label>
   </div>
 </div>
@@ -85,7 +86,7 @@
 
 <section class="story-intro" aria-label="Labels used in this story">
   <div class="wrap">
-    <p><strong>How to read the labels.</strong> The story uses the same four statuses as the <a href="how.html#control-plane">control plane page</a>. Where nothing is built yet, it says so.</p>
+    <p><strong>How to read the labels.</strong> The story uses the same four statuses as the <a href="how.html">How it works page</a>. Where nothing is built yet, it says so.</p>
     <ul class="story-key">
       <li><span class="chip built">built</span><br>In the code, tested, and usable today.</li>
       <li><span class="chip fakes">against fakes</span><br>In the code and tested, but only against scripted stand-ins. Nothing is enforced live yet.</li>
@@ -95,6 +96,28 @@
   </div>
 </section>
 
+<section class="story-intro" aria-label="How the picture maps to the parts">
+  <div class="wrap">
+    <h2>What each part of the picture means</h2>
+    <p>This table is the one place the picture is mapped to the real parts. Everywhere else on the site uses the plain names.</p>
+    <div class="table-scroll"><table class="tbl">
+      <thead><tr><th>In the picture</th><th>In the project</th></tr></thead>
+      <tbody>
+        <tr><td>Engine</td><td>The Gemini models</td></tr>
+        <tr><td>Transmission</td><td>ADK, Google's open-source Agent Development Kit</td></tr>
+        <tr><td>Standard chassis and factory line</td><td>The reference implementation: <code>agent-template/</code> and the bootstrap</td></tr>
+        <tr><td>Workshop crew</td><td>The builders: the GitHub Copilot coding agent today, and Antigravity as a proposed candidate (D-23). They never sign off their own work</td></tr>
+        <tr><td>Driver</td><td>The work-item requester</td></tr>
+        <tr><td>Number plates</td><td>Agent Identity</td></tr>
+        <tr><td>Vehicle register</td><td>Agent Registry</td></tr>
+        <tr><td>Road rules and toll gates</td><td>Agent Gateway and IAM access policies</td></tr>
+        <tr><td>Fleet operations centre</td><td>The control plane</td></tr>
+        <tr><td>Order to keys handover</td><td>The golden workflow: eight stages</td></tr>
+        <tr><td>Trim levels</td><td>The roadmap</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
 <!-- Scene 1 -->
 <section class="scene" id="scene-car" aria-labelledby="h-car">
   <div class="wrap">
@@ -102,7 +125,7 @@
       <div class="eyebrow">Scene 1</div>
       <h2 id="h-car">One car, taken apart</h2>
       <p class="scene-cap">Every agent is a car built on the same chassis, with brakes, seatbelts and a black box fitted at the factory.</p>
-      <p class="scene-more">Read more: the <a href="how.html#control-plane">fleet metaphor on the control plane page</a>.</p>
+      <p class="scene-more">Read more: the <a href="how.html#control-plane">three layers on How it works</a>.</p>
     </div>
     <div class="scene-body">
       <div class="art">
@@ -193,7 +216,7 @@
       <ol class="legend">
         <li><span class="num">1</span><div><strong>Engine: the Gemini models</strong>They do the thinking.</div></li>
         <li><span class="num">2</span><div><strong>Transmission: ADK</strong>Google's open-source Agent Development Kit. It connects the engine to the wheels.</div></li>
-        <li><span class="num">3</span><div><strong>Chassis: <code>agent-template/</code> and the bootstrap</strong>Our part. The brakes, seatbelts and black box are fitted here, so every car has them.</div></li>
+        <li><span class="num">3</span><div><strong>Chassis: the reference implementation (<code>agent-template/</code> and the bootstrap)</strong>Our part. The brakes, seatbelts and black box are fitted here, so every car has them.</div></li>
         <li><span class="num">4</span><div><strong>Driver: the work-item requester</strong>They order the car and decide where it goes.</div></li>
       </ol>
     </div>
@@ -245,7 +268,7 @@
       <li><div class="station"><div class="st-top"><span class="st-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-release"/></svg></span><span class="st-n">7 of 8</span></div><h3>Release</h3><span class="st-car">Handover</span><p>A person signs off, and the keys change hands.</p></div></li>
       <li><div class="station"><div class="st-top"><span class="st-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-operate"/></svg></span><span class="st-n">8 of 8</span></div><h3>Operate</h3><span class="st-car">On the road, with servicing</span><p>The car runs under checks, and is serviced on a schedule.</p></div></li>
     </ol>
-    <p class="note info line-note"><strong>The crew builds. The inspection decides.</strong> The workshop crew never signs off its own work. The roadworthy inspection is the merge gate, and it is deterministic: the same facts always give the same answer.</p>
+    <p class="note info line-note"><strong>The crew builds. The inspection decides.</strong> The workshop crew never signs off its own work. The roadworthy inspection is the merge gate, and it is deterministic: the same facts always give the same answer. <span class="chip fakes">against fakes</span> The logic is built and tested; it is enforced once R1 lands.</p>
   </div>
 </section>
 
@@ -256,7 +279,7 @@
       <div class="eyebrow">Scene 3</div>
       <h2 id="h-fleet">The fleet on the road</h2>
       <p class="scene-cap">Many cars, each with its own number plate, all listed in one register, all stopping at the toll gates.</p>
-      <p class="scene-more">Read more: <a href="how.html#control-plane">what the platform provides and what we build</a>.</p>
+      <p class="scene-more">Read more: <a href="how.html#platform">what the platform provides and what we build</a>.</p>
     </div>
     <div class="scene-body top">
       <div class="art">
@@ -366,7 +389,7 @@
           <span class="verb">Decide</span>
           <h3>The roadworthy rules</h3>
           <p>Plain-code gates check the facts against the logbook. No AI, and they stop when evidence is missing. At run time, Google's gateway and access policies enforce the rules.</p>
-          <ul class="chips"><li><span class="chip fakes">against fakes: the merge gate</span></li><li><span class="chip platform">platform-provided: Agent Gateway and IAM access policies</span></li></ul>
+          <ul class="chips"><li><span class="chip fakes">against fakes: the merge gate (logic built and tested; enforced once R1 lands)</span></li><li><span class="chip platform">platform-provided: Agent Gateway and IAM access policies</span></li></ul>
         </div>
       </article>
       <article class="panel-ddrr">
@@ -435,6 +458,7 @@
         <span class="year">Next</span>
         <h3>Control plane MVP</h3>
         <ul>
+          <li>CP0: demo environment</li>
           <li>CP1: ports and package split</li>
           <li>CP2: evidence ledger</li>
           <li>CP3: agent inventory</li>
@@ -442,6 +466,8 @@
           <li>CP5: reconciler</li>
           <li>CP6: platform evidence ingestion</li>
           <li>CP7: generated gateway and access policy</li>
+          <li>CP8: onboard agents built elsewhere</li>
+          <li>CP9: access and cost review automation</li>
         </ul>
         <ul class="chips"><li><span class="chip proposed">proposed</span></li></ul>
       </div></li>
@@ -492,7 +518,7 @@
         <p>Human approvers are the inspectors. The operations centre decides what needs inspecting. It never decides whether a person signs off.</p>
       </div>
     </div>
-    <p class="scene-more" style="margin-top:24px">The picture lives on this page. For the plain description, read the <a href="how.html#control-plane">control plane page</a>.</p>
+    <p class="scene-more" style="margin-top:24px">The picture lives on this page. For the plain description, read <a href="how.html">How it works</a>.</p>
   </div>
 </section>
 </main>

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Get started · Agent Control Plane</title>
-<meta name="description" content="How to start using the Agent Control Plane. Placeholder page for now.">
+<meta name="description" content="From clone to a generated agent: prerequisites, install, the six checks and the bootstrap commands.">
 <meta property="og:title" content="Get started · Agent Control Plane">
-<meta property="og:description" content="How to start using the Agent Control Plane. Placeholder page for now.">
+<meta property="og:description" content="From clone to a generated agent: prerequisites, install, the six checks and the bootstrap commands.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#f8faff">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
@@ -37,7 +37,102 @@
 </header>
 
 <main id="main">
-<section><div class="wrap"><div class="section-head"><div class="eyebrow">Coming soon</div><h2>Get started</h2><p>This content is moving here. For now, see <a href="index.html#start">Get started on the home page</a>.</p></div></div></section>
+<section id="start" class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Get started</div>
+      <h1>From clone to a generated agent in minutes</h1>
+      <p class="lede">You do not need cloud access to run the tests or the dry-run evals. Local runs can use an AI Studio key; cloud features need Google Cloud sign-in.</p>
+    </div>
+
+    <div class="steps">
+      <div class="gs reveal"><div>
+        <h3>Check the prerequisites</h3>
+        <p>The control plane and the reference implementation need Python and <code>uv</code>. You only need <code>agents-cli</code> (and Node.js) for generated agent repos.</p>
+        <div class="table-scroll"><table class="mini">
+          <thead><tr><th>Tool</th><th>Why</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Python 3.11, 3.12 or 3.13</td><td>Runs the project code</td><td>Pinned to 3.13 locally; needs <code>&lt;3.14</code></td></tr>
+            <tr><td><a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a></td><td>Installs packages, runs <code>agents-cli</code></td><td></td></tr>
+            <tr><td>Node.js</td><td>Needed by <code>agents-cli</code> setup</td><td>Generated repos only</td></tr>
+            <tr><td><a href="https://github.com/google/agents-cli">agents-cli</a></td><td>Lint, evals, scaffold, deploy</td><td><code>uvx --python 3.13 google-agents-cli setup</code> (the upstream README uses <code>uvx google-agents-cli setup</code>; the Python pin is this repo’s)</td></tr>
+          </tbody></table></div>
+      </div></div>
+
+      <div class="gs reveal"><div>
+        <h3>Install</h3>
+        <div class="cmd"><button class="copy" type="button">Copy</button><pre>$ uv sync --extra dev</pre></div>
+        <p style="margin-top:10px">Installs the project and its dev tools (<code>pytest</code>, <code>hypothesis</code>, <code>ruff</code>, <code>ty</code>, <code>codespell</code>, <code>sunglasses</code>).</p>
+      </div></div>
+
+      <div class="gs reveal"><div>
+        <h3>Run the six checks</h3>
+        <p>The same ones CI runs. Run all six before you open a PR.</p>
+        <div class="cmd"><button class="copy" type="button">Copy</button><pre>$ uv run ruff check .
+$ uv run ruff format --check .
+$ uv run codespell
+$ uv run ty check
+$ uv run pytest -q
+$ uv run python evals/run_evals.py --out .m0-eval-report.json</pre></div>
+        <div class="table-scroll"><table class="mini" style="margin-top:12px">
+          <tbody>
+            <tr><td><code>ruff check .</code></td><td>Style and common errors</td></tr>
+            <tr><td><code>ruff format --check .</code></td><td>The code is formatted</td></tr>
+            <tr><td><code>codespell</code></td><td>No misspellings in code or docs</td></tr>
+            <tr><td><code>ty check</code></td><td>Type hints are consistent</td></tr>
+            <tr><td><code>pytest -q</code></td><td>The code and policy files behave, and every docs link resolves</td></tr>
+            <tr><td><code>run_evals.py</code></td><td>The gate and workflow give the right answer on the golden tasks</td></tr>
+          </tbody></table></div>
+      </div></div>
+
+      <div class="gs reveal"><div>
+        <h3>Try the bootstrap</h3>
+        <p>Copy the example spec, fill in <code>name</code>, <code>division</code>, <code>owner</code>, <code>sponsor</code>, <code>classification</code> and <code>description</code>, then run the three stages.</p>
+        <div class="cmd"><button class="copy" type="button">Copy</button><pre>$ cp spec.yaml.example spec.yaml
+$ agentic-bootstrap plan spec.yaml              <span class="c"># three ordered cloud-project PRs, as JSON</span>
+$ agentic-bootstrap new spec.yaml ./my-agent    <span class="c"># render an agent repo from agent-template/</span>
+$ agentic-bootstrap check ./my-agent            <span class="c"># harness policy checks (exit 1 on findings)</span></pre></div>
+        <p style="margin-top:10px"><code>check</code> does not look for secrets; CI uses Gitleaks. After <code>new</code>, run <code>deactivate</code> (or open a new terminal) before working inside the new repo. Inside it: <code>agents-cli install &amp;&amp; agents-cli lint &amp;&amp; uv run pytest</code>.</p>
+      </div></div>
+
+      <div class="gs reveal"><div>
+        <h3>See it all end to end</h3>
+        <div class="cmd"><button class="copy" type="button">Copy</button><pre>$ python scripts/e2e.py          <span class="c"># or: make e2e</span>
+$ python scripts/e2e.py --keep   <span class="c"># leave the generated agent in .e2e-work/</span></pre></div>
+        <p style="margin-top:10px">Runs the project, creates a new agent, runs the agent’s checks, then cleans up. On Windows PowerShell set UTF-8 first: <code>$env:PYTHONIOENCODING = "utf-8"</code>.</p>
+      </div></div>
+    </div>
+
+    <div class="where">
+      <div class="card reveal">
+        <h3>Settings you may meet</h3>
+        <div class="table-scroll"><table class="mini" style="margin-top:12px">
+          <tbody>
+            <tr><td><code>HARNESS_ENV=local</code></td><td>Allows an AI Studio key for development; anything else needs the Google Cloud backend</td></tr>
+            <tr><td><code>GOOGLE_GENAI_USE_ENTERPRISE=TRUE</code></td><td>Use Google Cloud (Agent Platform, formerly Vertex AI) for the models; the old name <code>GOOGLE_GENAI_USE_VERTEXAI</code> is still accepted</td></tr>
+            <tr><td><code>AGENTS_CLI_TELEMETRY=0</code></td><td>Turns off agents-cli usage telemetry (on by default since v1.9.0), for egress and residency</td></tr>
+            <tr><td><code>GOOGLE_CLOUD_LOCATION</code></td><td>Must be an allowed Australian region, never <code>global</code></td></tr>
+            <tr><td><code>HARNESS_MODEL_DEFAULT</code></td><td>Model name; override per role with <code>_TRIAGE</code>, <code>_PLANNER</code>, <code>_REVIEWER</code></td></tr>
+            <tr><td><code>HARNESS_THINKING_DEFAULT</code></td><td>Model effort (thinking tokens, or minimal to high); override per role with <code>HARNESS_THINKING_TRIAGE</code>, <code>_PLANNER</code>, <code>_REVIEWER</code>. Unset means the model default</td></tr>
+            <tr><td><code>GHAS_ENABLED=true</code></td><td>Turns on CodeQL and dependency review for private repos, once GitHub Code Security is enabled</td></tr>
+          </tbody></table></div>
+      </div>
+      <div class="card reveal">
+        <h3>Where to change things</h3>
+        <div class="table-scroll"><table class="mini" style="margin-top:12px">
+          <tbody>
+            <tr><td>Who approves what</td><td><code>policy/risk_tiers.yaml</code> (needs an eval)</td></tr>
+            <tr><td>Allowed regions</td><td><code>policy/residency.yaml</code></td></tr>
+            <tr><td>The gate’s rules</td><td><code>app/harness/nodes/merge_gate.py</code></td></tr>
+            <tr><td>A test case for the gate</td><td><code>evals/golden_tasks/</code></td></tr>
+            <tr><td>What new agents start with</td><td><code>agent-template/</code></td></tr>
+          </tbody></table></div>
+        <p style="margin-top:14px;font-size:15px;color:var(--muted)">Folder names such as <code>app/harness/</code> stay until CP1 reorganises them. Never weaken a gate, approval, threshold, baseline or golden task to make a test pass. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/CONTRIBUTING.md">Contributing</a>.</p>
+      </div>
+    </div>
+    <p class="src">Source: <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/GETTING_STARTED.md">docs/GETTING_STARTED.md</a>, <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/README.md">README</a>. The six checks and the three bootstrap stages were run against this repo on 26 November 2026. Prefix <code>agentic-bootstrap</code> with <code>uv run</code> if the virtual environment is not active.</p>
+  </div>
+</section>
 </main>
 
 <footer>
