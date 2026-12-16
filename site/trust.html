@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trust · Agentic Harness Demo</title>
+<meta name="description" content="Safety controls, known limits, sources and validation for the governance control plane on Gemini Enterprise.">
+<meta property="og:title" content="Trust · Agentic Harness Demo">
+<meta property="og:description" content="Safety controls, known limits, sources and validation for the governance control plane on Gemini Enterprise.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f8faff">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="stylesheet" href="assets/css/styles.css">
+<script defer src="assets/js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Icon sprite (stroke icons, 24px grid) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-gate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V10a8 8 0 0 1 16 0v11M2.5 21h19M9 21v-6h6v6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.6.2 4.2 1.8 4.6 4.3"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agentic Harness</a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <nav class="nav-links" id="nav-links" aria-label="Primary">
+      <a href="how.html">How it works</a>
+      <a href="story.html">Story</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="trust.html" aria-current="page">Trust</a>
+      <a href="faq.html">FAQ</a>
+      <a href="glossary.html">Glossary</a>
+      <a href="index.html#start">Get started</a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/phermens-slalom/agentic-harness-demo">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<div class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html">Home</a> / Trust</div>
+    <div class="eyebrow">Safety, sources and checks</div>
+    <h1>Controls you can read, and where every claim comes from</h1>
+    <p class="lede">What protects the harness and the agents it governs, what is not yet protected, where each claim on this site comes from, and what was checked.</p>
+    <nav class="page-toc" aria-label="On this page"><a href="#safety">Safety</a> <a href="#sources">Sources</a> <a href="#validation">Validation</a></nav>
+  </div>
+</div>
+
+<!-- ================= SAFETY ================= -->
+<section id="safety">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Safety by design</div>
+      <h2>Controls you can read, and limits we state out loud</h2>
+      <p class="lede">The gate never reads a model’s opinion as proof. Traces hold names, counts and sizes, never file content, secrets or full issue bodies.</p>
+    </div>
+
+    <div class="grid g3">
+      <div class="card reveal"><div class="icon mi"><svg aria-hidden="true"><use href="#i-gate"/></svg></div><h3>Plain code decides</h3><p>The merge gate never calls an LLM. It follows rules, so it is predictable and auditable.</p></div>
+      <div class="card reveal"><div class="icon am"><svg aria-hidden="true"><use href="#i-lock"/></svg></div><h3>Fail closed</h3><p>Unknown or missing evidence is a stop, never a pass.</p></div>
+      <div class="card reveal"><div class="icon"><svg aria-hidden="true"><use href="#i-users"/></svg></div><h3>People for the risky parts</h3><p>Files that control the gate or agent behaviour always need people.</p></div>
+      <div class="card reveal"><div class="icon vi"><svg aria-hidden="true"><use href="#i-eye"/></svg></div><h3>Outside text is untrusted</h3><p>Issue text, CI output, repo files and model output are checked before use.</p></div>
+      <div class="card reveal"><div class="icon co"><svg aria-hidden="true"><use href="#i-lock"/></svg></div><h3>No standing secrets</h3><p>GitHub App and Workload Identity Federation. No personal tokens.</p></div>
+      <div class="card reveal"><div class="icon cy"><svg aria-hidden="true"><use href="#i-globe"/></svg></div><h3>Stay in Australia</h3><p><code>australia-southeast1</code> (Sydney) and <code>australia-southeast2</code> (Melbourne). Never <code>global</code>.</p></div>
+    </div>
+
+    <h3 style="margin:56px 0 18px">What each control answers</h3>
+    <div class="threats reveal">
+      <div class="threat"><div class="t"><b>An agent changes the rules that judge it</b>Policy, workflows, thresholds, skills, prompts</div><div class="ar">→</div><div class="c"><b>Tier 3, never auto-merged; AI governance and security approve</b><small>policy/risk_tiers.yaml</small></div></div>
+      <div class="threat"><div class="t"><b>An agent weakens tests to pass</b>Reward hacking</div><div class="ar">→</div><div class="c"><b>Tamper check escalates the PR</b><small>nodes/tamper_check.py</small></div></div>
+      <div class="threat"><div class="t"><b>A quiet new model, host, region, store or dependency</b></div><div class="ar">→</div><div class="c"><b>Capability check adds approvers, withdraws auto-merge</b><small>nodes/capability_check.py</small></div></div>
+      <div class="threat"><div class="t"><b>An agent approves its own work</b></div><div class="ar">→</div><div class="c"><b>Reviewer lockout: escalate</b><small>nodes/merge_gate.py</small></div></div>
+      <div class="threat"><div class="t"><b>Prompt injection in issues, CI output, review findings, PR comments or repo files</b></div><div class="ar">→</div><div class="c"><b>Input guard (Model Armor and Sunglasses, blocked if either blocks), shipped in shadow mode</b><small>nodes/input_guard.py</small></div></div>
+      <div class="threat"><div class="t"><b>A model-chosen file name reads a secret</b></div><div class="ar">→</div><div class="c"><b>No absolute paths, <code>..</code> or deny-listed files; size caps</b><small>nodes/repo_context.py</small></div></div>
+      <div class="threat"><div class="t"><b>A malformed or hostile LLM reply</b></div><div class="ar">→</div><div class="c"><b>Parsed against a schema; one retry, then escalate</b><small>adapters/adk_agents.py</small></div></div>
+      <div class="threat"><div class="t"><b>A changed skill alters behaviour</b></div><div class="ar">→</div><div class="c"><b>Loads only if pinned by commit and file fingerprint</b><small>skills.py · skills.lock.yaml</small></div></div>
+      <div class="threat"><div class="t"><b>Data leaves Australia</b></div><div class="ar">→</div><div class="c"><b>Allowed regions only; the Agent Platform backend outside local use</b><small>residency.py</small></div></div>
+      <div class="threat"><div class="t"><b>Agent-written test code mints cloud credentials</b></div><div class="ar">→</div><div class="c"><b>Only the <code>evals_no_regression</code> job gets <code>id-token: write</code></b><small>agent-checks.yml</small></div></div>
+    </div>
+
+    <h3 style="margin:56px 0 6px">What the controls do not cover</h3>
+    <p style="color:var(--muted)">The repo is explicit about these limits. They are listed here because a harness that hides them is not trustworthy.</p>
+    <div class="limits">
+      <div class="limit"><b>The input guard is a pattern matcher.</b> A cheap tripwire, not a defence against a determined attacker. Two phrasings are known to get through.</div>
+      <div class="limit"><b>It ships in <code>shadow</code> mode.</b> A match is recorded but does not stop the task, and a guard must be passed to the workflow.</div>
+      <div class="limit"><b>The capability check sees only the diff.</b> Lock-file-only dependency changes slip past it.</div>
+      <div class="limit"><b>The reviewer does not see the diff yet.</b> It sees file names and repo context (R7 planned).</div>
+      <div class="limit"><b>No audit log or trace export yet.</b> Traces exist in memory per task. The planned evidence ledger (CP2) takes over the audit log (O1).</div>
+      <div class="limit"><b>Model Armor has not run against a live template.</b> CI plays back an authored fixture. Wiring and fail-closed behaviour are tested; real detection quality is not measured.</div>
+      <div class="limit"><b>Live evals are not wired, and PR code can reach job credentials once they are.</b> The preflight is a tripwire, not a sandbox. Holdout isolation and the approved evaluation setup are still to be designed and approved (Q18).</div>
+      <div class="limit"><b>Copilot is not available with Australian data residency.</b> GitHub’s <a href="https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/github-copilot-with-data-residency">data residency page</a> lists Copilot in the United States and European Union only, with more regions planned “in the near future” (read 26 November 2026). It could block Copilot as the default builder for classified repos (D-10, Q3).</div>
+      <div class="limit"><b>The control plane is proposed, not built.</b> D-20 to D-23 wait for their owners. Only the merge gate and the policy files are built, and the gate runs against fakes until it is published as a required check (R1).</div>
+      <div class="limit"><b>Antigravity’s residency is not confirmed.</b> It could be a builder (D-23), but whether it keeps prompts, code and logs in Australia is open (Q36, Q40). Regional support for Agent Gateway, Model Armor’s features and the Gemini Enterprise app in Melbourne is also open (Q37).</div>
+      <div class="limit"><b>Not yet reviewed by a security team.</b> Several <code>TODO(owner)</code> markers wait on sign-off.</div>
+      <div class="limit"><b>No security contact is named yet.</b> To be validated; add one before this repo is shared more widely.</div>
+    </div>
+    <p class="src">Source: <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/SECURITY.md">docs/SECURITY.md</a>, <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/INPUT_GUARD.md">docs/tech/INPUT_GUARD.md</a>, <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/DECISIONS.md">docs/DECISIONS.md</a>.</p>
+  </div>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section id="sources" class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Sources</div>
+      <h2>Where every claim comes from</h2>
+      <p class="lede">Project facts come from this repository’s own docs and policy files. External descriptions and vendor documentation were checked on 26 November 2026, and the Google platform statements on 15 December 2026. <a href="glossary.html">Glossary</a> · <a href="roadmap.html">Roadmap</a>.</p>
+    </div>
+    <div class="sources">
+      <div class="card reveal">
+        <h3>In this repository</h3>
+        <ul>
+          <li><a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/README.md">Documentation index</a>: reading paths for each audience</li>
+          <li><a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/VISION.md">Vision</a> · <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/ARCHITECTURE.md">Architecture</a> · <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/EXAMPLES.md">Examples</a> · <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/GLOSSARY.md">Glossary</a></li>
+          <li><a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/GETTING_STARTED.md">Getting started</a> · <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/CONTRIBUTING.md">Contributing</a> · <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/FAQ.md">FAQ</a></li>
+          <li><a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/SECURITY.md">Security</a> · <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/DECISIONS.md">Decisions</a> · <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/OPEN_QUESTIONS.md">Open questions</a></li>
+          <li><a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/ROADMAP.md">Roadmap</a> · <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/CHANGELOG.md">Changelog</a> · <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/ADK_PORT.md">ADK port notes</a> · <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/INPUT_GUARD.md">Input guard</a></li>
+          <li><a href="https://github.com/phermens-slalom/agentic-harness-demo/tree/main/policy">policy/</a> · <a href="https://github.com/phermens-slalom/agentic-harness-demo/tree/main/evals/golden_tasks">evals/golden_tasks/</a></li>
+        </ul>
+      </div>
+      <div class="card reveal">
+        <h3>Public projects referenced</h3>
+        <ul>
+          <li><a href="https://github.com/google/adk-python">google/adk-python</a>: Agent Development Kit</li>
+          <li><a href="https://github.com/google/agents-cli">google/agents-cli</a>: CLI and skills for building agents</li>
+          <li><a href="https://github.com/All-Hands-AI/OpenHands">OpenHands</a> · <a href="https://github.com/openai/codex">Codex CLI</a> · <a href="https://github.com/anthropics/claude-code-action">claude-code-action</a></li>
+          <li><a href="https://github.com/open-policy-agent/opa">Open Policy Agent</a> · <a href="https://github.com/cedar-policy/cedar">Cedar</a></li>
+          <li><a href="https://github.com/gitleaks/gitleaks">Gitleaks</a> · <a href="https://github.com/zizmorcore/zizmor">zizmor</a> · <a href="https://github.com/sunglasses-dev/sunglasses">Sunglasses</a></li>
+          <li><a href="https://www.cncf.io/blog/2025/08/12/pac-and-ai/">CNCF: PaC and AI</a></li>
+        </ul>
+        <p class="note info" style="margin-top:16px;font-size:14px">Vendor and standards statements were checked on 26 November 2026, and Google platform statements on 15 December 2026. The full list, with the exact page for each, is in the <a href="#validation">validation log</a> below.</p>
+      </div>
+      <div class="card reveal">
+        <h3>Google documentation</h3>
+        <ul>
+          <li><a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development">Gemini Enterprise: one platform for agent development</a> · <a href="https://docs.cloud.google.com/gemini/enterprise/docs/locations">Gemini Enterprise locations</a></li>
+          <li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern">Govern agents</a> · <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview">Agent Gateway overview</a></li>
+          <li><a href="https://docs.cloud.google.com/iam/docs/agent-identity-overview">Agent Identity overview</a> · <a href="https://docs.cloud.google.com/iam/docs/agent-identity-locations">Agent Identity locations</a> · <a href="https://docs.cloud.google.com/agent-registry/locations">Agent Registry locations</a></li>
+          <li><a href="https://docs.cloud.google.com/model-armor/model-armor-agent-gateway-integration">Model Armor with Agent Gateway</a> · <a href="https://docs.cloud.google.com/model-armor/locations">Model Armor locations</a></li>
+          <li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/audit-logging">Agent Platform audit logging</a> · <a href="https://docs.cloud.google.com/gemini/enterprise/docs/set-up-usage-audit-logs">Usage audit logs</a> · <a href="https://docs.cloud.google.com/gemini/enterprise/docs/manage-observability-settings">Observability settings</a></li>
+          <li><a href="https://cloud.google.com/blog/products/ai-machine-learning/expanding-google-antigravity-for-enterprise-customers">Antigravity for enterprise</a> · <a href="https://docs.cloud.google.com/gemini/enterprise/docs/ai-developer-tools-settings">AI developer tools settings</a></li>
+          <li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations">Agent locations (Agent Runtime and Agent Gateway)</a> · <a href="https://adk.dev/">ADK</a> · <a href="https://cloud.google.com/bigquery">BigQuery</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="validation">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Validation log</div>
+      <h2>What was checked, and where</h2>
+      <p class="lede">Each external statement on this site, the verdict, and the page it was checked against. Rows are from 26 November 2026 unless a date is shown. If a page changes, this is where to start.</p>
+    </div>
+    <div class="tbl-wrap reveal"><table class="tbl">
+      <thead><tr><th>Statement</th><th>Result</th><th>Checked against</th></tr></thead>
+      <tbody>
+        <tr><td>Assigning an issue to Copilot needs a user token. The agent-tasks API refuses installation tokens (the R2 blocker)</td><td>Confirmed</td><td><a href="https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/use-cloud-agent-via-the-api">Copilot cloud agent API guide</a> · <a href="https://docs.github.com/en/rest/agent-tasks/agent-tasks">Agent tasks REST reference</a></td></tr>
+        <tr><td>Copilot data residency covers the United States and European Union only (D-10, D1)</td><td>Confirmed</td><td><a href="https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/github-copilot-with-data-residency">Copilot with data residency</a></td></tr>
+        <tr><td>Copilot reads <code>copilot-setup-steps.yml</code>, custom agents in <code>.github/agents</code>, and has a customisable firewall allowlist</td><td>Confirmed</td><td><a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment">Agent environment</a> · <a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/create-custom-agents">Custom agents</a> · <a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-the-firewall">Firewall</a></td></tr>
+        <tr><td>Workflows on Copilot PRs wait for a person to approve them, unless a repository setting is changed</td><td>Confirmed</td><td><a href="https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/configuring-agent-settings">Configuring agent settings</a></td></tr>
+        <tr><td>Workload Identity Federation lets GitHub Actions reach Google Cloud without long-lived keys</td><td>Confirmed</td><td><a href="https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines">Workload Identity Federation with deployment pipelines</a></td></tr>
+        <tr><td>Model Armor is available in Melbourne, not Sydney; three filters there with data residency enforced</td><td>Confirmed</td><td><a href="https://docs.cloud.google.com/model-armor/locations">Locations</a> · <a href="https://docs.cloud.google.com/model-armor/feature-availability-by-region">Feature availability by region</a></td></tr>
+        <tr><td>Gemini on Vertex AI is listed for Sydney; the page does not list Melbourne</td><td>Confirmed</td><td><a href="https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/locations">Generative AI locations</a></td></tr>
+        <tr><td>ADK ships a <code>ModelArmorPlugin</code></td><td>Confirmed</td><td><a href="https://adk.dev/integrations/model-armor/">ADK Model Armor integration</a></td></tr>
+        <tr><td>Pinned versions exist: <code>google-cloud-modelarmor</code> 0.7.5, <code>sunglasses</code> 0.6.20 (newer 0.6.28 exists), <code>google-adk</code> 2.12 or later (2.15.1 current)</td><td>Confirmed</td><td><a href="https://pypi.org/project/google-cloud-modelarmor/">PyPI: modelarmor</a> · <a href="https://pypi.org/project/sunglasses/">PyPI: sunglasses</a> · <a href="https://pypi.org/project/google-adk/">PyPI: google-adk</a></td></tr>
+        <tr><td>Licences and descriptions of the compared projects</td><td>Confirmed</td><td>READMEs and licence files on <code>raw.githubusercontent.com</code>, for example <a href="https://raw.githubusercontent.com/google/adk-python/main/README.md">adk-python</a>, <a href="https://raw.githubusercontent.com/google/agents-cli/main/README.md">agents-cli</a>, <a href="https://raw.githubusercontent.com/sunglasses-dev/sunglasses/main/README.md">Sunglasses</a></td></tr>
+        <tr><td>AGENTS.md is an open format for guiding coding agents</td><td>Confirmed</td><td><a href="https://agents.md">agents.md</a></td></tr>
+        <tr><td>The C4 model has four levels: system context, container, component and code</td><td>Confirmed</td><td><a href="https://c4model.com/abstractions">C4 model: abstractions</a></td></tr>
+        <tr><td>CNCF article “PaC and AI” (12 August 2025) discusses policy as code for AI-written code, including tests being changed alongside code</td><td>Confirmed</td><td><a href="https://www.cncf.io/blog/2025/08/12/pac-and-ai/">CNCF: PaC and AI</a></td></tr>
+        <tr><td>Pages workflow pins exist: <code>actions/checkout</code> resolves to 7.0.1; the other two commits exist</td><td>Partly: tag names not checked</td><td><a href="https://raw.githubusercontent.com/actions/checkout/3d3c42e5aac5ba805825da76410c181273ba90b1/package.json">checkout package.json at the pinned commit</a></td></tr>
+        <tr><td>Gitleaks <code>v8.30.1</code></td><td>Tag exists; the release binary and its SHA-256 are not checked</td><td><a href="https://raw.githubusercontent.com/gitleaks/gitleaks/v8.30.1/README.md">README at tag v8.30.1</a></td></tr>
+        <tr><td>The ADK calls the adapters use exist, <code>ModelArmorPlugin</code> blocks on screening failure by default, and the adapter tests pass on the locked version (2.14.0) and the latest (2.15.1)</td><td>Confirmed by installing both</td><td><a href="https://pypi.org/project/google-adk/2.14.0/">google-adk 2.14.0</a> · <a href="https://pypi.org/project/google-adk/2.15.1/">google-adk 2.15.1</a> · <a href="https://adk.dev/integrations/model-armor/">ADK Model Armor integration</a></td></tr>
+        <tr><td>Agent Identity is a SPIFFE-based, attested identity for each agent with an auto-provisioned X.509 certificate, and is generally available in Melbourne (15 December 2026)</td><td>Confirmed</td><td><a href="https://docs.cloud.google.com/iam/docs/agent-identity-overview">Agent Identity overview</a> · <a href="https://docs.cloud.google.com/iam/docs/agent-identity-locations">Locations</a></td></tr>
+        <tr><td>Agent Registry is the directory of approved agents, tools, MCP servers and endpoints; IAM access policies deny a connection unless a policy allows it; Agent Gateway has an audit-only mode (15 December 2026)</td><td>Confirmed</td><td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern">Govern agents</a> · <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview">Agent Gateway overview</a></td></tr>
+        <tr><td>Model Armor integrates with Agent Gateway, and the gateway, templates and extension must be in the same region (15 December 2026)</td><td>Confirmed. Feature level in Melbourne to be validated (Q37)</td><td><a href="https://docs.cloud.google.com/model-armor/model-armor-agent-gateway-integration">Model Armor with Agent Gateway</a></td></tr>
+        <tr><td>Agent Platform writes Admin Activity, Data Access and System Event audit logs; Gemini Enterprise usage audit logs go to Cloud Logging (15 December 2026)</td><td>Confirmed</td><td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/audit-logging">Audit logging</a> · <a href="https://docs.cloud.google.com/gemini/enterprise/docs/set-up-usage-audit-logs">Usage audit logs</a></td></tr>
+        <tr><td>Agent Runtime and Agent Gateway are listed for Melbourne; Memory Bank is not supported there. The Gemini Enterprise locations page lists no Australian location (15 December 2026)</td><td>Confirmed as listed. Agent Gateway and the app to be validated (Q37)</td><td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations">Agent locations</a> · <a href="https://docs.cloud.google.com/gemini/enterprise/docs/locations">Gemini Enterprise locations</a></td></tr>
+        <tr><td>Antigravity (desktop app, CLI, IDE extensions) is administered from the Gemini Enterprise admin console: sandbox and terminal modes, web access, MCP server access and audit logging (15 December 2026)</td><td>Confirmed. Residency to be validated (Q36); two limits were seen only in search excerpts (Q40)</td><td><a href="https://cloud.google.com/blog/products/ai-machine-learning/expanding-google-antigravity-for-enterprise-customers">Antigravity for enterprise</a> · <a href="https://docs.cloud.google.com/gemini/enterprise/docs/ai-developer-tools-settings">AI developer tools settings</a></td></tr>
+        <tr><td>Gemini Enterprise traces and spans are stored in Cloud Trace; Agent Runtime was formerly Vertex AI Agent Engine (15 December 2026)</td><td>Seen in search excerpts only, to be validated</td><td><a href="https://docs.cloud.google.com/gemini/enterprise/docs/manage-observability-settings">Observability settings</a> · <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations">Agent locations</a></td></tr>
+        <tr><td>OWASP Top 10 for Agentic Applications (cited in the roadmap references)</td><td>Confirmed (title and date, 9 December 2025)</td><td><a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/">OWASP resource</a></td></tr>
+      </tbody></table></div>
+    <p class="src">Not covered here: statements about this repository come from its own docs and code, and are linked at the foot of each section.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="index.html" style="margin-bottom:12px"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agentic Harness</a>
+      <p>A governance control plane on top of Gemini Enterprise, built with ADK. Governance, observability, and auditability and accountability. Humans stay accountable.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="how.html">How it works</a></li><li><a href="how.html#control-plane">The control plane</a></li><li><a href="how.html#gate">The merge gate</a></li><li><a href="story.html">The story</a></li><li><a href="roadmap.html">Status and roadmap</a></li><li><a href="trust.html">Safety and sources</a></li><li><a href="faq.html">FAQ</a></li><li><a href="index.html#start">Get started</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Project</h4>
+      <ul>
+        <li><a href="https://github.com/phermens-slalom/agentic-harness-demo">Repository</a></li>
+        <li><a href="roadmap.html">Roadmap</a> · <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/ROADMAP.md">full backlog</a></li>
+        <li><a href="glossary.html">Glossary</a></li>
+        <li><a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/CONTRIBUTING.md">Contributing</a></li>
+        <li><a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/OPEN_QUESTIONS.md">Open questions</a></li>
+      </ul>
+    </div>
+    <p class="fine">Illustrative content: names such as <code>workload-infrastructure</code>, <code>platform.tf</code> and the insurance examples are placeholders, not a real system. Licence: to be validated. No licence file is in the repo, so do not assume one. Built from the repo’s own docs; where the two disagree, the roadmap wins.</p>
+  </div>
+</footer>
+
+</body>
+</html>

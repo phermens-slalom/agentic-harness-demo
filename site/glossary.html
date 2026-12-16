@@ -24,21 +24,16 @@
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="index.html#top"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agentic Harness</a>
+    <a class="brand" href="index.html"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agentic Harness</a>
     <button class="menu-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
     <nav class="nav-links" id="nav-links" aria-label="Primary">
-      <a href="index.html#vision">Vision</a>
-      <a href="index.html#delivery">Delivery</a>
-      <a href="index.html#how">Workflow</a>
-      <a href="index.html#gate">Gate</a>
-      <a href="index.html#architecture">Architecture</a>
-      <a href="index.html#safety">Safety</a>
-      <a href="index.html#status">Status</a>
+      <a href="how.html">How it works</a>
       <a href="story.html">Story</a>
       <a href="roadmap.html">Roadmap</a>
+      <a href="trust.html">Trust</a>
+      <a href="faq.html">FAQ</a>
       <a href="glossary.html" aria-current="page">Glossary</a>
       <a href="index.html#start">Get started</a>
-      <a href="index.html#faq">FAQ</a>
       <a class="btn btn-primary btn-sm" href="https://github.com/phermens-slalom/agentic-harness-demo">GitHub</a>
     </nav>
   </div>
@@ -71,7 +66,7 @@
 <tr><td><strong>cloud platform</strong></td><td>A generic platform term</td><td>The cloud services used by this project; specific services and constraints are described where relevant.</td></tr>
 <tr><td><strong>CMDB</strong></td><td>Configuration management database</td><td>A register of systems and their configuration items. Each agent gets an &quot;AI Agent&quot; record.</td></tr>
 <tr><td><strong>CODEOWNERS</strong></td><td>A GitHub file</td><td>A list that says which people or teams must review changes to which files.</td></tr>
-<tr><td><strong>DDRR</strong></td><td>Declare, Decide, Record, Reconcile</td><td>The four things the control plane does at every stage of the golden workflow: state what must be true as reviewed policy (Declare), check it with plain code and no AI (Decide), write down what was decided and why (Record), and compare what was declared with what is actually live (Reconcile). Vocabulary for the control plane, not a second process. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/CONTROL_PLANE.md">Control plane</a> (D-20).</td></tr>
+<tr><td><strong>DDRR</strong></td><td>Declare, Decide, Record, Reconcile</td><td>The four things the control plane does at every stage of the golden workflow: state what must be true as reviewed policy (Declare), check it with plain code and no AI (Decide), write down what was decided and why (Record), and compare what was declared with what is actually live (Reconcile). Vocabulary for the control plane, not a second process. See <a href="how.html#ddrr">How it works</a> (D-20).</td></tr>
 <tr><td><strong>GHAS</strong></td><td>GitHub Advanced Security</td><td>A GitHub package with additional security scanning. Licensing and availability remain open questions (Q11).</td></tr>
 <tr><td><strong>GHE.com</strong></td><td>GitHub Enterprise Cloud with data residency</td><td>GitHub&#x27;s enterprise hosting where data stays in a chosen region.</td></tr>
 <tr><td><strong>HCL</strong></td><td>HashiCorp Configuration Language</td><td>The language Terraform files are written in.</td></tr>
@@ -115,7 +110,7 @@
 <tr><td><strong>Build stage / Verify stage</strong></td><td>Build: an agent writes the change. Verify: checks and a review decide if it can merge.</td></tr>
 <tr><td><strong>Classification</strong></td><td>A label for how sensitive an agent is. To be validated: the list of values; the example uses <code>internal</code>.</td></tr>
 <tr><td><strong>Connector library</strong></td><td>Planned (I2). A fixed, reviewed set of ways for generated agents to reach other systems. Anything outside it goes to a person.</td></tr>
-<tr><td><strong>Control plane</strong></td><td>The part of this repo that governs agents, whoever built them: policy as code, the deterministic gates, RACI and risk tiers, the advisory scorers, and the planned evidence ledger, agent inventory, reconciler and governance metrics. It never depends on the implementation plane. Proposed (D-20); see <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/CONTROL_PLANE.md">Control plane</a>.</td></tr>
+<tr><td><strong>Control plane</strong></td><td>The part of this repo that governs agents, whoever built them: policy as code, the deterministic gates, RACI and risk tiers, the advisory scorers, and the planned evidence ledger, agent inventory, reconciler and governance metrics. It never depends on the implementation plane. Proposed (D-20); see <a href="how.html#control-plane">How it works</a>.</td></tr>
 <tr><td><strong>Coverage / Quality</strong></td><td>Two required checks in generated repos. Coverage enforces a minimum share of agent code run by tests (80% to start). Quality runs the style, complexity and type checks.</td></tr>
 <tr><td><strong>Delivery process</strong></td><td>The path a person follows from idea to production, in lanes, with exit requirements. It sits on top of the harness. Proposed; see <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/DELIVERY.md"><code>DELIVERY.md</code></a>.</td></tr>
 <tr><td><strong>Demo-ready</strong></td><td>The Prototype exit: the agent runs in the sandbox against synthetic data, works through the main cases of the drafted golden data set, and the hypotheses are visible. A recorded demo is the evidence. Not secure, reviewed or connected to real systems.</td></tr>
@@ -298,13 +293,13 @@
 <footer>
   <div class="wrap">
     <div>
-      <a class="brand" href="index.html#top" style="margin-bottom:12px"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agentic Harness</a>
-      <p>The golden workflow for taking an agent live on a cloud platform, as code. Humans stay accountable.</p>
+      <a class="brand" href="index.html" style="margin-bottom:12px"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agentic Harness</a>
+      <p>A governance control plane on top of Gemini Enterprise, built with ADK. Governance, observability, and auditability and accountability. Humans stay accountable.</p>
     </div>
     <div>
       <h4>Explore</h4>
       <ul>
-        <li><a href="index.html#vision">Vision</a></li><li><a href="index.html#gate">The merge gate</a></li><li><a href="index.html#architecture">Architecture</a></li><li><a href="index.html#status">Status</a></li><li><a href="index.html#start">Get started</a></li><li><a href="index.html#faq">FAQ</a></li>
+        <li><a href="how.html">How it works</a></li><li><a href="how.html#control-plane">The control plane</a></li><li><a href="how.html#gate">The merge gate</a></li><li><a href="story.html">The story</a></li><li><a href="roadmap.html">Status and roadmap</a></li><li><a href="trust.html">Safety and sources</a></li><li><a href="faq.html">FAQ</a></li><li><a href="index.html#start">Get started</a></li>
       </ul>
     </div>
     <div>

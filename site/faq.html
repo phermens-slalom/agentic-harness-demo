@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ · Agentic Harness Demo</title>
+<meta name="description" content="Quick answers about the governance control plane on Gemini Enterprise, and how it compares with the alternatives.">
+<meta property="og:title" content="FAQ · Agentic Harness Demo">
+<meta property="og:description" content="Quick answers about the governance control plane on Gemini Enterprise, and how it compares with the alternatives.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f8faff">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="stylesheet" href="assets/css/styles.css">
+<script defer src="assets/js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Icon sprite (stroke icons, 24px grid) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agentic Harness</a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <nav class="nav-links" id="nav-links" aria-label="Primary">
+      <a href="how.html">How it works</a>
+      <a href="story.html">Story</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="trust.html">Trust</a>
+      <a href="faq.html" aria-current="page">FAQ</a>
+      <a href="glossary.html">Glossary</a>
+      <a href="index.html#start">Get started</a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/phermens-slalom/agentic-harness-demo">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<div class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html">Home</a> / FAQ</div>
+    <div class="eyebrow">Questions</div>
+    <h1>Quick answers, and how this compares</h1>
+    <p class="lede">Common questions, and how a governance control plane on Gemini Enterprise compares with the alternatives.</p>
+    <nav class="page-toc" aria-label="On this page"><a href="#faq">FAQ</a> <a href="#compare">Compare</a></nav>
+  </div>
+</div>
+
+<!-- ================= FAQ ================= -->
+<section id="faq">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">FAQ</div>
+      <h2>Quick answers</h2>
+      <p class="lede">Short versions. The full list, with fixes for common errors, is in <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/FAQ.md">docs/FAQ.md</a>.</p>
+    </div>
+    <div class="faq-groups">
+      <div>
+        <h3>About the control plane</h3>
+        <details><summary>What is the control plane?</summary><div class="answer"><p>A governance layer on top of Gemini Enterprise, built with ADK. It declares what must be true for each agent as reviewed policy, decides with plain code, records the evidence and compares what is live with what was approved. Its pillars are governance, observability, and auditability and accountability. It is proposed (D-20 to D-23): the merge gate and policy files are built, the rest is on the roadmap as CP1 to CP7.</p></div></details>
+        <details><summary>Is it a second Gemini Enterprise console, or another agent builder?</summary><div class="answer"><p>Neither. Google’s platform runs identity, registry, gateway, screening and audit logs. We configure them from reviewed code and read their evidence (D-21, proposed). Builders such as the GitHub Copilot coding agent write the code, and Antigravity is a candidate (D-23, proposed). Their output still goes through the merge gate.</p></div></details>
+        <details><summary>What is DDRR, and does it replace the golden workflow?</summary><div class="answer"><p>DDRR stands for Declare, Decide, Record, Reconcile: the four things the control plane does at each stage. It does not replace the golden workflow. The eight stages are still the journey people take. DDRR is vocabulary for the control plane, not a second process. See the <a href="how.html#how">stage table</a>.</p></div></details>
+        <details><summary>Does an AI decide whether a change merges?</summary><div class="answer"><p>No. The merge gate is plain code and never calls an LLM. AI is used to triage, plan and review; the gate reads paths, diffs and check results.</p></div></details>
+        <details><summary>Does it deploy anything?</summary><div class="answer"><p>No. Deployment is gated and needs explicit human approval. The harness decides what a change needs to merge.</p></div></details>
+        <details><summary>Who is accountable?</summary><div class="answer"><p>People. <code>policy/raci.yaml</code> is an illustrative, adaptable policy for roles and responsibilities. Tailor it to your repository; the gate uses the configured policy to determine required approvals.</p></div></details>
+        <details><summary>Is it finished?</summary><div class="answer"><p>No. The gate, detectors, policy checks, workflow (with fakes) and bootstrap work. The control plane parts (evidence ledger, inventory, stage gates, reconciler, platform ingestion), the real GitHub client, live evals and hosting are not built. See <a href="roadmap.html#status">status</a> and the <a href="roadmap.html">roadmap</a>.</p></div></details>
+        <details><summary>Why can’t it use a real GitHub client today?</summary><div class="answer"><p>GitHub’s documentation says assigning an issue to Copilot needs a user token (a personal access token or a GitHub App user-to-server token). The “installation token only, no personal tokens” rule does not allow either, so the security team has to decide (R2).</p></div></details>
+        <details><summary>Can I ask for a new agent?</summary><div class="answer"><p>You can fill in the <code>AgentRequest</code> issue form. Anyone with access to the repository may. Today the harness only turns the issue into an untrusted draft offline. Nothing builds from it yet, and a draft grants no host, model or approval (I1; the rest of agent intake is I2 to I7).</p></div></details>
+        <details><summary>Can I add another agent framework?</summary><div class="answer"><p>No. Google ADK only.</p></div></details>
+      </div>
+      <div>
+        <h3>Decisions it makes</h3>
+        <details><summary>What does <code>auto_merge</code> need?</summary><div class="answer"><p>Tier 1 (tests and docs), phase 3 or 4, all six required checks green, the reviewer approving, no tampering and no new capability. The policy ships at phase 1, where nothing auto-merges.</p></div></details>
+        <details><summary>What are the required checks?</summary><div class="answer"><p><code>lint</code>, <code>tests</code>, <code>coverage</code>, <code>quality</code>, <code>evals_no_regression</code>, <code>secret_scan</code>. A missing check is not treated as passing: the gate escalates and names it.</p></div></details>
+        <details><summary>Why did a tiny change need security review?</summary><div class="answer"><p>Probably it touched a control file, a sensitive path (<code>payments</code>, <code>auth</code>, <code>claims</code>, <code>pii</code>) or an IAM file, or it added something new such as a host, model, region, data store, dependency or tool link. The reason text says which.</p></div></details>
+        <details><summary>Why was <code>reject_to_planning</code> returned?</summary><div class="answer"><p>The change is over 400 lines. Split the task.</p></div></details>
+        <details><summary>Can the capability check approve a new host or dependency?</summary><div class="answer"><p>No. It only adds approvers. People approve.</p></div></details>
+        <details><summary>Is the input guard on?</summary><div class="answer"><p>It must be passed to the workflow, and its policy ships in <code>shadow</code> mode, which records matches without stopping the task. Model Armor is the main scanner and Sunglasses runs beside it, but Model Armor has not yet run against a live template.</p></div></details>
+      </div>
+      <div>
+        <h3>Running and fixing</h3>
+        <details><summary>Install fails on Windows with “Microsoft Visual C++ 14.0 or greater is required”</summary><div class="answer"><p>A very new Python has no ready-made PyYAML build, so it tries to compile. Pin Python to 3.13 (3.12 also works).</p></div></details>
+        <details><summary><code>agents-cli</code> is not found</summary><div class="answer"><p>Open a new terminal after <code>setup</code> and run <code>agents-cli --version</code>. If it is still missing: <code>uv tool install --python 3.13 google-agents-cli</code>.</p></div></details>
+        <details><summary>CI reports a type error I cannot see locally</summary><div class="answer"><p>The <code>ty</code> version is not pinned, so CI can be newer than your machine. Run <code>uv sync --extra dev</code> and try again.</p></div></details>
+        <details><summary>The generated agent’s <code>evals_no_regression</code> check fails</summary><div class="answer"><p>It is a stub that fails until wired to <code>agents-cli eval run</code> through Workload Identity Federation (E3).</p></div></details>
+        <details><summary>My AI Studio key or location is refused</summary><div class="answer"><p>An AI Studio key is allowed only when <code>HARNESS_ENV=local</code>. Locations must be listed in <code>policy/residency.yaml</code>; <code>global</code> is never allowed.</p></div></details>
+      </div>
+      <div>
+        <h3>Changing the repo</h3>
+        <details><summary>A test failed after I changed <code>policy/</code>. Can I loosen the threshold?</summary><div class="answer"><p>No. Never weaken a gate, approval, threshold, baseline or golden task to make a test pass. Fix the cause.</p></div></details>
+        <details><summary>Do I need an eval for every change?</summary><div class="answer"><p>For anything under <code>policy/</code> or <code>app/harness/nodes/</code>, yes: a new or updated golden or adversarial task in <code>evals/golden_tasks/</code>.</p></div></details>
+        <details><summary>How do I add a skill?</summary><div class="answer"><p>Name it in <code>policy/routing.yaml</code> and pin it in <code>policy/skills.lock.yaml</code> with a full commit and the file’s fingerprint. It is a tier-3 change that needs an eval.</p></div></details>
+        <details><summary>What do I do about a <code>TODO(owner)</code>?</summary><div class="answer"><p>Do not invent the answer. Record the dependency and ask the appropriate role or owner.</p></div></details>
+        <details><summary>Can I use a personal access token?</summary><div class="answer"><p>No. Use the GitHub App and Workload Identity Federation.</p></div></details>
+        <details><summary>Where do I report a security problem?</summary><div class="answer"><p>Not yet defined. The repo names no security contact, so this is to be validated.</p></div></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPARE ================= -->
+<section id="compare" class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Where this sits</div>
+      <h2>A governance control plane on top of Gemini Enterprise, not a second console and not another builder</h2>
+      <p class="lede">Google’s platform provides the controls. Builders write code. Policy engines decide in general. Scanners check one kind of problem. This project is the governance layer above them: it declares what must be true for each agent, decides with plain code, records the evidence and compares what is live with what was approved. It does not rebuild what Google provides and it does not compete with the tools that build agents (D-21, proposed). Descriptions of Google’s products are from Google’s documentation, read on 15 December 2026. The other descriptions paraphrase each project’s own README.</p>
+    </div>
+    <div class="tbl-wrap reveal">
+      <table class="tbl">
+        <thead><tr><th>Tool</th><th>What it is, in its own words</th><th>Relationship to this control plane</th></tr></thead>
+        <tbody>
+          <tr><td colspan="3" class="cat">Google platform: provided, we configure it and read its evidence</td></tr>
+          <tr><td><a href="https://cloud.google.com/blog/products/ai-machine-learning/the-new-gemini-enterprise-one-platform-for-agent-development">Gemini Enterprise</a></td><td>The app where people discover, create, share and run agents. Administrators use the Gemini Enterprise admin console for licences, security, observability and usage.</td><td class="rel"><strong>The platform we sit on top of.</strong> We are not a second console. Google’s locations page lists no Australian location for the app, so its availability in Melbourne is open (Q37).</td></tr>
+          <tr><td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern">Gemini Enterprise Agent Platform</a></td><td>Google’s platform for building, scaling, governing and optimising agents; the evolution of Vertex AI. Its governance covers Agent Identity, Agent Registry, Agent Gateway, IAM access policies and Model Armor.</td><td class="rel"><strong>Provided.</strong> We plan to generate its governance configuration from reviewed declarations, and to compare what is live with them (CP5, CP7, proposed).</td></tr>
+          <tr><td><a href="https://docs.cloud.google.com/iam/docs/agent-identity-overview">Agent Identity</a></td><td>A strongly attested, cryptographic identity for each agent, based on SPIFFE, with an auto-provisioned X.509 certificate tied to the agent’s lifecycle.</td><td class="rel"><strong>Provided.</strong> Our inventory entry says who is accountable for that identity, and a ledger row links the two (CP3, CP2, proposed).</td></tr>
+          <tr><td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern">Agent Registry</a>, IAM access policies and <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview">Agent Gateway</a></td><td>The central directory of approved agents, tools, MCP servers and endpoints; policies that grant agent identities access to registered destinations and deny the rest; and the entry and exit point for agent traffic, with an audit-only mode that logs evaluations without blocking.</td><td class="rel"><strong>Provided, and they enforce at run time.</strong> We plan to generate their entries and policies as reviewed code, use audit-only as the shadow step, and reconcile live policy against the declaration (CP7, CP5, proposed).</td></tr>
+          <tr><td><a href="https://docs.cloud.google.com/model-armor/model-armor-agent-gateway-integration">Model Armor</a></td><td>Screens prompts and responses for prompt injection, jailbreaks, sensitive data and malicious URLs. It integrates with Agent Gateway.</td><td class="rel"><strong>Wired in, not yet run live.</strong> The input guard calls it behind a port, and CI plays back an authored fixture. Sydney is not a Model Armor region; in Melbourne, with data residency enforced, it offers three filters (responsible AI, sensitive data protection, prompt injection and jailbreak). Its feature level in Melbourne is open (Q37).</td></tr>
+          <tr><td>Cloud Audit Logs, <a href="https://docs.cloud.google.com/gemini/enterprise/docs/set-up-usage-audit-logs">Cloud Logging</a> and Cloud Trace</td><td>Agent Platform writes Admin Activity, Data Access and System Event audit logs. Gemini Enterprise usage audit logs go to Cloud Logging, and traces and spans to Cloud Trace.</td><td class="rel"><strong>Provided.</strong> We plan to ingest them into BigQuery and join them to our ledger by agent ID, commit SHA and policy SHA (CP6, proposed).</td></tr>
+          <tr><td colspan="3" class="cat">Builders: they write the code</td></tr>
+          <tr><td><a href="https://cloud.google.com/blog/products/ai-machine-learning/expanding-google-antigravity-for-enterprise-customers">Antigravity</a></td><td>Google’s agentic development tool: a desktop app, a CLI and IDE extensions, included in eligible Gemini Enterprise editions. Administrators control sandbox and terminal modes, web access, MCP server access and audit logging.</td><td class="rel"><strong>A candidate builder (D-23, proposed).</strong> Its output would still go through the merge gate. Its residency in Melbourne is not confirmed (Q36, Q40).</td></tr>
+          <tr><td>GitHub Copilot coding agent</td><td>GitHub’s coding agent, assigned work through issues and pull requests.</td><td class="rel"><strong>The default builder</strong>, behind a <code>Builder</code> port. Its data residency is the United States and European Union only (D-10, D1).</td></tr>
+          <tr><td><a href="https://github.com/All-Hands-AI/OpenHands">OpenHands</a></td><td>A self-hosted developer control centre for coding agents and automations (MIT). Sandboxing is optional; Docker is one option.</td><td class="rel">A builder. The control plane governs a builder’s pull request the same way, whichever builder wrote it.</td></tr>
+          <tr><td><a href="https://github.com/openai/codex">Codex CLI</a></td><td>“A coding agent from OpenAI that runs locally on your computer.”</td><td class="rel">A builder. Not integrated here.</td></tr>
+          <tr><td><a href="https://github.com/anthropics/claude-code-action">claude-code-action</a></td><td>Anthropic’s Claude Code action for GitHub PRs and issues. Runs on your own runner; model calls can go to Anthropic, Bedrock, Vertex AI or Foundry.</td><td class="rel">A builder. Not integrated here.</td></tr>
+          <tr><td colspan="3" class="cat">Policy engines: decide, in general</td></tr>
+          <tr><td><a href="https://github.com/open-policy-agent/opa">Open Policy Agent</a></td><td>A general-purpose policy engine; policies are written in Rego. CNCF graduated; Apache-2.0.</td><td class="rel">General purpose, where this project’s gate is narrow and purpose-built, with policy as strict-schema YAML. The two could complement each other; this repo has no OPA integration.</td></tr>
+          <tr><td><a href="https://github.com/cedar-policy/cedar">Cedar</a></td><td>A language for writing and enforcing authorisation policies, kept separate from application code (Apache-2.0).</td><td class="rel">Same note as OPA. The gate’s outputs are merge decisions rather than authorisation checks.</td></tr>
+          <tr><td colspan="3" class="cat">Agent tooling: what the control plane is built with</td></tr>
+          <tr><td><a href="https://adk.dev/">Agent Development Kit (ADK)</a></td><td>Google’s open-source, code-first agent framework (<a href="https://github.com/google/adk-python">google/adk-python</a>, Apache-2.0): “for building, evaluating, and deploying sophisticated AI agents”.</td><td class="rel"><strong>Used.</strong> The only agent framework allowed, for the triage, plan and review roles and for generated agents.</td></tr>
+          <tr><td><a href="https://github.com/google/agents-cli">Agents CLI</a> (<code>agents-cli</code>)</td><td>Google’s CLI and skills for building, evaluating and deploying ADK agents on Google Cloud (Apache-2.0).</td><td class="rel"><strong>Used</strong> by generated agents for lint, evals, scaffold and deploy.</td></tr>
+          <tr><td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations">Agent Runtime</a></td><td>The managed runtime for deployed agents on Agent Platform (formerly Vertex AI Agent Engine).</td><td class="rel"><strong>The target for deployed agents.</strong> The template targets it. Reconcile would compare the live version with the approved commit (CP5, proposed).</td></tr>
+          <tr><td colspan="3" class="cat">Scanners: narrow, single-purpose checks</td></tr>
+          <tr><td><a href="https://github.com/gitleaks/gitleaks">Gitleaks</a></td><td>Detects hardcoded secrets such as passwords, API keys and tokens (MIT).</td><td class="rel"><strong>Used</strong> in CI, installed from a pinned release and checked by SHA-256.</td></tr>
+          <tr><td><a href="https://github.com/zizmorcore/zizmor">zizmor</a></td><td>Static analysis for CI/CD, including GitHub Actions (MIT).</td><td class="rel"><strong>Used</strong> in CI and in the template’s workflows.</td></tr>
+          <tr><td><a href="https://github.com/sunglasses-dev/sunglasses">Sunglasses</a></td><td>A local, open source (MIT) input scanner for AI agents, in beta. Says a clean result is “a confidence floor and not a guarantee”.</td><td class="rel"><strong>Used</strong> as a cheap tripwire in the input guard, pinned to <code>0.6.20</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="src">Open-source descriptions and licences were checked on 26 November 2026 against each project’s README and licence file; Google’s on 15 December 2026 (see the <a href="trust.html#validation">validation log</a>). This maps roles; it is <strong>not</strong> a feature benchmark, and we have not measured these tools against each other. Other works on policy-as-code for AI: <a href="https://www.cncf.io/blog/2025/08/12/pac-and-ai/">CNCF, “PaC and AI”</a> (read on 26 November 2026; see the <a href="trust.html#validation">validation log</a>).</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="index.html" style="margin-bottom:12px"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agentic Harness</a>
+      <p>A governance control plane on top of Gemini Enterprise, built with ADK. Governance, observability, and auditability and accountability. Humans stay accountable.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="how.html">How it works</a></li><li><a href="how.html#control-plane">The control plane</a></li><li><a href="how.html#gate">The merge gate</a></li><li><a href="story.html">The story</a></li><li><a href="roadmap.html">Status and roadmap</a></li><li><a href="trust.html">Safety and sources</a></li><li><a href="faq.html">FAQ</a></li><li><a href="index.html#start">Get started</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Project</h4>
+      <ul>
+        <li><a href="https://github.com/phermens-slalom/agentic-harness-demo">Repository</a></li>
+        <li><a href="roadmap.html">Roadmap</a> · <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/ROADMAP.md">full backlog</a></li>
+        <li><a href="glossary.html">Glossary</a></li>
+        <li><a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/CONTRIBUTING.md">Contributing</a></li>
+        <li><a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/OPEN_QUESTIONS.md">Open questions</a></li>
+      </ul>
+    </div>
+    <p class="fine">Illustrative content: names such as <code>workload-infrastructure</code>, <code>platform.tf</code> and the insurance examples are placeholders, not a real system. Licence: to be validated. No licence file is in the repo, so do not assume one. Built from the repo’s own docs; where the two disagree, the roadmap wins.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -5,6 +5,24 @@ anything learned that should change this plan. Never rewrite old entries; correc
 
 The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
 
+### 2026-12-16 · Simpler site: How it works, Trust and FAQ pages; control plane on the site
+- **Changed:** the home page (`site/index.html`, about 10,800 words in 13 sections) is split. The home page keeps the
+  hero, the pillars and what the control plane is not, a new "Go deeper" strip, the persona switcher and getting
+  started (about 2,100 words). New `how.html` holds the full control-plane description, which was only in
+  `docs/tech/CONTROL_PLANE.md` before: two planes, the contract and ports, DDRR, where today's code sits, what Google
+  provides and what we build, regions and the evidence-record sketch, beside the stage × DDRR matrix, the merge-gate
+  replay, the architecture and the delivery lanes. New `trust.html` holds safety, sources and validation; new
+  `faq.html` holds the FAQ and the comparison. Status moves to the top of `roadmap.html`. The nav drops from 12 links to
+  7 (How it works, Story, Roadmap, Trust, FAQ, Glossary, Get started). Site links that sent readers to
+  `CONTROL_PLANE.md` now go to `how.html`; only source citations still point at the doc. Section text is moved, not
+  rewritten, apart from new intros and the architecture section's heading. `docs/tech/SITE.md` and
+  `docs/tech/CONTROL_PLANE.md` say the two must stay in step. The expected-pages list in `tests/site/test_pages.py`
+  gains the three pages; no other test changed. `main.js` is unchanged.
+- **Refreshed:** the test count on the home page badge and the roadmap page's status snapshot, 356 to 407 (the
+  snapshot is now dated 16 December), and the figures and file names in `docs/tech/SITE.md` "Keeping the site true".
+- **Checked:** every site test (links, anchors across pages, same nav everywhere, headline figures, no third-party
+  loads) passes; each page renders with no console errors and no sideways scroll at 1280 and 390 pixels wide.
+
 ### 2026-12-16 · Site test covers the control-plane milestone (tests only)
 - **Changed:** `tests/site/test_pages.py` gains `test_roadmap_page_covers_the_control_plane_milestone`. The existing
   milestone check only matches `M\d+` rows, so the CP card on `site/roadmap.html` could drift or vanish unnoticed. The

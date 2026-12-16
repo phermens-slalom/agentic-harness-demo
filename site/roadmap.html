@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Roadmap · Agentic Harness Demo</title>
+<title>Status and roadmap · Agentic Harness Demo</title>
 <meta name="description" content="What each milestone of the governance control plane on Gemini Enterprise is worth, where it stands, what is next and what is waiting on a decision.">
-<meta property="og:title" content="Roadmap · Agentic Harness Demo">
+<meta property="og:title" content="Status and roadmap · Agentic Harness Demo">
 <meta property="og:description" content="What each milestone of the governance control plane on Gemini Enterprise is worth, where it stands, what is next and what is waiting on a decision.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#f8faff">
@@ -24,21 +24,16 @@
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="index.html#top"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agentic Harness</a>
+    <a class="brand" href="index.html"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agentic Harness</a>
     <button class="menu-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
     <nav class="nav-links" id="nav-links" aria-label="Primary">
-      <a href="index.html#vision">Vision</a>
-      <a href="index.html#delivery">Delivery</a>
-      <a href="index.html#how">Workflow</a>
-      <a href="index.html#gate">Gate</a>
-      <a href="index.html#architecture">Architecture</a>
-      <a href="index.html#safety">Safety</a>
-      <a href="index.html#status">Status</a>
+      <a href="how.html">How it works</a>
       <a href="story.html">Story</a>
       <a href="roadmap.html" aria-current="page">Roadmap</a>
+      <a href="trust.html">Trust</a>
+      <a href="faq.html">FAQ</a>
       <a href="glossary.html">Glossary</a>
       <a href="index.html#start">Get started</a>
-      <a href="index.html#faq">FAQ</a>
       <a class="btn btn-primary btn-sm" href="https://github.com/phermens-slalom/agentic-harness-demo">GitHub</a>
     </nav>
   </div>
@@ -47,7 +42,7 @@
 <main id="main">
 <div class="page-head">
   <div class="wrap">
-    <div class="crumbs"><a href="index.html">Home</a> / <a href="index.html#status">Status</a> / Roadmap</div>
+    <div class="crumbs"><a href="index.html">Home</a> / Status and roadmap</div>
     <div class="eyebrow">Roadmap</div>
     <h1>Where we are going, and what each step is worth</h1>
     <p class="lede">Fourteen milestones, in plain language: the new <strong>Control plane MVP</strong> at the top, then M0 to M12. Each says what it is for, where it stands, and what it is waiting on. The control plane is proposed (D-20 to D-23), so every item in it is still to do. No dates are committed: the roadmap orders work by priority and by what depends on what. The full backlog is in <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/ROADMAP.md">docs/ROADMAP.md</a>.</p>
@@ -58,6 +53,99 @@
     </div>
   </div>
 </div>
+
+<!-- ================= STATUS ================= -->
+<section id="status" class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Where things stand</div>
+      <h2>What is built, what is a stub, what is blocked</h2>
+      <p class="lede">The <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/ROADMAP.md">roadmap</a> is the source of truth. This snapshot is from 16 December 2026: 407 tests and 73 scored golden tasks pass, with two documented gaps in the input guard still open. The top milestone is now the <strong>Control plane MVP</strong> (CP1 to CP7, all to do), and priorities below have moved to match.</p>
+    </div>
+    <div class="note info reveal" style="margin-bottom:28px"><strong>Maturity.</strong> This design comes from theory, documentation and experience. It has not yet been tested on real work or deployed. The code runs against fakes. The control plane is proposed: decisions D-20 to D-23 have no owner yet. The security team members and the escalation process are not yet known (Q19), and the delivery lanes are a proposal that still needs an owner (Q20).</div>
+    <div class="status">
+      <div class="card w reveal"><h3><span class="chip w">Working</span> built and tested</h3><ul>
+        <li><b>Policy files</b> and their strict validation</li>
+        <li><b>Merge gate</b> with six required checks, tamper and new-capability detectors</li>
+        <li><b>Input guard</b>: Model Armor and Sunglasses behind one scanner, blocked if either blocks (Model Armor on a fixture only)</li>
+        <li><b>Issue-to-merge workflow</b> and <b>ADK adapters</b>, with fakes</li>
+        <li><b>Bootstrap</b> <code>new</code> and <code>check</code>, and the agent template with preflight, coverage (80%) and quality checks</li>
+        <li><b>Request drafts</b>: the <code>AgentRequest</code> form and an offline parser (I1)</li>
+        <li><b>Dry-run evals</b> and the harness CI, which now also checks formatting, spelling and docs links</li></ul></div>
+      <div class="card s reveal"><h3><span class="chip s">Stub / plan only</span></h3><ul>
+        <li><b>Bootstrap <code>plan</code></b> lists the cloud-project PRs; it does not write Terraform</li>
+        <li><b>Sandbox builder</b>: raises <code>NotImplementedError</code></li>
+        <li><b>Live evals</b>: the mode exits with a stub message</li>
+        <li><b><code>evals_no_regression</code></b> in generated repos fails until wired. The baseline comparator is written but not wired (E3)</li>
+        <li><b>Model Armor</b> has not run against a live template</li>
+        <li><b>Skills lock</b> is empty until skill names are agreed (Q7)</li></ul></div>
+      <div class="card p reveal"><h3><span class="chip p">Planned</span> in the roadmap only</h3><ul>
+        <li><b>Control plane MVP</b>: the plane split and ports (CP1), evidence ledger (CP2), agent inventory (CP3), stage-gate engine (CP4), reconciler (CP5), platform evidence ingestion (CP6), generated gateway and access policy (CP7)</li>
+        <li><b>Gate as a required check</b> and generated CODEOWNERS (R1), which now needs only an installation token</li>
+        <li><b>Kill switch</b> for deployed agents (R5), governance metrics (O2), shadow-gate evidence for phase promotion (O3), release review pack from the ledger (W3)</li>
+        <li><b>Real GitHub client</b> for the Copilot builder (R2, blocked; Antigravity is an option, D-23)</li>
+        <li><b>Later (P2)</b>: durable ADK 2.0 workflow, webhook ingress and queue (R3, R4); intake agent, authoring and hosted trigger (I3 to I6)</li>
+        <li><b>Live evals</b> and the generated-project preflight command (E1, H2)</li>
+        <li><b>Delivery lanes</b> as policy data, a lane CLI and a lane-exit contract, a multi-agent template, Agent Identity integration and a runtime invocation contract (DP2 to DP5, DP10, DP11)</li></ul></div>
+    </div>
+
+    <h3 style="margin:48px 0 0">What changed in the priorities</h3>
+    <p style="color:var(--muted);margin-top:8px">The pivot re-orders the backlog. Nothing that was done has changed status, and no item was deleted. The roadmap is the source of truth.</p>
+    <div class="table-scroll reveal"><table class="mini">
+      <thead><tr><th>Change</th><th>Items</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td><strong>New top milestone</strong></td><td><strong>Control plane MVP</strong>, CP1 to CP7, all to do. CP1, CP2 and CP3 are <strong>P0</strong>. CP4 to CP7 are <strong>P1</strong>.</td><td>The control plane is what the pivot adds. CP1 first, because everything else needs the plane split and its ports.</td></tr>
+        <tr><td><strong>Moved up</strong> (all P1)</td><td>R1, R5, O2, O3, W3, E4, and H6 (merged into CP1)</td><td>R1 is separated from R2 and needs only an installation token. R5 extends the kill switch to deployed agents. O2 is governance metrics. O3 and W3 come from the ledger.</td></tr>
+        <tr><td><strong>Moved down</strong> (to P2)</td><td>I3 to I6, R3 and R4</td><td>The control plane governs agents however they are built, so the intake agent and the durable runtime can wait.</td></tr>
+        <tr><td><strong>Re-scoped</strong></td><td>R2, D1, DP5</td><td>R2 gains an Antigravity option (D-23). D1 also covers Antigravity’s residency. DP5 becomes Agent Identity integration.</td></tr>
+      </tbody></table></div>
+    <h4 style="margin:28px 0 8px">Recommended order</h4>
+    <div class="chain reveal">
+      <div><b>1. CP1 alone</b>Split the planes and add the ports</div>
+      <div><b>2. CP2 and CP3, with R1</b>Ledger, inventory, and the gate as a required check</div>
+      <div><b>3. CP4, CP5 and CP7, with CP6</b>Stage gates, reconciler, generated policy; platform evidence ingestion beside them</div>
+      <div><b>4. O2, O3 and W3</b>Governance metrics and the release review pack, from the ledger</div>
+    </div>
+
+    <h3 style="margin:48px 0 0">Blockers</h3>
+    <p style="color:var(--muted);margin-top:8px">Each one needs a decision or access from a person. The owners shown are suggestions recorded in the open questions, not confirmed assignments.</p>
+    <div class="blockers reveal">
+      <div class="blk"><span class="id">R2</span><div><b>Real GitHub client. The main blocker.</b><span>GitHub’s documentation says assigning an issue to Copilot needs a user token (a personal access token or a GitHub App user-to-server token), and its agent-tasks API explicitly refuses GitHub App installation tokens. The harness rule allows installation tokens only and no personal tokens. No client code was added that would look finished but fail. <em>Needs: a security team decision.</em> It now blocks the Copilot builder, not the control plane: R1 is separated from R2 and needs only an installation token. D-23 (proposed) adds an option: Antigravity as a builder, which may avoid this blocker, but its residency is not confirmed (Q36, Q40).</span></div></div>
+      <div class="blk"><span class="id">D1</span><div><b>Builder residency in Australia (Copilot, and Antigravity if chosen)</b><span>GitHub’s <a href="https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/github-copilot-with-data-residency">data residency page</a> lists Copilot in the United States and European Union only. It could block Copilot as the default builder for classified repos. <em>Needs: a security team decision on whether Copilot is acceptable for each data classification, and GitHub’s plan for Australia (Q3).</em> D1 now also covers Antigravity, whose residency is not confirmed (Q36).</span></div></div>
+      <div class="blk"><span class="id">E3</span><div><b>Live and holdout evals</b><span>No accepted baseline, no approved evaluation project, region or identity, and no reviewed design to keep holdout cases hidden from PR code. <em>Needs: AI governance baseline approval, and security and platform teams for Q18.</em></span></div></div>
+      <div class="blk"><span class="id">I7</span><div><b>Hosted agent intake</b><span>Waits on R2, the durable runtime (R3, R4), the hosting route (Q5) and a sponsorship rule for requests (Q17). The offline parts can go ahead. <em>Needs: platform team and an owner for Q17.</em></span></div></div>
+      <div class="blk"><span class="id">Q36</span><div><b>Antigravity residency</b><span>Whether Antigravity (desktop app, CLI and IDE extensions, under Gemini Enterprise) keeps prompts, code and logs in an allowed Australian region. Google’s announcement does not say, and some limits were seen only in search excerpts of its enterprise documentation (Q40). Blocks D-23 and D1. <em>Needs: the security team.</em></span></div></div>
+      <div class="blk"><span class="id">Q37</span><div><b>Governance products in Melbourne</b><span>Google’s location pages list Agent Identity (generally available), Agent Registry, Agent Runtime, Agent Gateway and Model Armor for <code>australia-southeast2</code>. Agent Gateway needs confirming before anyone relies on it, Model Armor’s feature level there is unclear, the Gemini Enterprise app’s locations page lists no Australian location, and per-model Gemini availability was not checked. Blocks CP5, CP6 and CP7. <em>Needs: the platform and security teams.</em></span></div></div>
+      <div class="blk"><span class="id">Q38</span><div><b>Who owns the agent inventory</b><span>The schema, the accountable-owner field for each agent, and who approves a change. Blocks CP3, and through it CP5 and O2. <em>Needs: an owner. Unassigned.</em></span></div></div>
+      <div class="blk"><span class="id">Q39</span><div><b>Agent identity and registration</b><span>Whether the local-choice approach (the spec’s fields, W4’s record and DP5) still holds now that Agent Identity and Agent Registry exist. This site does not answer it. Affects CP3, CP7, W4 and DP5. <em>Needs: the platform and security teams.</em></span></div></div>
+      <div class="blk"><span class="id">Q19</span><div><b>Security reviewers and escalation</b><span>Who the security-team reviewers are, and the escalation process, are not known. This blocks tier-3 approvals and the D-02 sign-off. <em>Needs: an owner. Unassigned.</em></span></div></div>
+      <div class="blk"><span class="id">Q20</span><div><b>Delivery lanes and ownership</b><span>Whether the lanes and the lane-aware RACI proposal (D-16) stand, and who owns the delivery process. Q21 (where long human waits live), Q22 (how agents are invoked at runtime) and Q23 (who owns the standards register) are open too. <em>Needs: an owner. Unassigned.</em></span></div></div>
+      <div class="blk"><span class="id">W2</span><div><b>Template from the existing reference template</b><span>No access yet. <em>Needs: AI governance team.</em></span></div></div>
+      <div class="blk"><span class="id">E1</span><div><b>Live eval replay</b><span>No pilot repositories or history yet. <em>Needs: pilot repos.</em></span></div></div>
+    </div>
+
+    <h3 style="margin:48px 0 0">Milestones</h3>
+    <p style="color:var(--muted);margin-top:8px">The new Control plane MVP, then thirteen milestones, M0 to M12. The coloured edge shows the state: green done, blue in progress, cyan next, red waiting on a decision, grey later.</p>
+    <div class="roadmap">
+      <div class="ms st-next"><b>CP</b><span>Control plane MVP</span><small>CP1 to CP3 P0 · CP4 to CP7 P1 · all to do</small></div>
+      <div class="ms st-done"><b>M0</b><span>Make the gate trustworthy</span><small>Complete</small></div>
+      <div class="ms st-blocked"><b>M1</b><span>Real GitHub, enforced</span><small>S4 done · R1 up (installation token only) · R2 blocked, re-scoped</small></div>
+      <div class="ms st-blocked"><b>M2</b><span>Durable runtime</span><small>R6, R8 done · R5 up (P1) · R3, R4 down (P2) · R9 planned</small></div>
+      <div class="ms st-mostly"><b>M3</b><span>Security: use what exists</span><small>S1–S3 done · S5 waits · D1 re-scoped (Antigravity)</small></div>
+      <div class="ms st-now"><b>M4</b><span>Observability and audit</span><small>O4 done · O2, O3 up (P1) · O1 taken over by CP2 · O5, O6 planned</small></div>
+      <div class="ms st-now"><b>M5</b><span>Evals that measure agents</span><small>E3 in progress · E1 blocked · E4 now P1</small></div>
+      <div class="ms st-later"><b>M6</b><span>Golden-workflow coverage</span><small>W3 up (P1) · W2 blocked</small></div>
+      <div class="ms st-now"><b>M7</b><span>Hygiene</span><small>H1 in progress · H3, H4 done · H6 merged into CP1 · H5, H7 queued</small></div>
+      <div class="ms st-now"><b>M8</b><span>Agent ready for pilot</span><small>A2 done · H2 next · E3 open</small></div>
+      <div class="ms st-next"><b>M9</b><span>Agent intake and authoring</span><small>I1 done · I2 next · I3–I6 down (P2) · I7 blocked</small></div>
+      <div class="ms st-blocked"><b>M10</b><span>Delivery process</span><small>DP1 done · rest wait on Q19–Q23</small></div>
+      <div class="ms st-later"><b>M11</b><span>Platform scope</span><small>DP5 re-scoped (Agent Identity) · DP11 waits on Q22</small></div>
+      <div class="ms st-later"><b>M12</b><span>Pilot on real work</span><small>Needs M10, M11 and E3</small></div>
+    </div>
+    <div class="btn-row"><a class="btn btn-primary" href="roadmap.html">See the roadmap: what each milestone is worth <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn btn-ghost" href="glossary.html">Glossary</a></div>
+    <p class="src">Source: <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/CHANGELOG.md">docs/CHANGELOG.md</a>, <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/OPEN_QUESTIONS.md">docs/OPEN_QUESTIONS.md</a>, <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/DECISIONS.md">docs/DECISIONS.md</a> (D-01 to D-19, and D-20 to D-23, which are proposed with owners still to be named). GitHub’s statements were read on <a href="https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/use-cloud-agent-via-the-api">docs.github.com</a> on 26 November 2026.</p>
+  </div>
+</section>
 
 <section style="padding-top:56px">
   <div class="wrap">
@@ -89,7 +177,7 @@
         <ul><li>Regional support for the governance products in Melbourne (Q37)</li><li>Whether the local-choice approach to identity and registration holds (Q39)</li></ul>
       </article>
     </div>
-    <div class="note blocker reveal" style="margin-top:26px"><strong>What changed (M1).</strong> Publishing the gate as a required check (R1) is now separate from the real Copilot client (R2), and needs only an installation token, so it no longer waits on the security team’s decision about R2. R2 still blocks the Copilot builder. D-23 (proposed) adds Antigravity as another builder, but its residency is not confirmed (Q36). See the <a href="index.html#status">blockers</a>.</div>
+    <div class="note blocker reveal" style="margin-top:26px"><strong>What changed (M1).</strong> Publishing the gate as a required check (R1) is now separate from the real Copilot client (R2), and needs only an installation token, so it no longer waits on the security team’s decision about R2. R2 still blocks the Copilot builder. D-23 (proposed) adds Antigravity as another builder, but its residency is not confirmed (Q36). See the <a href="#status">blockers</a>.</div>
     <h3 style="margin:44px 0 6px">How the pieces depend on each other</h3>
     <div class="chain reveal">
       <div><b>CP1</b>Planes and ports, alone, first</div>
@@ -252,13 +340,13 @@
 <footer>
   <div class="wrap">
     <div>
-      <a class="brand" href="index.html#top" style="margin-bottom:12px"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agentic Harness</a>
+      <a class="brand" href="index.html" style="margin-bottom:12px"><img src="assets/img/favicon.svg" alt="" width="30" height="30">Agentic Harness</a>
       <p>A governance control plane on top of Gemini Enterprise, built with ADK. Governance, observability, and auditability and accountability. Humans stay accountable.</p>
     </div>
     <div>
       <h4>Explore</h4>
       <ul>
-        <li><a href="index.html#vision">Vision</a></li><li><a href="index.html#gate">The merge gate</a></li><li><a href="index.html#architecture">Architecture</a></li><li><a href="index.html#status">Status</a></li><li><a href="index.html#start">Get started</a></li><li><a href="index.html#faq">FAQ</a></li>
+        <li><a href="how.html">How it works</a></li><li><a href="how.html#control-plane">The control plane</a></li><li><a href="how.html#gate">The merge gate</a></li><li><a href="story.html">The story</a></li><li><a href="roadmap.html">Status and roadmap</a></li><li><a href="trust.html">Safety and sources</a></li><li><a href="faq.html">FAQ</a></li><li><a href="index.html#start">Get started</a></li>
       </ul>
     </div>
     <div>

@@ -8,6 +8,8 @@ attested releases are planned (S5).
 
 ## 2026-12-16
 
+- **A simpler project site, with the control plane on it (site and docs only).** No code, policy, eval or threshold changed. The long home page is split into a short home page and three new pages: **How it works** (the full control-plane description, the stage × DDRR matrix, the merge gate, the architecture and the delivery lanes), **Trust** (safety, sources, validation) and **FAQ**. Status now heads the roadmap page, and the nav has seven links instead of twelve.
+
 - **The site tests now check the control-plane milestone card (tests only).** No code, policy, eval, threshold or site content changed. The roadmap page's CP card must match the CP row and the CP1 to CP7 items in the [roadmap](ROADMAP.md): first card, the last item named, and a status that agrees with the items.
 
 ## 2026-12-15
