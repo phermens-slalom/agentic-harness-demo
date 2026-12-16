@@ -9,7 +9,7 @@ How to read these:
   from the template's sample data (H8 in the [Roadmap](ROADMAP.md) replaces that sample data with the
   document-processing scenario). They do not describe a real agent or system.
 - **The behaviour is real.** The gate outputs, reasons and approver lists shown below were produced
-  by running the code in this repo. Where something is only planned, it is marked **Planned**. The merge gate
+  by running the code in this repo. Where something is only on the roadmap, it is marked **proposed**. The merge gate
   is **against fakes** (logic built and tested; enforced once R1 lands).
 - Words you do not know are in the [Glossary](GLOSSARY.md). The big picture is in the [Vision](VISION.md)
   and the parts are in the [Architecture](ARCHITECTURE.md).
@@ -109,7 +109,7 @@ and the reviewer approving, gives different results by phase (real output):
 ```
 
 The policy file ships at **phase 1**. Raising the phase is a decision for people. The roadmap has a draft rule
-for it (O3, **Planned**).
+for it (O3, **proposed**).
 
 ---
 
@@ -281,7 +281,7 @@ setting is the only thing that allows an AI Studio key.
 - The reviewer applies the nine-point checklist in [`policy/review_checklist.yaml`](../policy/review_checklist.yaml),
   for example "ADK only", "exact egress hosts" and "no secrets".
 - If the planner and reviewer use the same model, the trace records a warning.
-- TODO: UNCONFIRMED how lockout will use real GitHub identities. The roadmap lists this as R7 (**Planned**).
+- TODO: UNCONFIRMED how lockout will use real GitHub identities. The roadmap lists this as R7 (**proposed**).
 
 ---
 
