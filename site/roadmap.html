@@ -67,22 +67,18 @@
     </div>
     <div class="note info reveal" style="margin-bottom:28px"><strong>Maturity.</strong> This design comes from theory, documentation and experience. It has not yet been tested on real work or deployed. The code runs against fakes. The control plane is proposed: decisions D-20 to D-23 have no owner yet. The security team members and the escalation process are not yet known (Q19), and the delivery lanes are a proposal that still needs an owner (Q20).</div>
     <div class="status">
-      <div class="card w reveal"><h3><span class="chip w">Working</span> built and tested</h3><ul>
+      <div class="card w reveal"><h3><span class="chip w">Built</span> tested and usable today</h3><ul>
         <li><b>Policy files</b> and their strict validation</li>
-        <li><b>Merge gate</b> with six required checks, tamper and new-capability detectors</li>
-        <li><b>Input guard</b>: Model Armor and Sunglasses behind one scanner, blocked if either blocks (Model Armor on a fixture only)</li>
-        <li><b>Issue-to-merge workflow</b> and <b>ADK adapters</b>, with fakes</li>
-        <li><b>Bootstrap</b> <code>new</code> and <code>check</code>, and the agent template with preflight, coverage (80%) and quality checks</li>
-        <li><b>Request drafts</b>: the <code>AgentRequest</code> form and an offline parser (I1)</li>
-        <li><b>Dry-run evals</b> and the CI for this repository, which now also checks formatting, spelling and docs links</li></ul></div>
-      <div class="card s reveal"><h3><span class="chip s">Against fakes or plan only</span></h3><ul>
-        <li><b>Bootstrap <code>plan</code></b> lists the cloud-project PRs; it does not write Terraform</li>
-        <li><b>Sandbox builder</b>: raises <code>NotImplementedError</code></li>
-        <li><b>Live evals</b>: the mode exits with a placeholder message</li>
-        <li><b><code>evals_no_regression</code></b> in generated repos fails until wired. The baseline comparator is written but not wired (E3)</li>
-        <li><b>Model Armor</b> has not run against a live template</li>
-        <li><b>Skills lock</b> is empty until skill names are agreed (Q7)</li></ul></div>
-      <div class="card p reveal"><h3><span class="chip p">Planned</span> in the roadmap only</h3><ul>
+        <li><b>Bootstrap</b> <code>new</code>, <code>check</code> and <code>plan</code> (<code>plan</code> lists the cloud-project PRs; it does not write Terraform), and the agent template with preflight, coverage (80%) and quality checks</li>
+        <li><b>Dry-run evals</b> and the CI for this repository, which now also checks formatting, spelling and docs links</li>
+        <li><b>Skills lock</b>, empty until skill names are agreed (Q7)</li></ul></div>
+      <div class="card s reveal"><h3><span class="chip s">Against fakes</span></h3><ul>
+        <li><b>Merge gate</b> with six required checks, tamper and new-capability detectors: logic built and tested; enforced once R1 lands</li>
+        <li><b>Input guard</b>: Model Armor and Sunglasses behind one scanner, blocked if either blocks (Model Armor is called against a recorded fixture)</li>
+        <li><b>Issue-to-merge workflow</b> and <b>ADK adapters</b>: run end to end against scripted GitHub and builder stand-ins</li>
+        <li><b>Request drafts</b>: the <code>AgentRequest</code> form and an offline parser (I1) (requester access is a fake, I7)</li></ul></div>
+      <div class="card p reveal"><h3><span class="chip p">Proposed</span> on the roadmap, or a stub in the code</h3><ul>
+        <li><b>Stubs</b>: the sandbox builder raises <code>NotImplementedError</code>; live evals exit with a placeholder message; <code>evals_no_regression</code> in generated repos fails until wired (the baseline comparator is written but not wired, E3)</li>
         <li><b>Control plane MVP</b> (proposed): demo environment (CP0), the split and ports (CP1), evidence ledger (CP2), agent inventory (CP3), stage-gate engine (CP4), reconciler (CP5), platform evidence ingestion (CP6), generated gateway and access policy (CP7), onboarding agents built elsewhere (CP8), access and cost review automation (CP9)</li>
         <li><b>Neutral examples in code and policy</b> (H8, proposed, P2): replace the template’s sample data and placeholders from another industry with the document-processing scenario, with evals, never weakening a tier</li>
         <li><b>Gate as a required check</b> and generated CODEOWNERS (R1), which now needs only an installation token</li>
