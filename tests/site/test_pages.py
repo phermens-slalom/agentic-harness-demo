@@ -142,6 +142,40 @@ class SiteTests(unittest.TestCase):
         for code in codes:
             self.assertIn(f'id="{code.lower()}"', page, f"roadmap page has no card for {code}")
 
+    def test_roadmap_page_covers_the_control_plane_milestone(self) -> None:
+        page = (SITE / "roadmap.html").read_text(encoding="utf-8")
+        roadmap = (ROOT / "docs/ROADMAP.md").read_text(encoding="utf-8")
+        row = re.search(r"^\| \*\*CP\*\* \| [^|]+ \| CP1–CP(\d+) \|", roadmap, re.MULTILINE)
+        self.assertTrue(row, 'docs/ROADMAP.md has no "| **CP** |" milestone row')
+        items = re.findall(r"^### CP(\d+) · .*\n- \*\*Status:\*\* (\w+)", roadmap, re.MULTILINE)
+        numbers = [int(n) for n, _ in items]
+        # The milestone row's range and the CP item headings must agree.
+        self.assertEqual(numbers, list(range(1, int(row.group(1)) + 1)) if row else [])
+        cards = re.findall(r'<article class="msc[^"]*" id="([^"]+)">(.*?)</article>', page, re.DOTALL)
+        self.assertTrue(cards, "roadmap page has no milestone cards")
+        # CP is the first milestone in docs/ROADMAP.md, so it is the first card on the page.
+        self.assertEqual(cards[0][0], "cp")
+        card = cards[0][1]
+        self.assertIn(">CP</span>", card)
+        refs = re.search(r'<p class="refs">(.*?)</p>', card)
+        self.assertTrue(refs, "CP card has no refs line")
+        summary = refs.group(1) if refs else ""
+        self.assertRegex(
+            summary, rf"\bCP{numbers[-1]}\b", "CP card's refs line does not name the last CP item"
+        )
+        statuses = {s for _, s in items}
+        status_field = summary.split("·")[-1].strip()
+        badge = re.search(r'<span class="sbadge[^"]*">([^<]*)</span>', card)
+        self.assertTrue(badge, "CP card has no status badge")
+        badge_text = badge.group(1).strip() if badge else ""
+        # Both ways round, so a partly finished milestone can keep neither label.
+        self.assertEqual(
+            status_field == "all to do", statuses == {"todo"}, f"CP refs status vs items {statuses}"
+        )
+        self.assertEqual(
+            badge_text == "DONE", statuses == {"done"}, f"CP badge {badge_text!r} vs items {statuses}"
+        )
+
     def test_headline_figures_match_the_repo(self) -> None:
         index = (SITE / "index.html").read_text(encoding="utf-8")
         tasks = 0

@@ -5,6 +5,16 @@ anything learned that should change this plan. Never rewrite old entries; correc
 
 The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
 
+### 2026-12-16 · Site test covers the control-plane milestone (tests only)
+- **Changed:** `tests/site/test_pages.py` gains `test_roadmap_page_covers_the_control_plane_milestone`. The existing
+  milestone check only matches `M\d+` rows, so the CP card on `site/roadmap.html` could drift or vanish unnoticed. The
+  new test checks that the `| **CP** |` row's range (CP1–CP7) matches the `### CPn` item headings in `docs/ROADMAP.md`,
+  that the CP card is the first milestone card, that its refs line names the last CP item, and that its status agrees
+  with the items, both ways round ("all to do" only while every item is `todo`, and a DONE badge only once every item is
+  `done`). The existing `M\d+` count of 13 is unchanged.
+- **Checked:** the test fails when the card's id, its refs line or the roadmap's CP range is changed, and passes on main.
+  Follow-up from a review comment on #24.
+
 ### 2026-12-15 · Pivot to a governance control plane on Gemini Enterprise (docs and site only, PRs 0 to 4)
 - **Series:** six draft PRs: #20 (PR 0), #23 (PR 1), #22 (PR 2), #24 (PR 3a), #25 (PR 3b) and #21 (PR 4). PR 0 (`pivot/00-foundation`) holds the decisions and the canonical description. PRs 1
   (`pivot/01-roadmap`), 2 (`pivot/02-core-docs`), 3a (`pivot/03a-site-main`), 3b (`pivot/03b-site-story`) and 4
