@@ -108,7 +108,7 @@
 <section class="gl-sec" id="core-ideas"><h2>Core ideas</h2>
 <div class="table-scroll"><table class="gl" data-cols="2"><thead><tr><th>Term</th><th>Plain English</th></tr></thead><tbody>
 <tr><td><strong>Agent</strong></td><td>An AI program that can use tools and make choices. The harness has agents that plan and review. The generated agent repos hold the agents that the app teams build.</td></tr>
-<tr><td><strong>Agent inventory</strong></td><td>Planned (CP3). One reviewed record per agent: its accountable owner, RACI, risk tier, lane, data classification, allowed models, hosts and tools, eval baseline and region. The control plane&#x27;s &quot;fleet logbook&quot;.</td></tr>
+<tr><td><strong>Agent inventory</strong></td><td>Planned (CP3). One reviewed record per agent: its accountable owner, RACI, risk tier, lane, data classification, allowed models, hosts and tools, eval baseline and region.</td></tr>
 <tr><td><strong>AgentRequest</strong></td><td>A GitHub issue, raised with the issue form, that asks for a new agent. The harness turns it into an untrusted draft (a Mission Brief, a review-only spec and a list of missing fields). A draft grants nothing.</td></tr>
 <tr><td><strong>Allowed regions</strong></td><td><code>australia-southeast1</code> (Sydney) and <code>australia-southeast2</code> (Melbourne), listed in <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/policy/residency.yaml"><code>policy/residency.yaml</code></a>.</td></tr>
 <tr><td><strong>Baseline</strong></td><td>The last accepted eval results. A new PR may not do worse than it.</td></tr>
@@ -237,9 +237,9 @@
 </section>
 <section class="gl-sec" id="google-and-github-products"><h2>Google and GitHub products</h2>
 <div class="table-scroll"><table class="gl" data-cols="2"><thead><tr><th>Term</th><th>Plain English</th></tr></thead><tbody>
-<tr><td><strong>Agent Gateway</strong></td><td>Google&#x27;s entry and exit point for agent traffic on Gemini Enterprise Agent Platform. It applies IAM and semantic governance policies and Model Armor screening, and has an audit-only (dry-run) mode. The &quot;toll gates&quot; of the fleet metaphor.</td></tr>
-<tr><td><strong>Agent Identity</strong></td><td>Google&#x27;s identity for each agent: a strongly attested, cryptographic SPIFFE ID with its own certificate, used for authentication, access control and auditing. The &quot;number plates&quot;.</td></tr>
-<tr><td><strong>Agent Registry</strong></td><td>Google&#x27;s central directory of approved agents, tools, MCP servers and endpoints. An IAM access policy can only point at something registered. The &quot;vehicle register&quot;.</td></tr>
+<tr><td><strong>Agent Gateway</strong></td><td>Google&#x27;s entry and exit point for agent traffic on Gemini Enterprise Agent Platform. It applies IAM and semantic governance policies and Model Armor screening, and has an audit-only (dry-run) mode.</td></tr>
+<tr><td><strong>Agent Identity</strong></td><td>Google&#x27;s identity for each agent: a strongly attested, cryptographic SPIFFE ID with its own certificate, used for authentication, access control and auditing.</td></tr>
+<tr><td><strong>Agent Registry</strong></td><td>Google&#x27;s central directory of approved agents, tools, MCP servers and endpoints. An IAM access policy can only point at something registered.</td></tr>
 <tr><td><strong>Agent Runtime</strong></td><td>Google&#x27;s managed runtime for deployed agents on Gemini Enterprise Agent Platform (formerly Vertex AI Agent Engine). The deployment target in the template.</td></tr>
 <tr><td><strong>AI Studio key</strong></td><td>A simple API key for Gemini. Allowed for local development only (<code>HARNESS_ENV=local</code>).</td></tr>
 <tr><td><strong>Antigravity</strong></td><td>Google&#x27;s agentic development tool: a desktop app, a CLI and IDE extensions, managed under Gemini Enterprise (sandboxing, web and MCP access, audit logging). A candidate builder beside Copilot (D-23); its Australian residency is not confirmed (Q36).</td></tr>
