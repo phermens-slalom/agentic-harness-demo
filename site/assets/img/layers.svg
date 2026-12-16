@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-labelledby="t d" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+  <title id="t">Three layers: the Google platform, the control plane and the reference implementation</title>
+  <desc id="d">The Google platform at the top, with Agent Identity, Agent Registry and Agent Gateway. Below it, side by side, the Agent Control Plane, which declares, decides, records and reconciles, and the reference implementation. The control plane configures the Google platform and reads its evidence. The reference implementation runs on the Google platform, sends evidence to the control plane and asks it for decisions.</desc>
+  <defs>
+    <marker id="up" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M1 1l8 4-8 4z" fill="#51607c"/></marker>
+  </defs>
+
+  <!-- Google platform -->
+  <rect x="10" y="10" width="780" height="180" rx="18" fill="#e2f8f0" stroke="#1fb98a" stroke-width="2"/>
+  <text x="32" y="44" font-size="19" font-weight="700" fill="#0b1b3a">Google platform</text>
+  <text x="768" y="44" font-size="14" font-weight="700" fill="#0c8a66" text-anchor="end">platform-provided</text>
+  <g font-size="14" fill="#51607c">
+    <rect x="30" y="62" width="236" height="80" rx="12" fill="#fff" stroke="#bfe9db"/>
+    <text x="48" y="90" font-size="17" font-weight="700" fill="#0b1b3a">Agent Identity</text>
+    <text x="48" y="114">An identity for each agent</text>
+    <rect x="282" y="62" width="236" height="80" rx="12" fill="#fff" stroke="#bfe9db"/>
+    <text x="300" y="90" font-size="17" font-weight="700" fill="#0b1b3a">Agent Registry</text>
+    <text x="300" y="114">What each agent may reach</text>
+    <rect x="534" y="62" width="236" height="80" rx="12" fill="#fff" stroke="#bfe9db"/>
+    <text x="552" y="90" font-size="17" font-weight="700" fill="#0b1b3a">Agent Gateway</text>
+    <text x="552" y="114">Enforces it at run time</text>
+    <text x="32" y="171">Also Model Armor, Cloud Audit Logs, Cloud Logging and Cloud Trace</text>
+  </g>
+
+  <!-- arrows to the platform -->
+  <line x1="210" y1="266" x2="210" y2="196" stroke="#51607c" stroke-width="2.5" marker-end="url(#up)"/>
+  <text x="224" y="236" font-size="14" fill="#51607c">configures, then reads evidence</text>
+  <line x1="625" y1="266" x2="625" y2="196" stroke="#51607c" stroke-width="2.5" marker-end="url(#up)"/>
+  <text x="639" y="236" font-size="14" fill="#51607c">runs on</text>
+
+  <!-- Control plane -->
+  <rect x="10" y="270" width="400" height="190" rx="18" fill="#eceeff" stroke="#5b5bf0" stroke-width="2"/>
+  <text x="32" y="304" font-size="20" font-weight="700" fill="#0b1b3a">Agent Control Plane</text>
+  <text x="32" y="328" font-size="14" font-weight="700" fill="#3a3ad6">Declare · Decide · Record · Reconcile (DDRR)</text>
+  <g font-size="15" fill="#0b1b3a">
+    <text x="32" y="360"><tspan font-weight="700">Declare</tspan> rules as policy as code</text>
+    <text x="32" y="386"><tspan font-weight="700">Decide</tspan> with plain code, no LLM</text>
+    <text x="32" y="412"><tspan font-weight="700">Record</tspan> the evidence for each decision</text>
+    <text x="32" y="438"><tspan font-weight="700">Reconcile</tspan> what is live with what was approved</text>
+  </g>
+
+  <!-- Reference implementation -->
+  <rect x="470" y="270" width="320" height="190" rx="18" fill="#e3f6fd" stroke="#19b6e6" stroke-width="2"/>
+  <text x="492" y="304" font-size="20" font-weight="700" fill="#0b1b3a">Reference implementation</text>
+  <text x="492" y="328" font-size="14" font-weight="700" fill="#0e8fbd">One governed way to build an agent</text>
+  <g font-size="15" fill="#0b1b3a">
+    <text x="492" y="360">Bootstrap CLI and agent template</text>
+    <text x="492" y="386">Golden workflow of eight stages</text>
+    <text x="492" y="412">Issue-to-merge workflow</text>
+  </g>
+
+  <!-- arrows between the two -->
+  <line x1="466" y1="352" x2="414" y2="352" stroke="#51607c" stroke-width="2.5" marker-end="url(#up)"/>
+  <line x1="414" y1="396" x2="466" y2="396" stroke="#51607c" stroke-width="2.5" marker-end="url(#up)"/>
+  <text x="440" y="340" font-size="12" fill="#51607c" text-anchor="middle">asks</text>
+  <text x="440" y="418" font-size="12" fill="#51607c" text-anchor="middle">decides</text>
+
+  <text x="400" y="488" font-size="14" fill="#51607c" text-anchor="middle">The control plane never depends on the reference implementation.</text>
+</svg>

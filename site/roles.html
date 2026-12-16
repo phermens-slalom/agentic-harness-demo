@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pick your role · Agent Control Plane</title>
-<meta name="description" content="Find the part of the Agent Control Plane that matters for your role. Placeholder page for now.">
+<meta name="description" content="Find the part of the Agent Control Plane that matters for your role: how you come in, and what you raise or approve.">
 <meta property="og:title" content="Pick your role · Agent Control Plane">
-<meta property="og:description" content="Find the part of the Agent Control Plane that matters for your role. Placeholder page for now.">
+<meta property="og:description" content="Find the part of the Agent Control Plane that matters for your role: how you come in, and what you raise or approve.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#f8faff">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
@@ -37,7 +37,59 @@
 </header>
 
 <main id="main">
-<section><div class="wrap"><div class="section-head"><div class="eyebrow">Coming soon</div><h2>Pick your role</h2><p>This content is moving here. For now, see <a href="index.html#path">Pick your role on the home page</a>.</p></div></div></section>
+<section id="path">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Your path</div>
+      <h1>Pick your role</h1>
+      <p class="lede">One section per policy role: which lanes you work in, how you come in, and what you raise or approve. Approvals are taken from the policy files as they are today. People are described by role only. Anyone with repository access may raise an agent request; the requester may or may not be the product manager, and a request grants nothing.</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Personas">
+      <button class="tab" role="tab" id="t-pm" aria-controls="p-pm" aria-selected="true">Product manager</button>
+      <button class="tab" role="tab" id="t-eng" aria-controls="p-eng" aria-selected="false" tabindex="-1">Application engineer</button>
+      <button class="tab" role="tab" id="t-gov" aria-controls="p-gov" aria-selected="false" tabindex="-1">AI governance</button>
+      <button class="tab" role="tab" id="t-sec" aria-controls="p-sec" aria-selected="false" tabindex="-1">Security</button>
+      <button class="tab" role="tab" id="t-plat" aria-controls="p-plat" aria-selected="false" tabindex="-1">Platform</button>
+      <button class="tab" role="tab" id="t-arch" aria-controls="p-arch" aria-selected="false" tabindex="-1">Architecture</button>
+    </div>
+
+    <div class="panel persona" role="tabpanel" id="p-pm" aria-labelledby="t-pm">
+      <div><h4>Lanes</h4><p>Prototype (leads), Verify (consulted), Harden (production approval).</p></div>
+      <div><h4>Comes in through</h4><p>The orchestrator (proposed), or the agent request form today. A planned intake agent would ask the questions (I3, not built).</p></div>
+      <div><h4>Raises and approves</h4><p>Raises the request, the Mission Brief and the hypotheses to test. The product owner role approves the frame and release stages and, with architecture, production-deploy changes.</p></div>
+    </div>
+    <div class="panel persona" role="tabpanel" id="p-eng" aria-labelledby="t-eng" hidden>
+      <div><h4>Lanes</h4><p>Prototype, Verify, and Harden as the one who raises the work.</p></div>
+      <div><h4>Comes in through</h4><p>The <code>agentic-bootstrap</code> CLI, the template and agent-repo pull requests.</p></div>
+      <div><h4>Raises and approves</h4><p>Raises agent code, evals, the golden data set, runbooks and the cloud PRs. The application team is a base approver on every agent PR and approves the build and verify stages.</p></div>
+    </div>
+    <div class="panel persona" role="tabpanel" id="p-gov" aria-labelledby="t-gov" hidden>
+      <div><h4>Lanes</h4><p>Verify (review), Harden (review and sign-off), Operate (support and the learning loop).</p></div>
+      <div><h4>Comes in through</h4><p>Agent-repo pull requests and the review checklist.</p></div>
+      <div><h4>Raises and approves</h4><p>Raises changes to the template, checklist and golden workflow. A base approver on every agent PR. With security, approves changes to the files that control the gate (tier 3).</p></div>
+    </div>
+    <div class="panel persona" role="tabpanel" id="p-sec" aria-labelledby="t-sec" hidden>
+      <div><h4>Lanes</h4><p>Harden, if the lane proposal is agreed. Informed when work enters Prototype. The destination of anything the gate escalates. Today also the frame, register, provision and connect stages.</p></div>
+      <div><h4>Comes in through</h4><p>Pull requests that touch tier 3 paths, and exceptions that escalate to it.</p></div>
+      <div><h4>Raises and approves</h4><p>Approves control files, privileged IAM config, sensitive domains and agent steering files. The security reviewers and the escalation process are not yet known (Q19).</p></div>
+    </div>
+    <div class="panel persona" role="tabpanel" id="p-plat" aria-labelledby="t-plat" hidden>
+      <div><h4>Lanes</h4><p>Harden (provision and connect).</p></div>
+      <div><h4>Comes in through</h4><p>The cloud-project PRs that <code>plan</code> lists, and Terraform changes.</p></div>
+      <div><h4>Raises and approves</h4><p>Raises hosting, ingress and landing-zone decisions. Approves the provision stage and Terraform changes (tier 3).</p></div>
+    </div>
+
+    <div class="panel persona" role="tabpanel" id="p-arch" aria-labelledby="t-arch" hidden>
+      <div><h4>Lanes</h4><p>Prototype and Verify (consulted, in the proposal), Harden (architecture review before production).</p></div>
+      <div><h4>Comes in through</h4><p>Agent-repo pull requests and the release review.</p></div>
+      <div><h4>Raises and approves</h4><p>Raises design concerns on the brief and the multi-agent shape. Approves the frame and release stages and, with the product owner, production-deploy changes (tier 3).</p></div>
+    </div>
+
+    <div class="note reveal" style="margin-top:28px"><strong>How you come in.</strong> The orchestrator is the proposed primary entry point for non-engineers (D-17, not built). The request form and the bootstrap CLI remain. A <code>lane status</code> and <code>lane next</code> command is proposed as an engineer convenience (DP3, not built) and would read the same lane-exit contract. An orchestrator approval never replaces the merge gate or a GitHub review. <strong>Ownership of the delivery process is open (Q20).</strong></div>
+    <p class="src">Source: <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/PERSONAS.md">docs/PERSONAS.md</a>. The mapping of product manager and application engineer to policy roles is to be validated.</p>
+  </div>
+</section>
 </main>
 
 <footer>
