@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agent Control Plane: a governance control plane for AI agents on Gemini Enterprise Agent Platform</title>
-<meta name="description" content="A governance control plane on top of Gemini Enterprise Agent Platform, built with ADK. Governance, observability, and auditability and accountability: declare policy as code, decide with plain code (no LLM), record evidence and reconcile with what is live. Proposed, designed, not yet tested on real work.">
+<meta name="description" content="A governance control plane for AI agents on Gemini Enterprise Agent Platform. Declare policy as code, decide with plain code (no LLM), record the evidence and reconcile what is live with what was approved.">
 <meta property="og:title" content="Agent Control Plane: a governance control plane for AI agents on Gemini Enterprise Agent Platform">
 <meta property="og:description" content="Google runs the platform. This repo declares what must be true for each agent, decides with plain code, records the evidence and checks what is live. Built with ADK.">
 <meta property="og:type" content="website">
@@ -56,263 +56,94 @@
 
 <!-- ================= HERO ================= -->
 <div class="hero" id="top">
-  <div class="wrap hero-grid">
-    <div>
-      <div class="pill-row">
-        <span class="pill"><i></i>Early stage · not yet security reviewed</span>
-        <span class="pill ok"><i></i>407 tests · 73 scored golden tasks passing</span>
-        <span class="pill"><i></i>2 known gaps open · 1 main blocker (R2)</span>
-        <span class="pill"><i></i>Designed from theory · not yet tested on real work or deployed</span>
-        <span class="pill"><i></i>Control plane proposed (D-20 to D-23) · owners to be named</span>
-      </div>
-      <h1>A governance control plane <span class="grad">on top of Gemini Enterprise.</span></h1>
-      <p class="lede">Google runs the platform: <strong>Gemini Enterprise</strong> and <strong>Gemini Enterprise Agent Platform</strong>. This project is the <strong>control plane</strong> that governs the agents on it, <strong>built with ADK</strong>. It declares what must be true for each agent as reviewed policy, <strong>decides with plain code and no LLM</strong>, records the evidence, and checks that what is live matches what was approved. Its three pillars are <strong>governance</strong>, <strong>observability</strong>, and <strong>auditability and accountability</strong>. Humans stay accountable.</p>
-      <p class="lede" style="margin-top:12px;font-size:16px">Picture each agent as a car and this as the fleet operations centre. <a href="story.html">Read the story</a>. The control plane is <strong>proposed</strong> (D-20 to D-23): the merge gate it grows from is built and tested, the rest is on the roadmap.</p>
-      <div class="cta">
-        <a class="btn btn-primary" href="#start">Get started <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-ghost" href="how.html">How it works</a>
-        <a class="btn btn-ghost" href="how.html#gate">Try the merge gate</a>
-      </div>
-    </div>
-    <div class="hero-art">
-      <img src="assets/img/hero-scene.svg" width="640" height="540" alt="A builder agent hands a pull request to the merge gate, which has three signal lights and is labelled plain code, no LLM. A person on the far side approves with a green check.">
-    </div>
-  </div>
   <div class="wrap">
-    <div class="stats" role="list" aria-label="Key facts">
-      <div class="stat" role="listitem"><b>8</b><span>stages in the golden workflow</span></div>
-      <div class="stat" role="listitem"><b>0</b><span>LLM calls in the merge gate</span></div>
-      <div class="stat" role="listitem"><b>3</b><span>risk tiers, set by changed file paths</span></div>
-      <div class="stat" role="listitem"><b>6</b><span>required checks on every agent PR</span></div>
-      <div class="stat" role="listitem"><b>400</b><span>changed lines, then “split the task”</span></div>
-      <div class="stat" role="listitem"><b>2</b><span>allowed regions, both in Australia</span></div>
+    <div class="pill-row">
+      <span class="pill"><i></i>Early stage · not yet security reviewed</span>
+      <span class="pill ok"><i></i>409 tests · 73 scored golden tasks passing</span>
+      <span class="pill"><i></i>2 known gaps open · 1 main blocker (R2)</span>
+    </div>
+    <h1>A governance control plane <span class="grad">for AI agents on Gemini Enterprise Agent Platform.</span></h1>
+    <div class="spine">
+      <p>Teams are building more and more AI agents, in many different ways. Someone has to say what each agent may do, prove it was checked, and notice when what is live differs from what was approved.</p>
+      <p>Gemini Enterprise Agent Platform provides the enforcement: an identity for each agent (Agent Identity), a register of what it may reach (Agent Registry), and a gateway that enforces it (Agent Gateway).</p>
+      <p>Agent Control Plane is the control plane on top. It <strong>declares</strong> the rules as code, <strong>decides</strong> with plain code, <strong>records</strong> the evidence, and <strong>reconciles</strong> what is live against what was approved.</p>
+    </div>
+    <div class="cta">
+      <a class="btn btn-primary" href="how.html">How it works <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost" href="story.html">The story</a>
     </div>
   </div>
 </div>
 
-
-<!-- ================= VISION ================= -->
-<section id="vision">
+<!-- ================= PILLARS ================= -->
+<section id="vision" class="tight">
   <div class="wrap">
     <div class="section-head reveal">
-      <div class="eyebrow">Vision and purpose</div>
-      <h2>Governance for a fleet of agents, on Google’s platform</h2>
-      <p class="lede">Gemini Enterprise is where people find, create and run agents. Gemini Enterprise Agent Platform (“Agent Platform”) is where they are built, scaled and governed. As the number of agents grows, someone has to say what each one may do, prove that it was checked, and notice when what is live differs from what was approved. That is this project: a <strong>governance control plane</strong> that configures Google’s controls from reviewed code and reads their evidence. It does not rebuild them (D-21, proposed). New to the words? Read the <a href="glossary.html">glossary</a>.</p>
+      <div class="eyebrow">Three pillars</div>
+      <h2>What the control plane is for</h2>
     </div>
-
     <div class="pillars">
-      <div class="card reveal"><div class="icon mi"><svg aria-hidden="true"><use href="#i-gate"/></svg></div><h3>Governance</h3><p>Declare what must be true as policy as code, changed only by a reviewed pull request. Plain code decides at each stage, with no LLM, and fails closed when evidence is missing. The merge gate is the part that is built today.</p></div>
-      <div class="card reveal"><div class="icon cy"><svg aria-hidden="true"><use href="#i-eye"/></svg></div><h3>Observability</h3><p>See what agents are doing. Google’s Cloud Logging, Cloud Trace and Gemini Enterprise usage audit logs hold the activity. The control plane reads them and adds governance measures such as unowned agents and drift (planned, CP6, O2).</p></div>
-      <div class="card reveal"><div class="icon am"><svg aria-hidden="true"><use href="#i-book"/></svg></div><h3>Auditability and accountability</h3><p>Every decision is written, with its evidence and the policy version, to an insert-only ledger (planned, CP2). Each agent has a named accountable owner in an inventory (planned, CP3). Humans stay accountable.</p></div>
+      <div class="card reveal"><div class="icon mi"><svg aria-hidden="true"><use href="#i-gate"/></svg></div><h3>Governance</h3><p>Declare what must be true as policy as code, changed only by a reviewed pull request. Plain code decides at each stage, with no LLM, and fails closed when evidence is missing.</p></div>
+      <div class="card reveal"><div class="icon cy"><svg aria-hidden="true"><use href="#i-eye"/></svg></div><h3>Observability</h3><p>See what agents are doing. Google’s logs and traces hold the activity. The control plane reads them and adds governance measures such as unowned agents and drift (proposed).</p></div>
+      <div class="card reveal"><div class="icon am"><svg aria-hidden="true"><use href="#i-book"/></svg></div><h3>Auditability and accountability</h3><p>Every decision is written, with its evidence and the policy version, to an insert-only ledger, and each agent has a named accountable owner (both proposed). People stay accountable.</p></div>
     </div>
+    <p class="src">It is not a replacement for people, a second console, another framework or a deployment tool: Google runs the controls, and deployment needs explicit human approval.</p>
+  </div>
+</section>
 
-    <div class="note info reveal" style="margin-top:24px"><strong>The fleet, lightly.</strong> Each agent is a car. Google issues the number plates (Agent Identity) and runs the vehicle register (Agent Registry). This project is the operations centre: it keeps the fleet logbook, sets the roadworthy rules, reads the black-box data and spot-checks the cars on the road. The full picture is on the <a href="story.html">story page</a>. Where the metaphor stops: drivers pick the destination but cannot remove the brakes, and people stay the inspectors.</div>
-
-    <div class="vision reveal" style="margin-top:44px">
-      <blockquote>
-        Humans stay accountable. The control plane decides, <em class="grad">with plain code and no AI</em>, whether a change can merge and who must approve it. The merge gate is its first and best-tested decision.
-      </blockquote>
-      <div class="cast" aria-label="The cast">
-        <figure><img src="assets/img/character-builder.svg" width="220" height="264" alt="Builder agent" loading="lazy"><figcaption>Builder<br>GitHub Copilot coding agent by default</figcaption></figure>
-        <figure><img src="assets/img/character-reviewer.svg" width="220" height="264" alt="Reviewer agent" loading="lazy"><figcaption>Reviewer<br>ADK agent + checklist</figcaption></figure>
-        <figure><img src="assets/img/character-gate.svg" width="260" height="264" alt="Merge gate" loading="lazy"><figcaption>Merge gate<br>plain code</figcaption></figure>
-        <figure><img src="assets/img/character-human.svg" width="200" height="264" alt="Approver" loading="lazy"><figcaption>People<br>accountable</figcaption></figure>
-      </div>
+<!-- ================= THREE LAYERS ================= -->
+<section id="layers" class="alt tight">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Three layers</div>
+      <h2>Google enforces. The control plane governs.</h2>
     </div>
+    <figure class="layers reveal">
+      <img src="assets/img/layers.svg" width="800" height="500" alt="Three layers. At the top, the Google platform, which provides Agent Identity, Agent Registry and Agent Gateway. Below it, side by side, the Agent Control Plane, which declares, decides, records and reconciles (DDRR), and the reference implementation. The control plane configures the platform and reads its evidence. The reference implementation runs on the platform and asks the control plane for decisions.">
+    </figure>
+    <p class="teaser reveal">Prefer a picture you can hold in your head? <a href="story.html">The story</a> tells the same ideas as a fleet of cars.</p>
+  </div>
+</section>
 
-    <table class="compare reveal">
-      <thead><tr><th>Without a control plane</th><th>With this control plane</th></tr></thead>
+<!-- ================= BUILT TODAY ================= -->
+<section id="built" class="tight">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Status</div>
+      <h2>What’s built today</h2>
+      <p class="lede">Each part has the label of its least-finished piece. <a href="roadmap.html">The roadmap</a> has the detail.</p>
+    </div>
+    <div class="table-scroll reveal"><table class="mini built">
       <tbody>
-        <tr><td><span class="x">✕</span>Each team invents its own path to production.</td><td><span class="v">✓</span>One standard path: the <strong>golden workflow</strong>, eight stages.</td></tr>
-        <tr><td><span class="x">✕</span>An AI builder could change its own tests, rules or permissions.</td><td><span class="v">✓</span>Files that control the gate are always high risk and need people.</td></tr>
-        <tr><td><span class="x">✕</span>Missing evidence can look like a pass.</td><td><span class="v">✓</span>Missing evidence is a stop. The gate <strong>fails closed</strong>.</td></tr>
-        <tr><td><span class="x">✕</span>Approvers are chosen by hand.</td><td><span class="v">✓</span>The gate works out who must approve from the files changed.</td></tr>
-        <tr><td><span class="x">✕</span>Nobody can say who is accountable for a live agent.</td><td><span class="v">✓</span>Each agent has an inventory entry with an accountable owner (CP3, proposed).</td></tr>
-        <tr><td><span class="x">✕</span>What is live drifts from what was approved, and nobody notices.</td><td><span class="v">✓</span>Reconcile compares the two and opens an issue on drift (CP5, proposed).</td></tr>
-        <tr><td><span class="x">✕</span>Data might leave Australia.</td><td><span class="v">✓</span>Only Australian regions are allowed.</td></tr>
-      </tbody>
-    </table>
-    <p class="src">Source: <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/tech/CONTROL_PLANE.md">docs/tech/CONTROL_PLANE.md</a>, <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/VISION.md">docs/VISION.md</a>, <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/README.md">README</a>.</p>
-
-    <div class="grid g4" style="margin-top:44px">
-      <div class="card reveal"><div class="icon"><svg aria-hidden="true"><use href="#i-users"/></svg></div><h3>Not a replacement for people</h3><p>Humans approve. The control plane only decides <em>what</em> needs approval.</p></div>
-      <div class="card reveal"><div class="icon cy"><svg aria-hidden="true"><use href="#i-layers"/></svg></div><h3>Not a second console</h3><p>Gemini Enterprise and Agent Platform run the controls. We declare their configuration as code and read their evidence (D-21, proposed).</p></div>
-      <div class="card reveal"><div class="icon mi"><svg aria-hidden="true"><use href="#i-code"/></svg></div><h3>Not another builder or framework</h3><p>Builders write code: the GitHub Copilot coding agent today, Antigravity a candidate (D-23, proposed). Agents use Google ADK only.</p></div>
-      <div class="card reveal"><div class="icon am"><svg aria-hidden="true"><use href="#i-send"/></svg></div><h3>Not a deployment tool</h3><p>Deployment is gated and needs explicit human approval.</p></div>
-    </div>
-
+        <tr><th scope="row">Policy as code (<code>policy/</code>) and its validation</th><td><span class="chip w sm">built</span></td><td></td></tr>
+        <tr><th scope="row">Bootstrap CLI</th><td><span class="chip w sm">built</span></td><td></td></tr>
+        <tr><th scope="row">Merge gate, with 6 required checks</th><td><span class="chip s sm">against fakes</span></td><td>Logic built and tested; enforced once R1 lands</td></tr>
+        <tr><th scope="row">Input guard</th><td><span class="chip s sm">against fakes</span></td><td>Model Armor is called against a recorded fixture</td></tr>
+        <tr><th scope="row">Issue-to-merge workflow</th><td><span class="chip s sm">against fakes</span></td><td>Runs end to end against scripted GitHub and builder stand-ins</td></tr>
+        <tr><th scope="row">Evidence ledger, agent inventory, stage-gate engine, reconciler (CP2 to CP5)</th><td><span class="chip p sm">proposed</span></td><td></td></tr>
+        <tr><th scope="row">Agent Identity, Agent Registry, Agent Gateway, Model Armor, Cloud Audit Logs</th><td><span class="chip g sm">platform-provided</span></td><td>Google runs them; we configure them and read their evidence</td></tr>
+      </tbody></table></div>
   </div>
 </section>
 
 <!-- ================= EXPLORE ================= -->
-<section id="explore" class="alt">
+<section id="explore" class="alt tight">
   <div class="wrap">
     <div class="section-head reveal">
       <div class="eyebrow">Explore</div>
       <h2>Go deeper</h2>
-      <p class="lede">The home page is the short version. Each page below goes into one part.</p>
     </div>
     <div class="grid g3">
-      <a class="card link-card reveal" href="how.html"><div class="icon mi"><svg aria-hidden="true"><use href="#i-layers"/></svg></div><h3>How it works</h3><p>The two planes and their contract, Declare, Decide, Record and Reconcile at each of the eight stages, what Google provides and what we build, the merge gate, the architecture and the delivery lanes.</p></a>
-      <a class="card link-card reveal" href="how.html#gate"><div class="icon"><svg aria-hidden="true"><use href="#i-gate"/></svg></div><h3>Try the merge gate</h3><p>Replay the gate’s eight rules on real scenarios. Plain code, no LLM, fails closed.</p></a>
-      <a class="card link-card reveal" href="story.html"><div class="icon cy"><svg aria-hidden="true"><use href="#i-send"/></svg></div><h3>The story</h3><p>The same ideas told as a fleet of cars, in five scenes.</p></a>
-      <a class="card link-card reveal" href="roadmap.html"><div class="icon am"><svg aria-hidden="true"><use href="#i-pulse"/></svg></div><h3>Status and roadmap</h3><p>What is built, what is a stub, what is blocked, and what each milestone is worth.</p></a>
-      <a class="card link-card reveal" href="trust.html"><div class="icon"><svg aria-hidden="true"><use href="#i-shield"/></svg></div><h3>Trust</h3><p>Safety controls, the limits we state out loud, and where every claim comes from.</p></a>
+      <a class="card link-card reveal" href="how.html"><div class="icon mi"><svg aria-hidden="true"><use href="#i-layers"/></svg></div><h3>How it works</h3><p>The three layers, Declare, Decide, Record and Reconcile, and what Google provides.</p></a>
+      <a class="card link-card reveal" href="gate.html"><div class="icon"><svg aria-hidden="true"><use href="#i-gate"/></svg></div><h3>Merge gate</h3><p>Replay the gate’s rules on real scenarios. Plain code, no LLM, fails closed.</p></a>
+      <a class="card link-card reveal" href="architecture.html"><div class="icon vi"><svg aria-hidden="true"><use href="#i-code"/></svg></div><h3>Architecture</h3><p>How the code is laid out, and the contract between the layers.</p></a>
+      <a class="card link-card reveal" href="story.html"><div class="icon cy"><svg aria-hidden="true"><use href="#i-send"/></svg></div><h3>The story</h3><p>The same ideas told as a story, in five scenes.</p></a>
+      <a class="card link-card reveal" href="roadmap.html"><div class="icon am"><svg aria-hidden="true"><use href="#i-pulse"/></svg></div><h3>Roadmap</h3><p>What is built, what is blocked, and what each milestone is worth.</p></a>
+      <a class="card link-card reveal" href="trust.html"><div class="icon"><svg aria-hidden="true"><use href="#i-shield"/></svg></div><h3>Trust</h3><p>Safety controls, stated limits, and where every claim comes from.</p></a>
       <a class="card link-card reveal" href="faq.html"><div class="icon mi"><svg aria-hidden="true"><use href="#i-book"/></svg></div><h3>FAQ</h3><p>Quick answers, and how this compares with the alternatives.</p></a>
+      <a class="card link-card reveal" href="roles.html"><div class="icon co"><svg aria-hidden="true"><use href="#i-users"/></svg></div><h3>Roles</h3><p>What you raise or approve, by role.</p></a>
+      <a class="card link-card reveal" href="start.html"><div class="icon cy"><svg aria-hidden="true"><use href="#i-arrow"/></svg></div><h3>Get started</h3><p>From clone to a generated agent in minutes.</p></a>
     </div>
-  </div>
-</section>
-
-<!-- ================= YOUR PATH ================= -->
-<section id="path">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <div class="eyebrow">Your path</div>
-      <h2>Pick your role</h2>
-      <p class="lede">One section per policy role: which lanes you work in, how you come in, and what you raise or approve. Approvals are taken from the policy files as they are today. People are described by role only. Anyone with repository access may raise an agent request; the requester may or may not be the product manager, and a request grants nothing.</p>
-    </div>
-
-    <div class="tabs" role="tablist" aria-label="Personas">
-      <button class="tab" role="tab" id="t-pm" aria-controls="p-pm" aria-selected="true">Product manager</button>
-      <button class="tab" role="tab" id="t-eng" aria-controls="p-eng" aria-selected="false" tabindex="-1">Application engineer</button>
-      <button class="tab" role="tab" id="t-gov" aria-controls="p-gov" aria-selected="false" tabindex="-1">AI governance</button>
-      <button class="tab" role="tab" id="t-sec" aria-controls="p-sec" aria-selected="false" tabindex="-1">Security</button>
-      <button class="tab" role="tab" id="t-plat" aria-controls="p-plat" aria-selected="false" tabindex="-1">Platform</button>
-      <button class="tab" role="tab" id="t-arch" aria-controls="p-arch" aria-selected="false" tabindex="-1">Architecture</button>
-    </div>
-
-    <div class="panel persona" role="tabpanel" id="p-pm" aria-labelledby="t-pm">
-      <div><h4>Lanes</h4><p>Prototype (leads), Verify (consulted), Harden (production approval).</p></div>
-      <div><h4>Comes in through</h4><p>The orchestrator (proposed), or the agent request form today. A planned intake agent would ask the questions (I3, not built).</p></div>
-      <div><h4>Raises and approves</h4><p>Raises the request, the Mission Brief and the hypotheses to test. The product owner role approves the frame and release stages and, with architecture, production-deploy changes.</p></div>
-    </div>
-    <div class="panel persona" role="tabpanel" id="p-eng" aria-labelledby="t-eng" hidden>
-      <div><h4>Lanes</h4><p>Prototype, Verify, and Harden as the one who raises the work.</p></div>
-      <div><h4>Comes in through</h4><p>The <code>agentic-bootstrap</code> CLI, the template and agent-repo pull requests.</p></div>
-      <div><h4>Raises and approves</h4><p>Raises agent code, evals, the golden data set, runbooks and the cloud PRs. The application team is a base approver on every agent PR and approves the build and verify stages.</p></div>
-    </div>
-    <div class="panel persona" role="tabpanel" id="p-gov" aria-labelledby="t-gov" hidden>
-      <div><h4>Lanes</h4><p>Verify (review), Harden (review and sign-off), Operate (support and the learning loop).</p></div>
-      <div><h4>Comes in through</h4><p>Agent-repo pull requests and the review checklist.</p></div>
-      <div><h4>Raises and approves</h4><p>Raises changes to the template, checklist and golden workflow. A base approver on every agent PR. With security, approves changes to the files that control the gate (tier 3).</p></div>
-    </div>
-    <div class="panel persona" role="tabpanel" id="p-sec" aria-labelledby="t-sec" hidden>
-      <div><h4>Lanes</h4><p>Harden, if the lane proposal is agreed. Informed when work enters Prototype. The destination of anything the gate escalates. Today also the frame, register, provision and connect stages.</p></div>
-      <div><h4>Comes in through</h4><p>Pull requests that touch tier 3 paths, and exceptions that escalate to it.</p></div>
-      <div><h4>Raises and approves</h4><p>Approves control files, privileged IAM config, sensitive domains and agent steering files. The security reviewers and the escalation process are not yet known (Q19).</p></div>
-    </div>
-    <div class="panel persona" role="tabpanel" id="p-plat" aria-labelledby="t-plat" hidden>
-      <div><h4>Lanes</h4><p>Harden (provision and connect).</p></div>
-      <div><h4>Comes in through</h4><p>The cloud-project PRs that <code>plan</code> lists, and Terraform changes.</p></div>
-      <div><h4>Raises and approves</h4><p>Raises hosting, ingress and landing-zone decisions. Approves the provision stage and Terraform changes (tier 3).</p></div>
-    </div>
-
-    <div class="panel persona" role="tabpanel" id="p-arch" aria-labelledby="t-arch" hidden>
-      <div><h4>Lanes</h4><p>Prototype and Verify (consulted, in the proposal), Harden (architecture review before production).</p></div>
-      <div><h4>Comes in through</h4><p>Agent-repo pull requests and the release review.</p></div>
-      <div><h4>Raises and approves</h4><p>Raises design concerns on the brief and the multi-agent shape. Approves the frame and release stages and, with the product owner, production-deploy changes (tier 3).</p></div>
-    </div>
-
-    <div class="note reveal" style="margin-top:28px"><strong>How you come in.</strong> The orchestrator is the proposed primary entry point for non-engineers (D-17, not built). The request form and the bootstrap CLI remain. A <code>lane status</code> and <code>lane next</code> command is proposed as an engineer convenience (DP3, not built) and would read the same lane-exit contract. An orchestrator approval never replaces the merge gate or a GitHub review. <strong>Ownership of the delivery process is open (Q20).</strong></div>
-    <p class="src">Source: <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/PERSONAS.md">docs/PERSONAS.md</a>. The mapping of product manager and application engineer to policy roles is to be validated.</p>
-  </div>
-</section>
-
-<!-- ================= GET STARTED ================= -->
-<section id="start" class="alt">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <div class="eyebrow">Get started</div>
-      <h2>From clone to a generated agent in minutes</h2>
-      <p class="lede">You do not need cloud access to run the tests or the dry-run evals. Local runs can use an AI Studio key; cloud features need Google Cloud sign-in.</p>
-    </div>
-
-    <div class="steps">
-      <div class="gs reveal"><div>
-        <h3>Check the prerequisites</h3>
-        <p>The harness itself needs Python and <code>uv</code>. You only need <code>agents-cli</code> (and Node.js) for generated agent repos.</p>
-        <div class="table-scroll"><table class="mini">
-          <thead><tr><th>Tool</th><th>Why</th><th>Notes</th></tr></thead>
-          <tbody>
-            <tr><td>Python 3.11, 3.12 or 3.13</td><td>Runs the harness</td><td>Pinned to 3.13 locally; needs <code>&lt;3.14</code></td></tr>
-            <tr><td><a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a></td><td>Installs packages, runs <code>agents-cli</code></td><td></td></tr>
-            <tr><td>Node.js</td><td>Needed by <code>agents-cli</code> setup</td><td>Generated repos only</td></tr>
-            <tr><td><a href="https://github.com/google/agents-cli">agents-cli</a></td><td>Lint, evals, scaffold, deploy</td><td><code>uvx --python 3.13 google-agents-cli setup</code> (the upstream README uses <code>uvx google-agents-cli setup</code>; the Python pin is this repo’s)</td></tr>
-          </tbody></table></div>
-      </div></div>
-
-      <div class="gs reveal"><div>
-        <h3>Install</h3>
-        <div class="cmd"><button class="copy" type="button">Copy</button><pre>$ uv sync --extra dev</pre></div>
-        <p style="margin-top:10px">Installs the harness and the dev tools (<code>pytest</code>, <code>hypothesis</code>, <code>ruff</code>, <code>ty</code>, <code>codespell</code>, <code>sunglasses</code>).</p>
-      </div></div>
-
-      <div class="gs reveal"><div>
-        <h3>Run the six checks</h3>
-        <p>The same ones CI runs. Run all six before you open a PR.</p>
-        <div class="cmd"><button class="copy" type="button">Copy</button><pre>$ uv run ruff check .
-$ uv run ruff format --check .
-$ uv run codespell
-$ uv run ty check
-$ uv run pytest -q
-$ uv run python evals/run_evals.py --out .m0-eval-report.json</pre></div>
-        <div class="table-scroll"><table class="mini" style="margin-top:12px">
-          <tbody>
-            <tr><td><code>ruff check .</code></td><td>Style and common errors</td></tr>
-            <tr><td><code>ruff format --check .</code></td><td>The code is formatted</td></tr>
-            <tr><td><code>codespell</code></td><td>No misspellings in code or docs</td></tr>
-            <tr><td><code>ty check</code></td><td>Type hints are consistent</td></tr>
-            <tr><td><code>pytest -q</code></td><td>The code and policy files behave, and every docs link resolves</td></tr>
-            <tr><td><code>run_evals.py</code></td><td>The gate and workflow give the right answer on the golden tasks</td></tr>
-          </tbody></table></div>
-      </div></div>
-
-      <div class="gs reveal"><div>
-        <h3>Try the bootstrap</h3>
-        <p>Copy the example spec, fill in <code>name</code>, <code>division</code>, <code>owner</code>, <code>sponsor</code>, <code>classification</code> and <code>description</code>, then run the three stages.</p>
-        <div class="cmd"><button class="copy" type="button">Copy</button><pre>$ cp spec.yaml.example spec.yaml
-$ agentic-bootstrap plan spec.yaml              <span class="c"># three ordered cloud-project PRs, as JSON</span>
-$ agentic-bootstrap new spec.yaml ./my-agent    <span class="c"># render an agent repo from agent-template/</span>
-$ agentic-bootstrap check ./my-agent            <span class="c"># harness policy checks (exit 1 on findings)</span></pre></div>
-        <p style="margin-top:10px"><code>check</code> does not look for secrets; CI uses Gitleaks. After <code>new</code>, run <code>deactivate</code> (or open a new terminal) before working inside the new repo. Inside it: <code>agents-cli install &amp;&amp; agents-cli lint &amp;&amp; uv run pytest</code>.</p>
-      </div></div>
-
-      <div class="gs reveal"><div>
-        <h3>See it all end to end</h3>
-        <div class="cmd"><button class="copy" type="button">Copy</button><pre>$ python scripts/e2e.py          <span class="c"># or: make e2e</span>
-$ python scripts/e2e.py --keep   <span class="c"># leave the generated agent in .e2e-work/</span></pre></div>
-        <p style="margin-top:10px">Runs the harness, creates a new agent, runs the agent’s checks, then cleans up. On Windows PowerShell set UTF-8 first: <code>$env:PYTHONIOENCODING = "utf-8"</code>.</p>
-      </div></div>
-    </div>
-
-    <div class="where">
-      <div class="card reveal">
-        <h3>Settings you may meet</h3>
-        <div class="table-scroll"><table class="mini" style="margin-top:12px">
-          <tbody>
-            <tr><td><code>HARNESS_ENV=local</code></td><td>Allows an AI Studio key for development; anything else needs the Google Cloud backend</td></tr>
-            <tr><td><code>GOOGLE_GENAI_USE_ENTERPRISE=TRUE</code></td><td>Use Google Cloud (Agent Platform, formerly Vertex AI) for the models; the old name <code>GOOGLE_GENAI_USE_VERTEXAI</code> is still accepted</td></tr>
-            <tr><td><code>AGENTS_CLI_TELEMETRY=0</code></td><td>Turns off agents-cli usage telemetry (on by default since v1.9.0), for egress and residency</td></tr>
-            <tr><td><code>GOOGLE_CLOUD_LOCATION</code></td><td>Must be an allowed Australian region, never <code>global</code></td></tr>
-            <tr><td><code>HARNESS_MODEL_DEFAULT</code></td><td>Model name; override per role with <code>_TRIAGE</code>, <code>_PLANNER</code>, <code>_REVIEWER</code></td></tr>
-            <tr><td><code>HARNESS_THINKING_DEFAULT</code></td><td>Model effort (thinking tokens, or minimal to high); override per role with <code>HARNESS_THINKING_TRIAGE</code>, <code>_PLANNER</code>, <code>_REVIEWER</code>. Unset means the model default</td></tr>
-            <tr><td><code>GHAS_ENABLED=true</code></td><td>Turns on CodeQL and dependency review for private repos, once GitHub Code Security is enabled</td></tr>
-          </tbody></table></div>
-      </div>
-      <div class="card reveal">
-        <h3>Where to change things</h3>
-        <div class="table-scroll"><table class="mini" style="margin-top:12px">
-          <tbody>
-            <tr><td>Who approves what</td><td><code>policy/risk_tiers.yaml</code> (needs an eval)</td></tr>
-            <tr><td>Allowed regions</td><td><code>policy/residency.yaml</code></td></tr>
-            <tr><td>The gate’s rules</td><td><code>app/harness/nodes/merge_gate.py</code></td></tr>
-            <tr><td>A test case for the gate</td><td><code>evals/golden_tasks/</code></td></tr>
-            <tr><td>What new agents start with</td><td><code>agent-template/</code></td></tr>
-          </tbody></table></div>
-        <p style="margin-top:14px;font-size:15px;color:var(--muted)">Never weaken a gate, approval, threshold, baseline or golden task to make a test pass. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/CONTRIBUTING.md">Contributing</a>.</p>
-      </div>
-    </div>
-    <p class="src">Source: <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/GETTING_STARTED.md">docs/GETTING_STARTED.md</a>, <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/README.md">README</a>. The six checks and the three bootstrap stages were run against this repo on 26 November 2026. Prefix <code>agentic-bootstrap</code> with <code>uv run</code> if the virtual environment is not active.</p>
   </div>
 </section>
 
