@@ -77,7 +77,7 @@ Other team words you will see:
 | Term | Plain English |
 |---|---|
 | **Agent** | An AI program that can use tools and make choices. The harness has agents that plan and review. The generated agent repos hold the agents that the app teams build. |
-| **Agent inventory** | Planned (CP3). One reviewed record per agent: its accountable owner, RACI, risk tier, lane, data classification, allowed models, hosts and tools, eval baseline and region. The control plane's "fleet logbook". |
+| **Agent inventory** | Planned (CP3). One reviewed record per agent: its accountable owner, RACI, risk tier, lane, data classification, allowed models, hosts and tools, eval baseline and region. |
 | **AgentRequest** | A GitHub issue, raised with the issue form, that asks for a new agent. The harness turns it into an untrusted draft (a Mission Brief, a review-only spec and a list of missing fields). A draft grants nothing. |
 | **Allowed regions** | `australia-southeast1` (Sydney) and `australia-southeast2` (Melbourne), listed in [`policy/residency.yaml`](../policy/residency.yaml). |
 | **Baseline** | The last accepted eval results. A new PR may not do worse than it. |
@@ -221,9 +221,9 @@ The **merge gate** ([`merge_gate.py`](../app/harness/nodes/merge_gate.py)) is pl
 
 | Term | Plain English |
 |---|---|
-| **Agent Gateway** | Google's entry and exit point for agent traffic on Gemini Enterprise Agent Platform. It applies IAM and semantic governance policies and Model Armor screening, and has an audit-only (dry-run) mode. The "toll gates" of the fleet metaphor. |
-| **Agent Identity** | Google's identity for each agent: a strongly attested, cryptographic SPIFFE ID with its own certificate, used for authentication, access control and auditing. The "number plates". |
-| **Agent Registry** | Google's central directory of approved agents, tools, MCP servers and endpoints. An IAM access policy can only point at something registered. The "vehicle register". |
+| **Agent Gateway** | Google's entry and exit point for agent traffic on Gemini Enterprise Agent Platform. It applies IAM and semantic governance policies and Model Armor screening, and has an audit-only (dry-run) mode. |
+| **Agent Identity** | Google's identity for each agent: a strongly attested, cryptographic SPIFFE ID with its own certificate, used for authentication, access control and auditing. |
+| **Agent Registry** | Google's central directory of approved agents, tools, MCP servers and endpoints. An IAM access policy can only point at something registered. |
 | **Agent Runtime** | Google's managed runtime for deployed agents on Gemini Enterprise Agent Platform (formerly Vertex AI Agent Engine). The deployment target in the template. |
 | **AI Studio key** | A simple API key for Gemini. Allowed for local development only (`HARNESS_ENV=local`). |
 | **Antigravity** | Google's agentic development tool: a desktop app, a CLI and IDE extensions, managed under Gemini Enterprise (sandboxing, web and MCP access, audit logging). A candidate builder beside Copilot (D-23); its Australian residency is not confirmed (Q36). |
