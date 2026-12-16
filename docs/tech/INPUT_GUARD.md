@@ -3,7 +3,7 @@
 How the harness scans untrusted text before an LLM reads it. This page was called `SUNGLASSES_EVALUATION.md`.
 It is now about both scanners, so it is `INPUT_GUARD.md`.
 
-- **Model Armor** ([Google Cloud](https://docs.cloud.google.com/model-armor/model-armor-agent-gateway-integration)) is the primary scanner (D-09). A machine-learning service that screens prompts and responses, called once per scan. It also integrates with Agent Gateway on Gemini Enterprise Agent Platform. For the plane split and the platform table, see [Control plane](CONTROL_PLANE.md).
+- **[Model Armor](https://docs.cloud.google.com/model-armor/model-armor-agent-gateway-integration)** is the primary scanner (D-09). A machine-learning service that screens prompts and responses, called once per scan. It also integrates with [Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) on [Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern). For the plane split and the platform table, see [Control plane](CONTROL_PLANE.md).
 - **Sunglasses** is a cheap local pattern matcher that sits beside it as a tripwire. Evaluated below.
 - The two run together as a **composite**: the text is blocked if either blocks it.
 

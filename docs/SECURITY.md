@@ -56,7 +56,7 @@ Be clear about the limits.
 | The capability check sees only the diff | It does not see lock-file-only dependency changes or things added outside the diff. |
 | Pattern matches are review routing, not permission | Tool access must be enforced in code and platform IAM. |
 | Copilot's firewall allowlist is set in GitHub settings | Not from a repo file, and it does not cover the setup steps. |
-| Residency of GitHub Copilot is not confirmed for Australia | See D-10 and Q3. This could block Copilot as the default builder for classified repos. TODO: UNCONFIRMED. Antigravity is a candidate builder beside the GitHub Copilot coding agent (D-23, proposed); its residency is not confirmed either (Q36). |
+| Residency of GitHub Copilot is not confirmed for Australia | See D-10 and Q3. This could block Copilot as the default builder for classified repos. TODO: UNCONFIRMED. [Antigravity](https://docs.cloud.google.com/gemini/enterprise/docs/ai-developer-tools-settings) is a candidate builder beside the GitHub Copilot coding agent (D-23, proposed); its residency is not confirmed either (Q36). |
 | The real GitHub client does not exist yet | R2 is blocked on an authentication decision. |
 | The reviewer does not see the diff yet | It sees file names and repo context. R7 is planned. |
 | No audit log or trace export yet | O1 is planned. Traces exist in memory per task only. Platform logs (Cloud Audit Logs, Cloud Logging, Cloud Trace) are not ingested yet (CP6, proposed). See the [control plane](tech/CONTROL_PLANE.md) for the plane split and the platform table. |

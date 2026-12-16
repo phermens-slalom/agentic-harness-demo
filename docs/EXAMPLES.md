@@ -260,7 +260,7 @@ If no checks are reported, or a required check is missing, the gate escalates (r
 | Location `australia-southeast2` (Melbourne) or `australia-southeast1` (Sydney) | Allowed |
 | Location `global`, or any non-Australian region | Refused |
 | A Gemini API key (AI Studio) outside local development | Refused |
-| A Gemini API key set next to Gemini Enterprise Agent Platform outside local development | Refused |
+| A Gemini API key set next to [Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) outside local development | Refused |
 | Gemini models on Gemini Enterprise Agent Platform in an allowed region | Allowed |
 
 The allowed regions are listed in [`policy/residency.yaml`](../policy/residency.yaml). The `HARNESS_ENV=local`

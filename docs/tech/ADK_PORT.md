@@ -8,7 +8,7 @@ before committing to a specific ADK 2.x API surface. Each step maps onto a graph
 | route | function node | deterministic, reads `policy/routing.yaml` |
 | triage | LLM agent node | `AdkTriager` |
 | plan + spec gate | LLM agent node + HITL breakpoint | pause when `needs_human_approval` |
-| build loop | loop / retry around a function node | calls the builder (GitHub Copilot coding agent today; Antigravity is a candidate, D-23, proposed, residency Q36) or the sandbox stub; cap from `routing.yaml` |
+| build loop | loop / retry around a function node | calls the builder (GitHub Copilot coding agent today; [Antigravity](https://docs.cloud.google.com/gemini/enterprise/docs/ai-developer-tools-settings) is a candidate, D-23, proposed, residency Q36) or the sandbox stub; cap from `routing.yaml` |
 | review | LLM agent node | separate identity and ideally a different model |
 | merge gate | function node | `nodes/merge_gate.decide`; returns required approvers |
 | escalate | edge target from every node | notification + HITL |

@@ -10,7 +10,7 @@ every change is a reviewed PR, never a console change.
 - `agents-cli scaffold enhance` / `agents-cli infra cicd` output is a starting point only:
   review it against applicable security policies and fold it into the modules above.
 - The webhook entry point (GitHub App events -> harness) needs an ingress route agreed
-  with the platform team. Only the optional sandbox adapter needs a Cloud Run Job. Antigravity is a candidate builder beside the GitHub Copilot coding agent (D-23, proposed; residency Q36).
+  with the platform team. Only the optional sandbox adapter needs a Cloud Run Job. [Antigravity](https://docs.cloud.google.com/gemini/enterprise/docs/ai-developer-tools-settings) is a candidate builder beside the GitHub Copilot coding agent (D-23, proposed; residency Q36).
 
 ## Agent-evals Workload Identity Federation
 
@@ -26,4 +26,4 @@ Use the GitHub OIDC claims for repository, event name, and environment as the co
 service-account name, and minimum Vertex role(s); keep all values environment-specific. Never put
 service-account keys or personal tokens in the workflow.
 
-Agent Registry entries and Agent Gateway and IAM access policies will be generated as code and reviewed as PRs here (CP7, proposed; see the [roadmap](../../docs/ROADMAP.md)). For the plane split and the platform table, see the [control plane](../../docs/tech/CONTROL_PLANE.md).
+[Agent Registry](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) entries and [Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) and [IAM access policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) will be generated as code and reviewed as PRs here (CP7, proposed; see the [roadmap](../../docs/ROADMAP.md)). For the plane split and the platform table, see the [control plane](../../docs/tech/CONTROL_PLANE.md).
