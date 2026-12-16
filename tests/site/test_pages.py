@@ -158,12 +158,13 @@ class SiteTests(unittest.TestCase):
     def test_roadmap_page_covers_the_control_plane_milestone(self) -> None:
         page = (SITE / "roadmap.html").read_text(encoding="utf-8")
         roadmap = (ROOT / "docs/ROADMAP.md").read_text(encoding="utf-8")
-        row = re.search(r"^\| \*\*CP\*\* \| [^|]+ \| CP1–CP(\d+) \|", roadmap, re.MULTILINE)
-        self.assertTrue(row, 'docs/ROADMAP.md has no "| **CP** |" milestone row')
+        row = re.search(r"^\| \*\*CP\*\* \| [^|]+ \| CP([01])–CP(\d+) \|", roadmap, re.MULTILINE)
+        self.assertTrue(row, 'docs/ROADMAP.md has no "| **CP** |" milestone row (CP0–CPn or CP1–CPn)')
         items = re.findall(r"^### CP(\d+) · .*\n- \*\*Status:\*\* (\w+)", roadmap, re.MULTILINE)
         numbers = [int(n) for n, _ in items]
         # The milestone row's range and the CP item headings must agree.
-        self.assertEqual(numbers, list(range(1, int(row.group(1)) + 1)) if row else [])
+        # The range may start at CP0 (the demo environment) or CP1.
+        self.assertEqual(numbers, list(range(int(row.group(1)), int(row.group(2)) + 1)) if row else [])
         cards = re.findall(r'<article class="msc[^"]*" id="([^"]+)">(.*?)</article>', page, re.DOTALL)
         self.assertTrue(cards, "roadmap page has no milestone cards")
         # CP is the first milestone in docs/ROADMAP.md, so it is the first card on the page.
