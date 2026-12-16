@@ -217,6 +217,9 @@ in the item, set H6 to done with a note that CP1 absorbed it, set CP1's status a
   - [ ] One record per gate decision, with the policy commit SHA and a hash of `policy/`, the tier, the decision and reason,
         the approvers, the check names and states, the guard and tamper findings (by category) and the model IDs used. The
         merge gate's decision is identical with the ledger on and off (a test shows it).
+  - [ ] One record per advisory scorer result (O4), at stage Verify with verb Record: the scorer name, the rubric
+        revision, the label and the score, and the rationale size-capped and redacted. No artefact text (the O4 rule). This
+        replaces O4's `TODO(O1)` hook, so CP2 is the one owner of stored scores; O3 and O5 read them from here.
   - [ ] Insert-only: the dataset's IAM gives the writer service account insert rights and no update or delete, and this is
         documented in `deployment/terraform/README.md` with `TODO(platform_team)` for the dataset and account. The JSONL
         fake refuses to rewrite or delete a record.
@@ -1286,7 +1289,7 @@ and the work log.
 ```
 
 ### O2 · Emit prior requirements success metrics
-- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** CP2, CP3 · **Decision:** D-20
+- **Status:** todo · **Priority:** P1 · **Size:** M · **Depends on:** CP2, CP3, CP5 · **Decision:** D-20
 - **Model / effort:** Sonnet 5.5 · high
 - **Re-scoped:** O2 now reports **governance metrics**: the numbers an AI governance reviewer needs to see whether the control
   plane is working. The original delivery metrics stay in the item as a second group, read from the ledger (CP2) in place of
@@ -1307,7 +1310,7 @@ and the work log.
   as the number of build iterations after the first, once usage is read from a source the builder cannot influence (see
   the note on R5).
 - **Can run beside:** O3 and W3, which also read the ledger and add views or commands of their own. All three wait for CP2, and
-  O2 also waits for CP3.
+  O2 also waits for CP3 and CP5 (the drift findings).
 
 ```text
 Read docs/ROADMAP.md item O2, docs/tech/CONTROL_PLANE.md, the evidence schema from CP2 and the inventory from CP3. Write
@@ -1355,7 +1358,7 @@ that evaluates the criteria from ledger data. The gate's real decision must be p
 ```
 
 ### O4 · Advisory scorers for finished runs
-- **Status:** done · **Priority:** P2 · **Size:** M · **Depends on:** none (O1 stores the scores, O3 harvests from them, E1 gives them real runs) · **Decision:** D-19
+- **Status:** done · **Priority:** P2 · **Size:** M · **Depends on:** none (CP2 stores the scores, a job that was O1's before the control-plane re-scope; O3 harvests from them, E1 gives them real runs) · **Decision:** D-19
 - **Model / effort:** Opus 5.5 · high · **plan first** (rubrics are a policy file, so this is tier 3)
 - **Why:** Evals check policy and orchestration, not whether triage, plan and review are any good. A scorer grades
   one finished run against a written rubric, so people can see failure patterns and feed the learning loop (O3).
@@ -1390,7 +1393,7 @@ that evaluates the criteria from ledger data. The gate's real decision must be p
         (`TODO(ai_governance)`). No threshold is invented.
   - [x] Docs and site: SCORERS, OPEN_FACTORY_SPEC, README, ARCHITECTURE, GLOSSARY, DECISIONS, CHANGELOG,
         OPEN_QUESTIONS (Q29, Q30), and the roadmap pointers from E1 and O3.
-- **Not done (waiting on others):** live scoring of real runs (E1); storing scores (O1); the diff as scorer input
+- **Not done (waiting on others):** live scoring of real runs (E1); storing scores (CP2, which took this over from O1; the code hook is still `TODO(O1)`); the diff as scorer input
   (R7); calibration against human outcomes and any threshold (O3 data, Q30); who owns the rubrics (Q29).
 
 ```text
