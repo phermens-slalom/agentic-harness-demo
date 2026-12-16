@@ -5,6 +5,7 @@ decisions, roadmap), see the [documentation index](../README.md).
 
 | Document | What it covers |
 |---|---|
+| [Control plane](CONTROL_PLANE.md) | The canonical description of the pivot to a governance control plane on Gemini Enterprise: the two planes and their contract, DDRR, the stage × DDRR matrix, the fleet metaphor, an evidence schema sketch, and what the Google platform provides versus what we build |
 | [Input guard](INPUT_GUARD.md) | How untrusted text is scanned before a model reads it: Model Armor, Sunglasses, the composite scanner, shadow mode, the guarded surfaces and the adversarial evals |
 | [ADK port notes](ADK_PORT.md) | How the LLM adapters work today (structured output, runners, residency, repo context, skills), and notes for porting to an ADK 2.0 Workflow |
 | [Automations](AUTOMATIONS.md) | How a schedule or an alert opens a GitHub issue (and nothing more): the trust model, alert payload handling, the dry-run workflow and how to add one |

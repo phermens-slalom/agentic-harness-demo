@@ -58,7 +58,9 @@ def _all() -> dict[Path, _Collector]:
 
 class SiteTests(unittest.TestCase):
     def test_site_has_the_expected_pages(self) -> None:
-        self.assertEqual([p.name for p in PAGES], ["glossary.html", "index.html", "roadmap.html"])
+        self.assertEqual(
+            [p.name for p in PAGES], ["glossary.html", "index.html", "roadmap.html", "story.html"]
+        )
 
     def test_local_assets_exist(self) -> None:
         for page, c in _all().items():

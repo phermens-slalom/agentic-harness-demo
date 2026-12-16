@@ -41,6 +41,7 @@ How individual parts are built and operated. They live in [`tech/`](tech/README.
 
 | Document | What it is |
 |---|---|
+| [Control plane](tech/CONTROL_PLANE.md) | The canonical description of the control plane pivot: two planes, DDRR, the stage × DDRR matrix, the fleet metaphor and what Google's platform provides |
 | [Input guard](tech/INPUT_GUARD.md) | How untrusted text is scanned: Model Armor, Sunglasses, the composite, shadow mode and the adversarial evals |
 | [Automations](tech/AUTOMATIONS.md) | How a schedule or an alert opens a GitHub issue and nothing more, and the Open Factory Spec [mapping](tech/comparisons/OPEN_FACTORY_SPEC.md) |
 | [ADK port notes](tech/ADK_PORT.md) | How the LLM adapters work today, and notes for the ADK 2.0 port |

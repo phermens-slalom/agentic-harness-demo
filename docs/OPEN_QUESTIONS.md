@@ -43,6 +43,11 @@ From the [Roadmap](ROADMAP.md). "Suggested owner" shows a generic role where one
 | Q33 | Does Vertex AI's prompt optimiser run in an allowed Australian region (`australia-southeast1` or `australia-southeast2`), and with which models? Google's pages list no regions: the data-driven page's examples are `us-central1` and `europe-central2`. It is unknown, not assumed. | Nothing yet (an option for the Curate rung if automatic prompt rewriting is ever wanted; see the [AgentOpt comparison](tech/comparisons/AGENTOPT.md)) | security team, platform team |
 | Q34 | Should Freehand, Microsoft Research's alpha agent harness with no sandbox of its own, be in D1's fallback-builder test drive, only inside the Cloud Run sandbox? It would need a model endpoint in an allowed region, and a ruling on whether a builder counts under the "Google ADK only" rule. | D1 | security team, AI governance team |
 | Q35 | How many recurrences of the same defect class should earn a review of a binding file (`AGENTS.md`, `policy/`, a prompt), and where should the findings ledger live? No threshold or store is chosen. | O6 (see the [internal-factory comparison](tech/comparisons/INTERNAL_FACTORY.md)) | AI governance team |
+| Q36 | Does Antigravity (desktop app, CLI and IDE extensions, under Gemini Enterprise) process and store prompts, code and logs only in an allowed Australian region? Google's announcement says nothing about regions, and search excerpts of its enterprise docs suggest some model inference runs in `global`, `us` or `eu`. Not confirmed either way. | D-23, D1 | security team |
+| Q37 | Which governance products are fully available in `australia-southeast2`? Google's location pages list Agent Identity (GA), Agent Registry, Agent Runtime, Agent Gateway and Model Armor there, but Model Armor's feature level in Melbourne is unclear, Agent Gateway needs confirming before anyone relies on it, the Gemini Enterprise app's locations page lists no Australian location, and per-model Gemini availability was not checked. See [Control plane](tech/CONTROL_PLANE.md#regions). | CP5, CP6, CP7, DP5 | platform team, security team |
+| Q38 | Who owns the agent inventory (CP3), including its schema and the accountable-owner field for each agent, and who approves a change to it? | CP3, CP5, O2 | Unassigned |
+| Q39 | Does the local-choice approach to agent identity and registration (the spec's fields, W4's record and DP5's integration) still hold now that Agent Identity and Agent Registry exist? This is for the platform and security teams to answer; the docs do not answer it. | DP5, W4, CP3, CP7 | platform team, security team |
+| Q40 | Two limits of Antigravity under Gemini Enterprise were seen only in search excerpts of its enterprise docs, not read directly: that the standalone Antigravity IDE is not supported for enterprise use, and that the admin browser URL allowlist is not yet honoured. Are they true today? | D-23 | security team |
 
 Resolved: Q6's access contact is the AI governance team, though access is still needed. Q13's requester
 eligibility is any person with repository access; the separate sponsorship decision is tracked as Q17.
@@ -57,11 +62,12 @@ approve a project, region or identity.
 |---|---|---|
 | **R2** Real GitHub client | GitHub's Copilot issue-assignment API needs a user-to-server token. The harness rule allows installation tokens only. | A security team decision. Do not switch auth models quietly. |
 | **I7** Hosted trigger | Needs the real GitHub client (R2), the durable runtime (R3, R4), the hosting route (Q5) and a sponsorship rule for requests (Q17). The offline request parser (I1) is done. | R2, platform team, Q17 owner unassigned |
-| R1, R3, R4, R5, R7, O1, W5 | Depend on R2, directly or through R3 | R2 |
+| R3, R4, R7, W5 | Depend on R2, directly or through R3. R1, R5, O1 and the control plane items (CP1 to CP7) no longer wait on R2 (see the roadmap) | R2 |
 | **W2** Template from existing reference agent template | No access yet | AI governance team |
 | **E1** Live eval replay | No pilot repos or history yet | Pilot repos |
 | **E3** Live and holdout evals | No accepted baseline, approved evaluation setup or reviewed holdout isolation | AI Governance baseline approval; Q18 |
 | D1 (a possible blocker for Copilot as default builder) | Copilot residency in Australia is unconfirmed | Q3, GitHub's answer |
+| D-23 (Antigravity as a candidate builder) | Antigravity's residency in Australia is unconfirmed | Q36, Q40 |
 
 ## TODOs in the code and policy
 
@@ -90,6 +96,9 @@ Each `TODO(owner)` means "ask the appropriate role or owner; do not invent the a
 | `agent-template/.github/workflows/copilot-setup-steps.yml` | Install from an approved package source and pin `google-agents-cli` | security team |
 | `agent-template/.github/workflows/agent-checks.yml` | Wire `evals_no_regression` through WIF and `agents-cli eval run` | verify |
 | `.github/workflows/ci.yml`, template workflow | Enable GHAS for private repos and set `GHAS_ENABLED=true` | AI governance team |
+| `docs/ROADMAP.md` (D-20, D-21, D-22) | Name the owner of the control-plane split, platform-first governance and the stage-gate engine | Unassigned |
+| `docs/ROADMAP.md` (D-23) | Decide whether Antigravity may be a builder, and whether it may become the default (needs Q36 and D1) | security team |
+| `docs/tech/CONTROL_PLANE.md` | Confirm Agent Gateway, Model Armor features and the Gemini Enterprise app in `australia-southeast2` (Q37) | platform team, security team |
 
 ## Unconfirmed items in these docs
 
@@ -109,3 +118,5 @@ These are things the repo does not say. They are marked **TODO: UNCONFIRMED** in
 | Whether the booking-refusal eval passes live | [Examples](EXAMPLES.md) |
 | Release and tagging practice (S5 is planned) | [Changelog](CHANGELOG.md) |
 | Regional availability of memory services, beyond the known gaps in `policy/residency.yaml` | [Security](SECURITY.md) |
+| Antigravity's data residency, and the Australian availability of Agent Gateway, Model Armor's features and the Gemini Enterprise app (Q36, Q37) | [Control plane](tech/CONTROL_PLANE.md#regions) |
+| Antigravity's enterprise limits seen only in search excerpts (Q40) | [Control plane](tech/CONTROL_PLANE.md#platform-provides-vs-we-build) |
