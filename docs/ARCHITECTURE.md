@@ -2,7 +2,7 @@
 
 A technical breakdown of the repo in three levels, in the style of the C4 model:
 
-- **Level 1 (C1), System context:** the harness, the people and the outside systems it touches.
+- **Level 1 (C1), System context:** the harness and control plane, the people and the outside systems they touch.
 - **Level 2 (C2), Containers:** the main parts, one per top-level folder.
 - **Level 3 (C3), Components:** what is inside each part.
 
@@ -16,7 +16,73 @@ Each part is marked with its state:
 | **Stub** | A placeholder that does nothing real yet. |
 | **Planned** | In the [roadmap](ROADMAP.md) only. Not in the code. |
 
+[Control plane](tech/CONTROL_PLANE.md) uses four status words for the same idea: **built** and **against fakes**
+are **Working** here, **proposed** is **Planned**, and **platform-provided** means Google runs it.
+
 New words are in the [Glossary](GLOSSARY.md). The big picture is in the [Vision](VISION.md).
+
+---
+
+## Two planes: control and implementation
+
+This repo is becoming a governance control plane on top of Gemini Enterprise, built with ADK. The split is
+**proposed** ([D-20](ROADMAP.md#decisions) to [D-23](ROADMAP.md#decisions)). [Control plane](tech/CONTROL_PLANE.md)
+is the canonical description; this section is the architecture view of it. **No code has moved yet.** The package
+below is still one package, `app/harness/`.
+
+```ascii
+ GOOGLE PLATFORM (provided): Gemini Enterprise · Agent Platform · Agent Identity · Agent Registry ·
+                             Agent Gateway · IAM access policies · Model Armor · Cloud Audit Logs ·
+                             Cloud Logging · Cloud Trace · BigQuery · Antigravity
+        ▲ configures, then reads evidence                         ▲ runs on
+ ┌──────┴───────────────────────────┐     ┌───────────────────────┴──────────────┐
+ │ CONTROL PLANE                    │     │ IMPLEMENTATION PLANE                 │
+ │ Declare · Decide · Record ·      │◄────│ bootstrap · agent-template/ ·        │
+ │ Reconcile (DDRR)                 │────►│ issue-to-merge workflow · builders   │
+ └──────────────────────────────────┘     └──────────────────────────────────────┘
+      answers, records, never calls          sends evidence, asks "may I?"
+```
+
+The **control plane** declares what must be true (`policy/`), decides with plain code (the merge gate and the
+detectors), records the evidence, and compares what was declared with what is live. The **implementation plane**
+is one reference way to build agents. The control plane never imports, calls or waits on the implementation
+plane, so an agent built in Gemini Enterprise or Antigravity is governed in the same way.
+
+### The contract between the planes
+
+The implementation plane sends evidence and asks for decisions. The control plane answers and records. The
+shared data types (`models.py`, `ports.py`) are the contract. These ports are **Planned** (CP1) unless noted.
+
+| Port | Direction | What crosses it | Today |
+|---|---|---|---|
+| `DecisionPort` | implementation to control | "Stage *s*, these facts: what is the decision and who must approve?" | A direct call to `merge_gate.decide` |
+| `AuditPort` | implementation to control | A versioned evidence record, written insert-only (CP2) | Trace events stay in memory |
+| `PolicyPort` | control, read-only | The declared policy at a pinned commit SHA | `policy.py` loads it |
+| `InventoryPort` | control, read-only | One agent's accountability record (CP3) | Not built |
+| `PlatformStatePort` | Google platform to control, read-only | What is live in Agent Registry and Agent Gateway, for Reconcile (CP5) | Not built |
+
+### Where today's code sits
+
+| Today | Plane | Notes |
+|---|---|---|
+| `policy/`, `app/harness/policy.py`, `app/harness/policy_validation/` | Control | Declare |
+| `app/harness/nodes/merge_gate.py`, `tamper_check.py`, `capability_check.py`, `diff_parse.py`, `app/harness/residency.py`, `app/harness/skills.py` | Control | Decide |
+| `app/harness/scorers.py`, `evals/scorers/` | Control | Advisory only, off the decision path (D-19) |
+| `app/harness/nodes/input_guard.py` | Control | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
+| `app/harness/models.py`, `app/harness/ports.py` | Contract | Shared types and ports |
+| `app/harness/workflow.py`, `app/harness/nodes/repo_context.py`, `app/harness/adapters/`, `app/harness/bootstrap/`, `app/harness/automations.py`, `agent-template/` | Implementation | Automations stay the one way Reconcile raises work (D-18) |
+| `evals/`, `tests/` | Both | They prove both planes behave |
+
+**What moves in CP1 (proposed, P0).** The package split: the control plane and the implementation plane become
+separate packages, with the shared types and ports as the contract between them. Import-boundary tests then fail
+if the control plane imports the implementation plane. The merge gate's decisions must not change; the
+roadmap's property tests are how that is shown. Until CP1 is done, the table above is a map, not a layout.
+
+**What is added after CP1 (all proposed).** The evidence ledger (CP2, P0), the agent inventory (CP3, P0), the
+stage-gate engine (CP4), the reconciler (CP5), platform evidence ingestion (CP6) and generated Agent Registry,
+Agent Gateway and access policy (CP7). See [Planned, not built](#planned-not-built).
+
+The rest of this page describes the code as it is today, in the C4 levels.
 
 ---
 
@@ -30,7 +96,7 @@ New words are in the [Glossary](GLOSSARY.md). The big picture is in the [Vision]
 | Optional packages | `google-adk>=2.12,<3` (extra `adk`), `sunglasses==0.6.20` (extra `guard`), `google-cloud-modelarmor==0.7.5` (extra `armor`) |
 | Dev packages | `pytest`, `hypothesis`, `ruff`, `ty`, `codespell`, plus `sunglasses` |
 | Agent framework | Google ADK only |
-| Models | Gemini through Vertex AI (AI Studio only for local use) |
+| Models | Gemini models through Gemini Enterprise Agent Platform (the evolution of Vertex AI). AI Studio is for local use only. |
 | Builder | GitHub Copilot coding agent (default) |
 | CI | GitHub Actions: lint, format check, spelling, type check, tests (which also check docs links), dry-run evals, Gitleaks, CodeQL, dependency review, zizmor |
 | Infrastructure | Terraform; `workload-infrastructure` and `platform.tf` are illustrative, unconfirmed names |
@@ -54,18 +120,18 @@ Language features the code relies on:
 
 ## C1: System context
 
-Who and what the harness deals with.
+Who and what the harness, today's part of the control plane, deals with.
 
 ```ascii
                          ┌─────────────────────────┐
  Application team ─────► │                         │ ─────► GitHub (issues, PRs, checks,
    (raise issues,        │ AGENTIC HARNESS DEMO    │        Copilot coding agent)
     approve PRs)         │                         │ ─────► Google Cloud
- `ai_governance` ──────► │ Decides whether a       │        Vertex AI / Gemini models
- `security`,             │ change can merge and    │        (regions in policy)
- `platform_team`,        │ who must approve        │ ─────► Generated agent repos
- `product_owner`,        │                         │        (from agent-template/)
- `architecture`          └─────────────────────────┘
+ `ai_governance` ──────► │ Decides whether a       │        Gemini Enterprise and
+ `security`,             │ change can merge and    │        Gemini Enterprise Agent
+ `platform_team`,        │ who must approve        │        Platform (regions in policy)
+ `product_owner`,        │                         │ ─────► Generated agent repos
+ `architecture`          └─────────────────────────┘        (from agent-template/)
                                   ▲       │
              policy files (YAML)  │       └────► Illustrative cloud-project plan
              reviewed by people ──┘              (`workload-infrastructure`, `platform.tf`)
@@ -77,7 +143,9 @@ Who and what the harness deals with.
 | `ai_governance` (AI governance team) | Approves agent PRs. Owns the template and the checklist. | Working (as people) |
 | `security`, `platform_team`, `product_owner`, `architecture` | Approve the PRs that touch their files. The gate names them. | Working (as people) |
 | GitHub | Holds the repos, runs CI, hosts the Copilot builder | **Planned** for the real client. Only a fake exists. The real client is blocked (R2). |
-| Google Cloud / Vertex AI | Runs Gemini for triage, planning and review | Working with fakes. Not run live yet. |
+| Gemini Enterprise Agent Platform ("Agent Platform") | Runs Gemini models for triage, planning and review. It is also where Agent Identity, Agent Registry, Agent Gateway, IAM access policies, Model Armor and the audit logs live, which the control plane will configure and read (CP5 to CP7). | Models and Model Armor: working with fakes, not run live. The governance controls: **Planned**. Google provides them. |
+| Gemini Enterprise | The app and admin console where people run agents. Its usage audit logs go to Cloud Logging. | **Planned** (CP6): the control plane will read its evidence. Its location in `australia-southeast2` is not confirmed (Q37). |
+| Other builders (Antigravity, and agents built in Gemini Enterprise) | Build agents outside this repo's workflow. The control plane governs them through the same contract. | **Planned**. Antigravity as a builder is D-23, proposed. Its residency is not confirmed (Q36). |
 | Generated agent repos | The output of bootstrap `new` | Working |
 | Requesters (anyone with repository access) | Raise an `AgentRequest` issue with the issue form. A person with access to the repository may ask; a draft is only ever a draft. | Working offline. The hosted access lookup is I7. |
 | `workload-infrastructure` repository | Illustrative name for a possible cloud-project repository; actual layout is unconfirmed | Plan only (`agentic-bootstrap plan`) |
@@ -267,7 +335,7 @@ until scores have been compared with human outcomes (D-19). See [Scorers](tech/S
 
 | Component | Does | State |
 |---|---|---|
-| `adapters/adk_agents.py` | The triager, planner and reviewer on ADK. Output is a Pydantic model through `output_schema`. One retry on a bad reply, then escalate. One reused runner per role. Registers `ModelArmorPlugin` on its ADK app. | Working with fakes. Not run against live Vertex or Model Armor. |
+| `adapters/adk_agents.py` | The triager, planner and reviewer on ADK. Output is a Pydantic model through `output_schema`. One retry on a bad reply, then escalate. One reused runner per role. Registers `ModelArmorPlugin` on its ADK app. | Working with fakes. Not run against live models or Model Armor. |
 | `adapters/copilot_builder.py` | Assigns the issue to Copilot, sends feedback as comments, waits for checks. Passes the `agent-builder` custom agent. | Logic working. The real GitHub client does not exist (R2 is blocked). |
 | `adapters/sunglasses_scanner.py` | The Sunglasses scanner behind `InputScanner`. Imported lazily. | Working |
 | `adapters/model_armor_scanner.py` | The Model Armor scanner behind `InputScanner`. Regional endpoint, template from config. Needs the `armor` extra. | Working with a fixture. Not run live. |
@@ -396,7 +464,7 @@ The run passes only if these hold: decision, tier and approver accuracy at least
 
 - The gate never reads a model's opinion as proof. It uses paths, diffs and check results.
 - Traces and logs hold names, counts and sizes. They never hold file content, secrets or full issue bodies.
-- Model calls go to Vertex AI in an allowed Australian region. AI Studio keys are for local use only.
+- Model calls go to Gemini Enterprise Agent Platform in an allowed Australian region. AI Studio keys are for local use only.
 
 ## Planned, not built
 
@@ -417,6 +485,15 @@ These appear in the roadmap and in comments, but not as working code.
 | Intake agent, connector library, authoring, cross-model review, hosted trigger | I2 to I7 (I1, the request draft parser, is built) |
 | Generated-project preflight command and acceptance test | H2 |
 | Template based on existing reference agent template | W2 (blocked) |
+| Split into control and implementation packages, with the five ports and import-boundary tests | CP1 (D-20, proposed) |
+| Evidence schema and insert-only ledger (JSONL fake first, BigQuery adapter later) | CP2 (takes over O1's audit log) |
+| Agent inventory with an accountable owner, RACI, risk tier and classification | CP3 (owner: Q38) |
+| Stage-gate engine for all eight stages, merge gate unchanged as Verify × Decide | CP4 (D-22, proposed) |
+| Reconciler: inventory and declarations compared with Agent Registry and Agent Gateway; drift opens an issue | CP5 |
+| Platform evidence ingestion: Cloud Audit Logs, Gemini Enterprise usage audit logs, Cloud Trace and Antigravity logs joined to the ledger | CP6 |
+| Generated Agent Registry entries, Agent Gateway and IAM access policies, with the audit-only (dry-run) shadow step | CP7 (D-21, proposed) |
+| Governance metrics (unowned agents, drift, overdue access reviews, gate overrides) | O2 |
+| Antigravity as a candidate builder | D-23 (proposed), D1 |
 | Where the harness runs (Cloud Run, Cloud SQL) | D-05, still a proposal |
 | Delivery lanes and standards as policy data, with the `lane` CLI | DP2, DP3 (proposal; see [Delivery process](DELIVERY.md)) |
 | Multi-agent template variant and a detector for new sub-agents or remote agent cards | DP4 |

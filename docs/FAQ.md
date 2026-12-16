@@ -2,13 +2,25 @@
 
 Short answers. Longer explanations are linked. Unknown words are in the [Glossary](GLOSSARY.md).
 
-## About the harness
+## About the control plane and the harness
 
 **What is this repo, in one sentence?**
-The rules, checks and approvals that let an AI coding agent build software for agents built with this harness safely. See the [Vision](VISION.md).
+A governance control plane on top of Gemini Enterprise, built with ADK: policy as code, deterministic gates, an evidence record and a check that what is live matches what was declared, for agents built with any tool. Its first part, the harness, is the rules, checks and approvals that let an AI coding agent build software for agents safely. See the [Vision](VISION.md) and [Control plane](tech/CONTROL_PLANE.md).
+
+**Is the control plane built?**
+Only its first part, the harness, and that runs against fakes. The two-plane split, the evidence ledger, the agent inventory, the stage-gate engine, the reconciler and generated platform policy are **proposed** (CP1 to CP7, D-20 to D-23). No code has moved yet. See [Control plane](tech/CONTROL_PLANE.md) and the [Roadmap](ROADMAP.md).
+
+**Why not just use the Gemini Enterprise console?**
+We do use it. The decision is platform-first (D-21, proposed): the console and Agent Platform run the controls (Agent Identity, Agent Registry, Agent Gateway, IAM access policies, Model Armor and the audit logs). This repo does not rebuild them and is not a second console. It is the policy-as-code and evidence layer: it declares the configuration as reviewed code, generates it, and proves the controls are set and working. Declared intent, deterministic stage decisions and the evidence record are not provided by the platform. They are what we build. See [what the platform provides and what we build](tech/CONTROL_PLANE.md#platform-provides-vs-we-build).
+
+**Does DDRR replace the golden workflow?**
+No. The golden workflow is the journey people take: eight stages, lanes, and who raises and who approves. DDRR (Declare, Decide, Record, Reconcile) is a stage × verb matrix and a vocabulary for how the control plane governs each stage. Nobody is trained on it as a process. The merge gate is one cell of it: Verify × Decide. See the [stage × DDRR matrix](tech/CONTROL_PLANE.md#stage--ddrr-matrix) and [Delivery process](DELIVERY.md).
 
 **Does it deploy anything?**
 No. Deployment is gated and needs explicit human approval. The harness decides what a change needs to merge.
+
+**Does it only govern agents built with this repo's workflow?**
+No. The control plane governs an agent whatever tool built it: this repo's workflow, Antigravity, or a team's own pipeline. The workflow here is one reference way to build agents (the implementation plane). The control plane does not depend on it. Today only the merge gate and the policy checks exist, and they run on pull requests, so the wider governance is proposed (CP3 to CP5).
 
 **Does an AI decide whether a change merges?**
 No. The merge gate is plain code and never calls an LLM. AI is used to triage, plan and review. The gate reads paths, diffs and check results.
@@ -17,7 +29,7 @@ No. The merge gate is plain code and never calls an LLM. AI is used to triage, p
 People. `policy/raci.yaml` is an illustrative, adaptable policy for roles and responsibilities; tailor it to the repository. The merge gate uses the repository's configured policy to determine required approvals.
 
 **Is it finished?**
-No. The gate, detectors, policy checks, workflow (with fakes) and bootstrap work. The real GitHub client, live evals, audit log and hosting are not built. See the [Roadmap](ROADMAP.md) and [Open questions](OPEN_QUESTIONS.md).
+No. The gate, detectors, policy checks, workflow (with fakes) and bootstrap work. The real GitHub client, live evals, the evidence ledger and audit log, the agent inventory, the reconciler and hosting are not built. See the [Roadmap](ROADMAP.md) and [Open questions](OPEN_QUESTIONS.md).
 
 **Why can't it use the GitHub client today?**
 GitHub's Copilot assignment API needs a kind of token that the "installation token only, no personal tokens" rule does not allow. security team has to decide. This is R2.
@@ -69,7 +81,7 @@ It is a stub that fails until it is wired to `agents-cli eval run` through Workl
 They run only on public repos or when `GHAS_ENABLED=true`, set after GitHub Code Security is enabled.
 
 **My AI Studio key is refused.**
-It is allowed only when `HARNESS_ENV=local`. Elsewhere the models must come from Vertex AI in an allowed Australian region.
+It is allowed only when `HARNESS_ENV=local`. Elsewhere the models must come from Gemini Enterprise Agent Platform (the evolution of Vertex AI) in an allowed Australian region.
 
 **My location is refused.**
 Only the locations in `policy/residency.yaml` are allowed. `global` is never allowed.

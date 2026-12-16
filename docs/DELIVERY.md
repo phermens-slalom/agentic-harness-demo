@@ -20,6 +20,30 @@ is. Where something is not built, this page says so and gives the roadmap ID. Ne
 The harness stays as it is. The delivery process sits on top and says *when* a piece of work may move on. The
 harness is what *enforces* each exit, where an enforcing control exists.
 
+## How this relates to the control plane
+
+The harness is the first part of a proposed **governance control plane** on top of Gemini Enterprise (D-20, see
+[Control plane](tech/CONTROL_PLANE.md)). The lanes below are the human journey, and the control plane governs
+each stage of that journey with four verbs: Declare, Decide, Record and Reconcile (DDRR). DDRR is vocabulary for
+the control plane. It does not replace the golden workflow, and nobody is trained on it as a process.
+
+Each golden-workflow stage is one row of the
+[stage × DDRR matrix](tech/CONTROL_PLANE.md#stage--ddrr-matrix). The lane column is the one defined below.
+
+| Golden-workflow stage | Lane | Row in the stage × DDRR matrix |
+|---|---|---|
+| frame | Prototype | **Frame** row. The request form and parser are built; the ledger record is proposed (CP2). |
+| register | Harden | **Register** row. The agent inventory and the stage gate are proposed (CP3, CP4). |
+| provision | Harden | **Provision** row. Residency and tier 3 for Terraform are built. |
+| connect | Harden | **Connect** row. Agent Gateway and IAM access policies enforce; generated policy is proposed (CP7). |
+| build | Prototype (sandbox) and Verify | **Build** row. The input guard and plan approval run against fakes. |
+| verify | Verify | **Verify** row. The merge gate is the **Verify × Decide** cell, against fakes until R1. |
+| release | Harden | **Release** row. A release stage gate is proposed (CP4). |
+| operate | Operate | **Operate** row. Platform logs and Agent Gateway; our metrics and kill switch are proposed (CP6, O2, R5). |
+
+A lane groups stages and sets who must approve and what evidence moves work on. The control plane applies DDRR
+within each stage. The lanes proposal stays as it is, and it is still a proposal (Q20).
+
 ## The lanes
 
 Two working lanes, then hardening, then running it. Each lane has exit requirements. Work moves on when they
