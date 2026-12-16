@@ -34,7 +34,8 @@ The split into three layers, the platform-first approach, and the stage-gate eng
 real work or deployed. Today the code runs against fakes. What is built is the policy files and the bootstrap CLI. The
 merge gate (logic built and tested; enforced once R1 lands), the detectors and the issue-to-merge workflow run against fakes. The control plane's other parts (the
 evidence ledger, the agent inventory, the stage-gate engine, the reconciler, platform evidence ingestion and
-generated platform policy) are **proposed** (CP1 to CP7 in the [Roadmap](ROADMAP.md)). No code has moved into a
+generated platform policy, the onboarding of agents built elsewhere and the access review) are **proposed** (CP0 to CP9
+in the [Roadmap](ROADMAP.md)). No code has moved into a
 separate control plane package yet. The security team members and the escalation process are unknown (Q19). The
 lanes are a proposal that still needs an owner (Q20), and so is the owner of the agent inventory (Q38).
 
