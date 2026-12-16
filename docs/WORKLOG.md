@@ -10,7 +10,8 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   milestone check only matches `M\d+` rows, so the CP card on `site/roadmap.html` could drift or vanish unnoticed. The
   new test checks that the `| **CP** |` row's range (CP1–CP7) matches the `### CPn` item headings in `docs/ROADMAP.md`,
   that the CP card is the first milestone card, that its refs line names the last CP item, and that its status agrees
-  with the items (all `todo` means "all to do" and no DONE badge). The existing `M\d+` count of 13 is unchanged.
+  with the items, both ways round ("all to do" only while every item is `todo`, and a DONE badge only once every item is
+  `done`). The existing `M\d+` count of 13 is unchanged.
 - **Checked:** the test fails when the card's id, its refs line or the roadmap's CP range is changed, and passes on main.
   Follow-up from a review comment on #24.
 

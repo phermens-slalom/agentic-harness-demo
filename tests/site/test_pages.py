@@ -162,11 +162,11 @@ class SiteTests(unittest.TestCase):
         summary = refs.group(1) if refs else ""
         self.assertIn(f"CP{numbers[-1]}", summary, "CP card's refs line does not name the last CP item")
         statuses = {s for _, s in items}
-        if statuses == {"todo"}:
-            self.assertIn("all to do", summary)
-            self.assertNotIn("DONE", card)
-        if statuses == {"done"}:
-            self.assertIn("DONE", card)
+        # Both ways round, so a partly finished milestone can keep neither label.
+        self.assertEqual(
+            "all to do" in summary, statuses == {"todo"}, f"CP refs line vs item statuses {statuses}"
+        )
+        self.assertEqual("DONE" in card, statuses == {"done"}, f"CP DONE badge vs item statuses {statuses}")
 
     def test_headline_figures_match_the_repo(self) -> None:
         index = (SITE / "index.html").read_text(encoding="utf-8")
