@@ -93,7 +93,7 @@ Do this only once the domain owner and the security team agree. Nothing in the r
 2. Run the checks. `tests/site/test_pages.py` fails when a local link, anchor or asset is missing, when a link into
    the repo points at a path that no longer exists, when anything loads from a third-party host, or when the
    Pages workflow stops being SHA-pinned.
-3. Update the figures that were true on 16 December 2026: 409 tests, 73 scored golden tasks (75 in total,
+3. Update the figures that were true on 16 December 2026: 410 tests, 73 scored golden tasks (75 in total,
    two documented open gaps), the blockers, the status snapshot and milestone states on `roadmap.html`, the
    badges on `index.html`, the "Run the six checks" block on `start.html`, and the `ARCHITECTURE.md` state marks. `tests/site/test_pages.py` checks
    the task, gap and required-check counts, that `roadmap.html` has a card for every milestone, and that the
