@@ -88,7 +88,7 @@ Required for this repo and for generated agent repos (their `lint` check and `AG
 | Node.js | needed by `agents-cli` setup | nodejs.org |
 | [`agents-cli`](https://github.com/google/agents-cli) (`google-agents-cli` on PyPI) | lint, evals, scaffold, deploy | `uvx --python 3.13 google-agents-cli setup` |
 
-`uvx` runs the CLI without putting `agents-cli` on your PATH. To get the bare `agents-cli` command used throughout this repo, open a new terminal after `setup` and run `agents-cli --version`; if it is still not found, run `uv tool install --python 3.13 google-agents-cli` (check with `agents-cli info`). **Python pin:** the harness and generated agents ship a `.python-version` (3.13) and `requires-python <3.14`, so `uv sync` / `agents-cli install` use 3.13 instead of the newest installed Python.
+`uvx` runs the CLI without putting `agents-cli` on your PATH. To get the bare `agents-cli` command used throughout this repo, open a new terminal after `setup` and run `agents-cli --version`; if it is still not found, run `uv tool install --python 3.13 google-agents-cli` (check with `agents-cli info`). **Python pin:** this repo and generated agents ship a `.python-version` (3.13) and `requires-python <3.14`, so `uv sync` / `agents-cli install` use 3.13 instead of the newest installed Python.
 
 **Windows note:** pin Python to 3.13 as above (3.12 also works). With a very new Python (e.g. 3.15) uv may have no prebuilt PyYAML wheel, tries to compile it, and fails with "Microsoft Visual C++ 14.0 or greater is required".
 
