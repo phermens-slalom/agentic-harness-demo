@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from ..control_plane import residency
+from ...control_plane import residency
 
 SLUG = re.compile(r"^[a-z][a-z0-9-]{2,40}$")
 HOST = re.compile(r"^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$")

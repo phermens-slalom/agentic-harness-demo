@@ -1,8 +1,8 @@
 import unittest
 
-from harness.bootstrap import terraform_plan
+from harness.factory.bootstrap import terraform_plan
 
-from tests.app.harness.bootstrap.helpers import SPEC
+from tests.app.harness.factory.bootstrap.helpers import SPEC
 
 
 class TerraformPlanTests(unittest.TestCase):

@@ -4,8 +4,8 @@ import sys
 
 import pytest
 import yaml
-from harness.bootstrap import template
-from harness.bootstrap.spec import AgentSpec
+from harness.factory.bootstrap import template
+from harness.factory.bootstrap.spec import AgentSpec
 
 from tests.helpers import ROOT
 

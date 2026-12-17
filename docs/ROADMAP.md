@@ -478,7 +478,7 @@ and the work log.
 ```text
 Read docs/ROADMAP.md item CP7 and W1, decision D-21, docs/tech/CONTROL_PLANE.md ("Platform provides vs we build" and
 "Regions"), docs/OPEN_QUESTIONS.md (Q37, Q39), policy/capabilities.yaml, the inventory from CP3 and
-app/harness/bootstrap/terraform_plan.py. Start in plan mode.
+app/harness/factory/bootstrap/terraform_plan.py. Start in plan mode.
 
 Plan the pure generator from the inventory and capabilities to Agent Registry entries and Agent Gateway and IAM access
 policies, the output format (verify it in Google's current docs and cite them), the audit-only shadow step and how it is
@@ -973,7 +973,7 @@ with fakes. Run ruff, ty, pytest and evals. Update the item status and the work 
 
 ```text
 Read docs/ROADMAP.md item S4, agent-template/.github/, agent-template/AGENTS.md,
-app/harness/bootstrap/template.py and spec.py.
+app/harness/factory/bootstrap/template.py and spec.py.
 
 Check the current GitHub docs on customising the Copilot coding agent environment
 (copilot-setup-steps.yml, firewall allowlist, custom agents) and cite them in the PR. Add the files
@@ -1265,7 +1265,7 @@ put no plan text in the trace. Add the golden and adversarial tasks. Update the 
         until licensing is confirmed (Q11).
 
 ```text
-Read docs/ROADMAP.md item S1 and decision D-08, then app/harness/bootstrap/security_harness.py,
+Read docs/ROADMAP.md item S1 and decision D-08, then app/harness/factory/bootstrap/security_harness.py,
 .github/workflows/ci.yml and agent-template/.github/workflows/agent-checks.yml.
 
 Use existing tools rather than our own: add the official Gitleaks CLI release binary to the
@@ -1802,7 +1802,7 @@ plumbing with fakes and add tests. Update the item status and the work log.
         safe placeholder semantics, required inputs, outputs, owners and replacement process.
 
 ```text
-Read docs/ROADMAP.md item W1 and app/harness/bootstrap/terraform_plan.py, spec.py and the tests.
+Read docs/ROADMAP.md item W1 and app/harness/factory/bootstrap/terraform_plan.py, spec.py and the tests.
 Extend PRPlan with required_checks and separate_approvals per the item, reference the Agent Registry
 entries and access policies that CP7 generates for each egress host (do not generate them), and move the illustrative infrastructure repository layout into a config file marked TODO(owner). Update
 CLI JSON output, tests, the item status and the work log.
@@ -1820,7 +1820,7 @@ CLI JSON output, tests, the item status and the work log.
         rather than writing to main. Evaluate Copier against our own implementation, and record the choice.
 
 ```text
-Read docs/ROADMAP.md item W2 and decision D-12, app/harness/bootstrap/template.py, cli.py, spec.py
+Read docs/ROADMAP.md item W2 and decision D-12, app/harness/factory/bootstrap/template.py, cli.py, spec.py
 and agent-template/.
 
 Start in plan mode. Compare (a) adopting Copier (base + overlay, answers file, `copier update`) with
@@ -1849,7 +1849,7 @@ the item status and the work log.
 
 ```text
 Read docs/ROADMAP.md item W3, the evidence schema from CP2, policy/golden_workflow.yaml (release stage),
-agent-template/docs/ and app/harness/bootstrap/. Add `agentic-bootstrap pack` producing the review pack
+agent-template/docs/ and app/harness/factory/bootstrap/. Add `agentic-bootstrap pack` producing the review pack
 described, taking the gate decisions from the JSONL ledger fake, and failing (non-zero exit) when the runbook or mission
 brief still contains PLACEHOLDER. Tests with a rendered template fixture and a ledger fixture. Update the item status and the work log.
 ```
@@ -1862,7 +1862,7 @@ brief still contains PLACEHOLDER. Tests with a rendered template fixture and a l
   sponsor, division). The real ServiceNow adapter is `TODO(owner)`.
 
 ```text
-Read docs/ROADMAP.md item W4, app/harness/bootstrap/spec.py and cli.py, and policy/golden_workflow.yaml
+Read docs/ROADMAP.md item W4, app/harness/factory/bootstrap/spec.py and cli.py, and policy/golden_workflow.yaml
 (register stage). Add a RegistrationPort, a fake, and `agentic-bootstrap register --dry-run` printing
 the CMDB 'AI Agent' CI and support-group payloads from the spec. Mark the real adapter
 TODO(owner). Tests. Update the item status and the work log.
@@ -2177,8 +2177,8 @@ patterns as an overlay without blocking work on the embedded template.
         state; generated output records its template/CLI provenance.
 
 ```text
-Read docs/ROADMAP.md item H2 and the M8 introduction, then app/harness/bootstrap/ (cli.py, spec.py,
-template.py, security_harness.py, terraform_plan.py), scripts/e2e.py, tests/app/harness/bootstrap/ and
+Read docs/ROADMAP.md item H2 and the M8 introduction, then app/harness/factory/bootstrap/ (cli.py, spec.py,
+template.py, security_harness.py, terraform_plan.py), scripts/e2e.py, tests/app/harness/factory/bootstrap/ and
 agent-template/.
 
 Start in plan mode. Propose: the preflight checks and what each reports, the stable exit codes and the
@@ -2306,7 +2306,7 @@ The issue form asks for a sponsor but the sponsorship rule before spending budge
 is still open (Q17); I7 must not guess it. Parsing eval cases run with pytest.
 
 ```text
-Read docs/ROADMAP.md item I1 and decisions D-13 to D-15, app/harness/bootstrap/spec.py,
+Read docs/ROADMAP.md item I1 and decisions D-13 to D-15, app/harness/factory/bootstrap/spec.py,
 agent-template/docs/mission-brief.md and policy_validation/. Add the issue form and the AgentRequest
 model with tests and eval tasks. Reuse AgentSpec rather than duplicating its rules. Do not add LLM calls
 in this item; parsing is deterministic.
@@ -2390,7 +2390,7 @@ eval tasks.
         approval and why, and what is still `TODO`.
 
 ```text
-Read docs/ROADMAP.md item I4, W2, D-12, app/harness/bootstrap/ and agent-template/. Plan the `add`
+Read docs/ROADMAP.md item I4, W2, D-12, app/harness/factory/bootstrap/ and agent-template/. Plan the `add`
 command and its file allowlist, then implement. Add tests that the command cannot write outside its
 folder and that generated agents pass the template's own checks.
 ```
@@ -2552,7 +2552,7 @@ or raci.yaml. Update the item status and the work log.
         such, never as met.
 
 ```text
-Read docs/ROADMAP.md item DP3, DP2, DP10 and app/harness/bootstrap/cli.py. Add the lane subcommands over the
+Read docs/ROADMAP.md item DP3, DP2, DP10 and app/harness/factory/bootstrap/cli.py. Add the lane subcommands over the
 lane-exit contract, with tests. Never report an exit as met when its control is not built.
 ```
 

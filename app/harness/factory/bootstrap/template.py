@@ -7,7 +7,7 @@ from pathlib import Path
 from . import security_harness
 from .spec import AgentSpec
 
-TEMPLATE_DIR = Path(__file__).resolve().parents[3] / "agent-template"
+TEMPLATE_DIR = Path(__file__).resolve().parents[4] / "agent-template"
 # Python package hosts. GitHub's recommended firewall allowlist already includes them; they only
 # matter if that allowlist is disabled. TODO(Security): replace with the internal package mirror.
 PACKAGE_HOSTS = ("pypi.org", "files.pythonhosted.org")

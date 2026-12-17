@@ -1,7 +1,7 @@
 import unittest
 from dataclasses import replace
 
-from tests.app.harness.bootstrap.helpers import SPEC
+from tests.app.harness.factory.bootstrap.helpers import SPEC
 
 
 class SpecTests(unittest.TestCase):

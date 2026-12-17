@@ -2,7 +2,7 @@ from unittest.mock import Mock
 
 import pytest
 import yaml
-from harness.bootstrap.agent_request import AgentRequest, parse_request
+from harness.factory.bootstrap.agent_request import AgentRequest, parse_request
 from hypothesis import given
 from hypothesis import strategies as st
 from pydantic import ValidationError

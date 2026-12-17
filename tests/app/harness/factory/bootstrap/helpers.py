@@ -1,4 +1,4 @@
-from harness.bootstrap.spec import AgentSpec
+from harness.factory.bootstrap.spec import AgentSpec
 
 SPEC = AgentSpec(
     name="claims-triage",

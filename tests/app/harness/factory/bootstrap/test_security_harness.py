@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from harness.bootstrap import security_harness
+from harness.factory.bootstrap import security_harness
 
 
 class SecurityHarnessTests(unittest.TestCase):

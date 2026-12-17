@@ -73,7 +73,7 @@ shared data types (`models.py`, `ports.py`) are the contract. These ports are **
 | `app/harness/control_plane/scorers.py`, `evals/scorers/` | Control plane | Advisory only, off the decision path (D-19) |
 | `app/harness/control_plane/nodes/input_guard.py` | Control plane | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
 | `app/harness/models.py`, `app/harness/ports.py` | Contract | Shared types and ports |
-| `app/harness/workflow.py`, `app/harness/factory/repo_context.py`, `app/harness/factory/adapters/`, `app/harness/bootstrap/`, `app/harness/automations.py`, `agent-template/` | Reference implementation | Automations stay the one way Reconcile raises work (D-18) |
+| `app/harness/workflow.py`, `app/harness/factory/repo_context.py`, `app/harness/factory/adapters/`, `app/harness/factory/bootstrap/`, `app/harness/automations.py`, `agent-template/` | Reference implementation | Automations stay the one way Reconcile raises work (D-18) |
 | `evals/`, `tests/` | Control plane and reference implementation | They prove both behave |
 
 **What moves in CP1 (proposed, P0).** The package split: the control plane and the reference implementation become

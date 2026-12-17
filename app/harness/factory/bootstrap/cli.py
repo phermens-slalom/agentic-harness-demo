@@ -9,7 +9,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from .. import automations
+from ... import automations
 from . import security_harness, template, terraform_plan
 from .spec import AgentSpec
 
@@ -44,8 +44,8 @@ def _automations(args: argparse.Namespace) -> int:
             print("automations: the payload must be a JSON object", file=sys.stderr)
             return 2
         try:
-            from ..control_plane.nodes.input_guard import InputGuard
-            from ..factory.adapters.sunglasses_scanner import SunglassesScanner
+            from ...control_plane.nodes.input_guard import InputGuard
+            from ..adapters.sunglasses_scanner import SunglassesScanner
 
             guard = InputGuard.load(SunglassesScanner())
         except ImportError:

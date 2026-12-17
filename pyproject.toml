@@ -24,7 +24,7 @@ lint = ["ruff>=0.6", "codespell>=2.3", "ty>=0.0.1"]          # `agents-cli lint`
 dev = ["sunglasses==0.6.20", "pytest>=8", "hypothesis>=6.120", "ruff>=0.6", "codespell>=2.3", "ty>=0.0.1"]
 
 [project.scripts]
-agentic-bootstrap = "harness.bootstrap.cli:main"
+agentic-bootstrap = "harness.factory.bootstrap.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["app"]

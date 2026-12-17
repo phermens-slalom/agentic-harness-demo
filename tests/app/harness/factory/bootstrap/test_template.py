@@ -7,9 +7,9 @@ from dataclasses import replace
 from pathlib import Path
 
 import yaml
-from harness.bootstrap import security_harness, template
+from harness.factory.bootstrap import security_harness, template
 
-from tests.app.harness.bootstrap.helpers import SPEC
+from tests.app.harness.factory.bootstrap.helpers import SPEC
 from tests.helpers import ROOT
 
 
@@ -86,7 +86,7 @@ class TemplateTests(unittest.TestCase):
                 [
                     sys.executable,
                     "-m",
-                    "harness.bootstrap.cli",
+                    "harness.factory.bootstrap.cli",
                     "new",
                     str(project / "spec.yaml.example"),
                     str(dest),
