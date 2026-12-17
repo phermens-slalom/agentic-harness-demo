@@ -290,6 +290,10 @@ resource "google_vertex_ai_reasoning_engine" "agent" {
     google_project_service.enabled,
     google_project_iam_member.agent_model_user,
     google_project_iam_member.runtime_service_agent_image_reader,
+    # Record before running: entries logged before the sink exists are not backfilled into the regional bucket
+    # that CP6 reads, so the engine waits for the Data Access config and the sink (which waits for the bucket).
+    google_project_iam_audit_config.agent_platform,
+    google_logging_project_sink.audit,
   ]
 }
 

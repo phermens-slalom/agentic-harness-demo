@@ -199,6 +199,19 @@ class TestPinsAndResourceTypes(unittest.TestCase):
             assert block is not None
             self.assertRegex(block.group(1), r"default\s*=\s*false")
 
+    def test_engine_waits_for_the_audit_config_and_the_regional_sink(self) -> None:
+        main = code("main.tf")
+        engine = main[
+            main.index('resource "google_vertex_ai_reasoning_engine"') : main.index(
+                'resource "google_network_services_agent_gateway" "egress"'
+            )
+        ]
+        for dependency in (
+            "google_project_iam_audit_config.agent_platform",
+            "google_logging_project_sink.audit",
+        ):
+            self.assertIn(dependency, engine)
+
     def test_audit_logs_cover_data_access_and_prompt_logging_stays_off(self) -> None:
         main = (DEMO / "main.tf").read_text(encoding="utf-8")
         for log_type in ("ADMIN_READ", "DATA_READ", "DATA_WRITE"):

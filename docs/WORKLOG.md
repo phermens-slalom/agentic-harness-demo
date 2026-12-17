@@ -32,6 +32,8 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   integer total is treated as invalid; the engine has two preconditions, so it is not created without a gateway or a
   recorded decision on egress, and a recorded decision on the global log buckets. Not fixed, only recorded: the
   service agent's existence in a new project, and the global log buckets themselves, which the provider cannot move.
+  Fourth round: the engine now depends on the audit config and the regional sink, so no entry is logged before they exist
+  (earlier entries are not backfilled into the bucket CP6 reads).
 - **Learned:** Terraform 1.17.3 and the google, google-beta and archive providers were fetched from
   `releases.hashicorp.com` (checksums and HashiCorp's signature verified) because the registry is not reachable
   here. `terraform validate` caught a real error (a project name cannot contain brackets). The provider schema
