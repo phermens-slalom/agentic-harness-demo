@@ -118,10 +118,8 @@ def violations(files: Iterable[Path], src_root: Path, rules: list[tuple[str, str
                 if _hits(target, prefix) and len(target) >= len(worst.get(line, ("", ""))[0]):
                     worst[line] = (target, advice)
                     break
-        out += [
-            f"{path.relative_to(src_root)}:{n} imports `t`. {a}".replace("`t`", f"`{t}`")
-            for n, (t, a) in worst.items()
-        ]
+        rel = path.relative_to(src_root)
+        out += [f"{rel}:{n} imports `{t}`. {a}" for n, (t, a) in worst.items()]
     return sorted(out)
 
 
