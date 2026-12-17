@@ -5,8 +5,8 @@ from harness.adapters.adk_agents import (
     PlanOut,
     ReviewOut,
     TriageOut,
-    ask_structured,
 )
+from harness.control_plane.model_calls import ask_structured
 from harness.models import (
     AgentOutputError,
 )

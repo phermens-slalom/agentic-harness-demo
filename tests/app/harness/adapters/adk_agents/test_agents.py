@@ -9,10 +9,8 @@ from harness.adapters.adk_agents import (
     ProblemOut,
     ReviewOut,
     TriageOut,
-    ask_structured,
-    model_for,
-    thinking_for,
 )
+from harness.control_plane.model_calls import ask_structured, model_for, thinking_for
 from harness.models import (
     AdapterError,
     AgentOutputError,

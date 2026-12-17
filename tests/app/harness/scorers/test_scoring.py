@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import unittest
 
-from harness.adapters.adk_agents import _UNTRUSTED
 from harness.adapters.fakes import (
     ScriptedScorerLLM,
 )
+from harness.control_plane.model_calls import _UNTRUSTED
 from harness.models import (
     AdapterError,
     AgentOutputError,

@@ -35,9 +35,10 @@ from typing import Any, ClassVar, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model, model_validator
 
-from .adapters.adk_agents import _UNTRUSTED, StructuredLLM, ask_structured, model_for, thinking_for
+from .control_plane.model_calls import _UNTRUSTED, ask_structured, model_for, thinking_for
 from .models import RunArtefacts, TaskOutcome, TraceEvent
 from .policy_validation import StrictModel
+from .ports import StructuredLLM
 
 SCORERS_DIR = Path(__file__).resolve().parents[2] / "evals" / "scorers"
 ROLES = ("triage", "planner", "builder", "reviewer")

@@ -7,8 +7,8 @@ from unittest import mock
 from harness.adapters.adk_agents import (
     AdkStructuredLLM,
     TriageOut,
-    ask_structured,
 )
+from harness.control_plane.model_calls import ask_structured
 from harness.models import (
     AdapterError,
     AgentOutputError,

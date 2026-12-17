@@ -6,9 +6,19 @@ orchestration."""
 
 from __future__ import annotations
 
-from typing import Protocol
+from typing import Protocol, TypeVar
+
+from pydantic import BaseModel
 
 from .models import BuildResult, Issue, Plan, PRSnapshot, ReviewResult, ScanVerdict, TriageResult
+
+T = TypeVar("T", bound=BaseModel)
+
+
+class StructuredLLM(Protocol):
+    """One structured model call. Raises pydantic.ValidationError when the reply does not match."""
+
+    async def ask(self, role: str, model: str, instruction: str, prompt: str, schema: type[T]) -> T: ...
 
 
 class Triager(Protocol):
