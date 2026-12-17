@@ -24,8 +24,8 @@ from .control_plane.nodes import merge_gate
 from .control_plane.nodes.input_guard import InputGuard
 from .control_plane.policy import RiskPolicy, Routing
 from .control_plane.residency import ResidencyError
+from .factory.repo_context import build_repo_context
 from .models import AdapterError, AgentProblem, Decision, Issue, RunArtefacts, TaskOutcome, TraceEvent
-from .nodes.repo_context import build_repo_context
 from .ports import Builder, GitHubPort, HumanGate, Planner, Reviewer, Triager
 
 
