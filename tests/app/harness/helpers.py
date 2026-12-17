@@ -46,13 +46,33 @@ def module_name(path: Path, src_root: Path) -> str:
     return ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
 
 
+def _loader_names(tree: ast.AST) -> set[str]:
+    """Names a call can load a module by: `import_module`, `__import__`, and any alias of them."""
+    names = {"import_module", "__import__"}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module == "importlib":
+            names |= {a.asname for a in node.names if a.name in names and a.asname}
+    return names
+
+
+def _resolve(target: str, package: list[str]) -> str:
+    """A relative dynamic import such as `"...factory.workflow"` is resolved against the file's package."""
+    dots = len(target) - len(target.lstrip("."))
+    if not dots:
+        return target
+    base = package[: len(package) - (dots - 1)]
+    return ".".join([*base, target.lstrip(".")]).rstrip(".")
+
+
 def imports_of(path: Path, src_root: Path) -> list[tuple[int, str]]:
     """Every (line, dotted target) the file imports. For `from a import b` both `a` and `a.b` are targets, since
     `b` may be a module. Relative imports are resolved against the file's own package."""
     name = module_name(path, src_root)
     package = name.split(".") if path.name == "__init__.py" else name.split(".")[:-1]
     found: list[tuple[int, str]] = []
-    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"), filename=str(path))):
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    loaders = _loader_names(tree)
+    for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             found += [(node.lineno, a.name) for a in node.names]
         elif isinstance(node, ast.ImportFrom):
@@ -63,8 +83,9 @@ def imports_of(path: Path, src_root: Path) -> list[tuple[int, str]]:
         elif isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Constant):
             func = node.func
             called = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
-            if called in ("import_module", "__import__") and isinstance(node.args[0].value, str):
-                found.append((node.lineno, node.args[0].value))
+            value = node.args[0].value
+            if called in loaders and isinstance(value, str):
+                found.append((node.lineno, _resolve(value, package)))
     return found
 
 
@@ -120,7 +141,7 @@ def violations(files: Iterable[Path], src_root: Path, rules: list[tuple[str, str
                 if _hits(target, prefix) and len(target) >= len(worst.get(line, ("", ""))[0]):
                     worst[line] = (target, advice)
                     break
-        rel = path.relative_to(src_root)
+        rel = path.relative_to(src_root).as_posix()
         out += [f"{rel}:{n} imports `{t}`. {a}" for n, (t, a) in worst.items()]
     return sorted(out)
 
@@ -179,6 +200,10 @@ FIXTURES = {
     "control_plane/nodes/bad_sdk.py": "from google import genai\n",
     "control_plane/nodes/bad_dynamic.py": 'import importlib\nimportlib.import_module("google.adk")\n',
     "control_plane/nodes/bad_lazy.py": "def f():\n    import anthropic\n    return anthropic\n",
+    "control_plane/nodes/bad_lazy_relative.py": (
+        'def f():\n    import importlib\n    return importlib.import_module("...factory.workflow", __package__)\n'
+    ),
+    "control_plane/nodes/bad_alias.py": 'from importlib import import_module as load\nload("google.adk")\n',
     "control_plane/nodes/merge_gate.py": "from ..helper import bad\n",
     "factory/__init__.py": "",
     "factory/workflow.py": "Flow = 1\n",

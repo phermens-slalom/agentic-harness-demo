@@ -53,6 +53,7 @@ class FixturesProveTheChecksCanFail(unittest.TestCase):
                 "fx/control_plane/helper.py",
                 "fx/control_plane/nodes/bad_absolute.py",
                 "fx/control_plane/nodes/bad_relative.py",
+                "fx/control_plane/nodes/bad_lazy_relative.py",
             },
         )
         by_file = {m.split(":")[0]: m for m in found}

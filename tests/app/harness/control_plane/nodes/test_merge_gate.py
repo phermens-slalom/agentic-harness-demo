@@ -15,7 +15,7 @@ from tests.app.harness.helpers import (
 )
 
 NODES = SRC / "harness" / "control_plane" / "nodes"
-BANNED = ["harness.factory", "google", "anthropic", "openai", "vertexai", "litellm"]
+BANNED = [prefix for prefix, _ in node_rule("harness")]  # one list for the static and the runtime check
 
 
 class NodesStayDeterministic(unittest.TestCase):
@@ -26,8 +26,11 @@ class NodesStayDeterministic(unittest.TestCase):
         self.assertEqual(violations(files, SRC, node_rule("harness")), [])
 
     def test_importing_the_merge_gate_in_a_fresh_interpreter_loads_no_adapter_or_sdk(self):
-        offenders = fresh_import_offenders(["harness.control_plane.nodes.merge_gate"], BANNED)
-        self.assertEqual(chain_messages("harness.control_plane.nodes.merge_gate", offenders), [])
+        nodes = sorted(f.stem for f in python_files(NODES) if f.name != "__init__.py")
+        self.assertIn("merge_gate", nodes)
+        modules = [f"harness.control_plane.nodes.{n}" for n in nodes]
+        offenders = fresh_import_offenders(modules, BANNED)
+        self.assertEqual(chain_messages("harness.control_plane.nodes.*", offenders), [])
 
 
 class FixturesProveTheChecksCanFail(unittest.TestCase):
@@ -50,6 +53,8 @@ class FixturesProveTheChecksCanFail(unittest.TestCase):
                 "fx/control_plane/nodes/bad_sdk.py",
                 "fx/control_plane/nodes/bad_dynamic.py",
                 "fx/control_plane/nodes/bad_lazy.py",
+                "fx/control_plane/nodes/bad_lazy_relative.py",
+                "fx/control_plane/nodes/bad_alias.py",
             },
         )
 
@@ -61,10 +66,15 @@ class FixturesProveTheChecksCanFail(unittest.TestCase):
             ("bad_sdk", "google.genai"),
             ("bad_dynamic", "google.adk"),
             ("bad_lazy", "anthropic"),
+            ("bad_alias", "google.adk"),
         ):
             msg = self.found[f"fx/control_plane/nodes/{name}.py"]
             self.assertIn(f"imports `{target}`", msg)
             self.assertIn("a model SDK. A node never calls a model", msg)
+        relative = self.found["fx/control_plane/nodes/bad_lazy_relative.py"]
+        self.assertIn(
+            "imports `fx.factory.workflow`", relative
+        )  # the relative call is resolved, not recorded as-is
         self.assertNotIn("good.py", " ".join(self.found))
 
     def test_a_chain_of_imports_that_reaches_an_adapter_is_caught_at_runtime(self):
