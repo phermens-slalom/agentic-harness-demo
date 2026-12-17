@@ -212,6 +212,15 @@ class TestPinsAndResourceTypes(unittest.TestCase):
         ):
             self.assertIn(dependency, engine)
 
+    def test_data_access_logs_cannot_be_switched_off(self) -> None:
+        self.assertNotIn("enable_data_access_logs", "".join(all_tf().values()))
+        main = code("main.tf")
+        audit = re.search(
+            r'resource "google_project_iam_audit_config" "agent_platform" \{(.*?)\n\}', main, re.DOTALL
+        )
+        assert audit is not None
+        self.assertNotIn("count", audit.group(1))
+
     def test_audit_logs_cover_data_access_and_prompt_logging_stays_off(self) -> None:
         main = (DEMO / "main.tf").read_text(encoding="utf-8")
         for log_type in ("ADMIN_READ", "DATA_READ", "DATA_WRITE"):

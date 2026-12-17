@@ -70,12 +70,6 @@ variable "accept_global_default_log_buckets" {
   # residency. This module cannot move those buckets (see the note by the audit sink in main.tf).
 }
 
-variable "enable_data_access_logs" {
-  description = "Turn on Data Access audit logs for the Agent Platform service (aiplatform.googleapis.com)."
-  type        = bool
-  default     = true
-}
-
 variable "audit_log_retention_days" {
   description = "Retention for the regional audit log bucket."
   type        = number

@@ -150,12 +150,12 @@ resource "google_project_iam_member" "agent_identity_model_user" {
 # TODO(security): full prompt and response logging stays OFF. Nothing here turns on request-response
 # logging or any Gemini Enterprise logging setting. Enabling it is a security decision, not a demo default.
 #
+# There is deliberately no switch to turn this off: CP6 needs these records, and the engine depends on this resource.
+#
 # TODO(platform_team): other services with Data Access logs worth enabling (agentregistry, iap,
 # networkservices) were not confirmed in Google's audit-logging page, so they are not enabled here.
 
 resource "google_project_iam_audit_config" "agent_platform" {
-  count = var.enable_data_access_logs ? 1 : 0
-
   project = google_project.demo.project_id
   service = "aiplatform.googleapis.com"
 

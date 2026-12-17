@@ -36,6 +36,7 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   (earlier entries are not backfilled into the bucket CP6 reads).
   Fifth round: the demo server accepts only a bundled document's file name and builds the model prompt itself, so a
   pasted real document cannot reach the model (CP0 and the egress exception are for synthetic documents only).
+  Sixth round: the `enable_data_access_logs` switch is removed, so the engine cannot run without Data Access audit logs.
 - **Learned:** Terraform 1.17.3 and the google, google-beta and archive providers were fetched from
   `releases.hashicorp.com` (checksums and HashiCorp's signature verified) because the registry is not reachable
   here. `terraform validate` caught a real error (a project name cannot contain brackets). The provider schema
