@@ -21,7 +21,11 @@ class GlossaryTests(unittest.TestCase):
                     terms.append(first)
         self.assertGreater(len(terms), 100)
         missing = [t for t in terms if t not in text]
-        self.assertEqual(missing, [], "terms in docs/GLOSSARY.md missing from site/glossary.html")
+        self.assertEqual(
+            missing,
+            [],
+            "terms in docs/GLOSSARY.md missing from site/glossary.html. Fix: add each term to site/glossary.html in its alphabetical place",
+        )
 
     def test_glossary_tables_are_alphabetical(self) -> None:
         """Every glossary table is sorted by its first column, in the docs and on the site (see AGENTS.md)."""
@@ -46,4 +50,8 @@ class GlossaryTests(unittest.TestCase):
         self.assertGreaterEqual(len(tables), 14)
         for name, cells in tables:
             keys = [sort_key(c) for c in cells]
-            self.assertEqual(keys, sorted(keys), f"{name}: a table is not alphabetical; first column {cells}")
+            self.assertEqual(
+                keys,
+                sorted(keys),
+                f"{name}: a table is not alphabetical; first column {cells}. Fix: move the new row to its sorted place in this table, in both docs/GLOSSARY.md and site/glossary.html",
+            )

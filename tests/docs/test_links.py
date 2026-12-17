@@ -65,9 +65,13 @@ class DocLinkTests(unittest.TestCase):
                 path = (doc.parent / target).resolve() if target else doc
                 where = f"{doc.relative_to(ROOT)} -> {target}{anchor}"
                 if not path.exists():
-                    problems.append(f"{where}: file not found")
+                    problems.append(
+                        f"{where}: file not found. Fix the link target, or restore the file; if a file moved, update every link to it"
+                    )
                 elif anchor and path.suffix == ".md" and anchor[1:] not in _anchors(path):
-                    problems.append(f"{where}: no such heading")
+                    problems.append(
+                        f"{where}: no such heading. Fix the anchor to match the heading's GitHub slug (lowercase, hyphens), or restore the heading"
+                    )
         self.assertEqual(problems, [], "\n".join(problems))
 
     def test_slug_matches_github_for_common_headings(self) -> None:
