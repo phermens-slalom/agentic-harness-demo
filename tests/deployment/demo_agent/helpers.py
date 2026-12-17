@@ -17,7 +17,7 @@ DEMO_AGENT = ROOT / "deployment" / "demo_agent"
 def load(name: str) -> ModuleType:
     spec = importlib.util.spec_from_file_location(f"demo_agent_{name}", DEMO_AGENT / f"{name}.py")
     assert spec is not None and spec.loader is not None
-    if name == "tools":
+    if name in ("tools", "server"):
         load("processing")  # tools.py imports it by its flat name, as in the container
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module  # dataclasses look the module up here

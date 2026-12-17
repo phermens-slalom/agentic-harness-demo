@@ -10,27 +10,57 @@ from tests.deployment.demo_agent.helpers import load
 server = load("server")
 
 
-def fake_run(message: str) -> str:
-    return f"echo:{len(message)}"
+DOC = "invoice_0001.txt"
+
+
+def fake_run(prompt: str) -> str:
+    return f"prompt:{prompt}"
 
 
 class TestHandle(unittest.TestCase):
     def test_query_returns_one_output_chunk(self) -> None:
-        body = {"class_method": "query", "input": {"message": "hello"}}
-        self.assertEqual(server.handle(server.UNARY_PATH, body, fake_run), [{"output": "echo:5"}])
+        body = {"class_method": "query", "input": {"message": DOC}}
+        expected = [{"output": f"prompt:Process the bundled document {DOC}."}]
+        self.assertEqual(server.handle(server.UNARY_PATH, body, fake_run), expected)
 
     def test_each_path_accepts_only_its_own_method(self) -> None:
-        stream = {"class_method": "stream_query", "input": {"message": "x"}}
-        unary = {"class_method": "query", "input": {"message": "x"}}
+        stream = {"class_method": "stream_query", "input": {"message": DOC}}
+        unary = {"class_method": "query", "input": {"message": DOC}}
         with self.assertRaises(server.BadRequest):
             server.handle(server.UNARY_PATH, stream, fake_run)
         with self.assertRaises(server.BadRequest):
             server.handle(server.STREAM_PATH, unary, fake_run)
 
-    def test_message_must_be_a_non_empty_string(self) -> None:
-        for payload in ({}, {"message": ""}, {"message": "  "}, {"message": 3}):
+    def test_only_a_bundled_document_name_is_accepted(self) -> None:
+        for payload in (
+            {},
+            {"message": ""},
+            {"message": "  "},
+            {"message": 3},
+            {"message": "../processing.py"},
+        ):
             with self.subTest(payload=payload), self.assertRaises(server.BadRequest):
                 server.handle(server.UNARY_PATH, {"class_method": "query", "input": payload}, fake_run)
+
+    def test_pasted_document_text_never_reaches_the_model_or_the_error(self) -> None:
+        pasted = "Document type: Invoice\nReference: REAL-123\nCounterparty: A Real Person Pty Ltd"
+        sent: list[str] = []
+
+        def spy(prompt: str) -> str:
+            sent.append(prompt)
+            return "x"
+
+        body = {"class_method": "query", "input": {"message": pasted}}
+        with self.assertRaises(server.BadRequest) as ctx:
+            server.handle(server.UNARY_PATH, body, spy)
+        self.assertEqual(sent, [])
+        self.assertNotIn("REAL-123", str(ctx.exception))
+
+    def test_the_prompt_is_built_by_the_server_not_the_caller(self) -> None:
+        sent: list[str] = []
+        body = {"class_method": "query", "input": {"message": f"  {DOC}  "}}
+        server.handle(server.UNARY_PATH, body, lambda p: sent.append(p) or "x")
+        self.assertEqual(sent, [f"Process the bundled document {DOC}."])
 
     def test_wrongly_typed_envelope_fields_are_bad_requests_not_errors(self) -> None:
         for body in (
@@ -70,13 +100,19 @@ class TestHttp(unittest.TestCase):
             self.assertEqual(response.status, 200)
 
     def test_unary_round_trip(self) -> None:
-        body = json.dumps({"class_method": "query", "input": {"message": "abc"}}).encode()
-        self.assertEqual(self.post(server.UNARY_PATH, body), (200, '{"output": "echo:3"}'))
+        body = json.dumps({"class_method": "query", "input": {"message": DOC}}).encode()
+        self.assertEqual(
+            self.post(server.UNARY_PATH, body),
+            (200, json.dumps({"output": f"prompt:Process the bundled document {DOC}."})),
+        )
 
     def test_stream_is_newline_delimited_json(self) -> None:
-        body = json.dumps({"class_method": "stream_query", "input": {"message": "abc"}}).encode()
+        body = json.dumps({"class_method": "stream_query", "input": {"message": DOC}}).encode()
         status, text = self.post(server.STREAM_PATH, body)
-        self.assertEqual((status, text), (200, '{"output": "echo:3"}\n'))
+        self.assertEqual(
+            (status, text),
+            (200, json.dumps({"output": f"prompt:Process the bundled document {DOC}."}) + "\n"),
+        )
 
     def test_bad_requests_get_400(self) -> None:
         big = json.dumps({"class_method": "query", "input": {"message": "x" * 30_000}}).encode()
@@ -87,8 +123,8 @@ class TestHttp(unittest.TestCase):
     def test_runtime_failure_is_a_500_and_neither_response_nor_log_holds_the_message(self) -> None:
         secret = "SECRET-DOCUMENT-TEXT"
 
-        def failing(message: str) -> str:
-            raise ValueError(message)  # a ValueError from the agent must not become a 400
+        def failing(prompt: str) -> str:
+            raise ValueError(f"{secret} {prompt}")  # a ValueError from the agent must not become a 400
 
         handler = type("FailingHandler", (server.Handler,), {"run": staticmethod(failing)})
         httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -96,7 +132,7 @@ class TestHttp(unittest.TestCase):
         try:
             request = urllib.request.Request(
                 f"http://127.0.0.1:{httpd.server_address[1]}{server.UNARY_PATH}",
-                data=json.dumps({"class_method": "query", "input": {"message": secret}}).encode(),
+                data=json.dumps({"class_method": "query", "input": {"message": DOC}}).encode(),
                 method="POST",
             )
             with (

@@ -19,6 +19,8 @@ from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
+import processing
+
 MAX_BODY_BYTES = 20_000
 UNARY_PATH = "/api/reasoning_engine"
 STREAM_PATH = "/api/stream_reasoning_engine"
@@ -34,7 +36,7 @@ class BadRequest(ValueError):
 
 def handle(path: str, body: dict[str, Any], run: Callable[[str], str]) -> list[dict[str, Any]]:
     """Return the output chunks for one request. One chunk for `query`, and for `stream_query` too (the
-    demo agent does not stream tokens)."""
+    demo agent does not stream tokens). `input.message` must be a bundled document's file name."""
     method = body.get("class_method")
     allowed = UNARY_METHODS if path == UNARY_PATH else STREAM_METHODS
     if not isinstance(method, str) or method not in allowed:
@@ -42,10 +44,16 @@ def handle(path: str, body: dict[str, Any], run: Callable[[str], str]) -> list[d
     payload = body.get("input")
     if not isinstance(payload, dict):
         raise BadRequest("input must be a JSON object")
-    message = payload.get("message")
-    if not isinstance(message, str) or not message.strip():
-        raise BadRequest("input.message must be a non-empty string")
-    return [{"output": run(message)}]
+    name = payload.get("message")
+    # The only thing a caller can choose is WHICH bundled synthetic document to process. Free text is never
+    # passed on, so a real document pasted into a request cannot reach the model, and the rejection does not
+    # echo what was sent. The prompt is built here, not by the caller.
+    if not isinstance(name, str) or name.strip() not in processing.list_documents():
+        raise BadRequest(
+            "input.message must be the file name of a bundled document: "
+            + ", ".join(processing.list_documents())
+        )
+    return [{"output": run(f"Process the bundled document {name.strip()}.")}]
 
 
 def run_agent(message: str) -> str:

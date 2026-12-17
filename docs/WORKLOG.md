@@ -34,6 +34,8 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   service agent's existence in a new project, and the global log buckets themselves, which the provider cannot move.
   Fourth round: the engine now depends on the audit config and the regional sink, so no entry is logged before they exist
   (earlier entries are not backfilled into the bucket CP6 reads).
+  Fifth round: the demo server accepts only a bundled document's file name and builds the model prompt itself, so a
+  pasted real document cannot reach the model (CP0 and the egress exception are for synthetic documents only).
 - **Learned:** Terraform 1.17.3 and the google, google-beta and archive providers were fetched from
   `releases.hashicorp.com` (checksums and HashiCorp's signature verified) because the registry is not reachable
   here. `terraform validate` caught a real error (a project name cannot contain brackets). The provider schema

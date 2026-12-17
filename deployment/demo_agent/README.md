@@ -13,6 +13,9 @@ synthetic document, extracts fields and recommends a review queue. It sends, app
 | `Dockerfile`, `requirements.txt` | What Agent Runtime builds. |
 | `documents/` | Four synthetic documents. Every name, number and date is made up. |
 
+The server accepts only the file name of a bundled document as `input.message` and builds the model prompt itself, so free
+text, such as a pasted real document, is rejected and never reaches the model.
+
 Routing is a demo rule: a complete document goes to `standard_review`, a total at or above 10,000.00 to
 `finance_review`, and a document missing a required field to `manual_review`.
 
