@@ -53,6 +53,23 @@ variable "enable_agent_gateway" {
   # With this off the agent is NOT behind Agent Gateway and its egress is not restricted by this code.
 }
 
+variable "accept_unrestricted_egress" {
+  description = "Acknowledge that, with the gateway off, nothing in this module limits the agent's outbound traffic."
+  type        = bool
+  default     = false
+  # The engine is not created unless enable_agent_gateway is true or this is true. A person sets it only
+  # after the platform team has decided to run the demo without a gateway (Q37), for synthetic documents only.
+  # TODO(platform_team): who may make that decision is not decided.
+}
+
+variable "accept_global_default_log_buckets" {
+  description = "Acknowledge that audit entries are also stored in Cloud Logging's global _Required and _Default buckets."
+  type        = bool
+  default     = false
+  # The engine is not created unless this is true. TODO(security): decide whether that is acceptable for
+  # residency. This module cannot move those buckets (see the note by the audit sink in main.tf).
+}
+
 variable "enable_data_access_logs" {
   description = "Turn on Data Access audit logs for the Agent Platform service (aiplatform.googleapis.com)."
   type        = bool

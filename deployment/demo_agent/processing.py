@@ -94,8 +94,13 @@ def clean_fields(fields: Any) -> dict[str, Any]:
         if isinstance(value, str) and value.strip():
             cleaned[name] = value.strip().lower() if name == "document_type" else value.strip()
     total = fields.get("total_amount")
-    if isinstance(total, int | float) and not isinstance(total, bool) and math.isfinite(total) and total >= 0:
-        cleaned["total_amount"] = float(total)
+    if isinstance(total, int | float) and not isinstance(total, bool):
+        try:
+            amount = float(total)  # a JSON integer such as 10**400 cannot be a float: OverflowError
+        except OverflowError:
+            amount = math.nan
+        if math.isfinite(amount) and amount >= 0:
+            cleaned["total_amount"] = amount
     return cleaned
 
 

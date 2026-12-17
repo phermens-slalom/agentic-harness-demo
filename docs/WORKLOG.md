@@ -25,6 +25,12 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   model passes it (blank, null, string or non-finite values count as missing); the tools moved to `tools.py` so their
   outcomes are tested offline. A model-backed behaviour eval for the prompt is not added: it is recorded as an open
   item on CP0.
+  Third review round: the agent identity has a custom role with `aiplatform.endpoints.predict` only (Google's role page
+  shows `roles/aiplatform.user` includes `reasoningEngines.create`, `update` and `delete`); the source archive is built
+  from an explicit allow-list (checked by planting `.env` and other files and listing the archive); an overflowing
+  integer total is treated as invalid; the engine has two preconditions, so it is not created without a gateway or a
+  recorded decision on egress, and a recorded decision on the global log buckets. Not fixed, only recorded: the
+  service agent's existence in a new project, and the global log buckets themselves, which the provider cannot move.
 - **Learned:** Terraform 1.17.3 and the google, google-beta and archive providers were fetched from
   `releases.hashicorp.com` (checksums and HashiCorp's signature verified) because the registry is not reachable
   here. `terraform validate` caught a real error (a project name cannot contain brackets). The provider schema

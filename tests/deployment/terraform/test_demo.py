@@ -16,6 +16,7 @@ CONFIRMED_RESOURCES = {
     "google_project",
     "google_project_service",
     "google_service_account",
+    "google_project_iam_custom_role",
     "google_project_iam_member",
     "google_project_iam_audit_config",
     "google_logging_project_bucket_config",
@@ -154,6 +155,41 @@ class TestPinsAndResourceTypes(unittest.TestCase):
         self.assertIn("@gcp-sa-aiplatform-re.iam.gserviceaccount.com", main)
         engine = main[main.index('resource "google_vertex_ai_reasoning_engine"') :]
         self.assertIn("google_project_iam_member.runtime_service_agent_image_reader", engine)
+
+    def test_agent_gets_inference_only_not_the_broad_ai_platform_role(self) -> None:
+        main = code("main.tf")
+        self.assertNotIn("roles/aiplatform.user", main)
+        role = re.search(
+            r'resource "google_project_iam_custom_role" "agent_inference" \{(.*?)\n\}', main, re.DOTALL
+        )
+        assert role is not None
+        self.assertEqual(
+            re.findall(r'"(aiplatform\.[a-zA-Z.]+)"', role.group(1)), ["aiplatform.endpoints.predict"]
+        )
+        self.assertNotIn("reasoningEngines", role.group(1))
+
+    def test_source_archive_comes_from_an_explicit_allow_list(self) -> None:
+        main = code("main.tf")
+        self.assertIn("excludes = local.agent_excluded", main)
+        listed = re.search(r"agent_code_files = \[(.*?)\]", main, re.DOTALL)
+        assert listed is not None
+        files = re.findall(r'"([^"]+)"', listed.group(1))
+        self.assertEqual(files, sorted(files))
+        for name in files:
+            self.assertTrue((ROOT / "deployment" / "demo_agent" / name).is_file(), name)
+        self.assertNotRegex(listed.group(1), r"\.env|\*")
+        self.assertIn('fileset(local.agent_dir, "documents/*.txt")', main)
+
+    def test_engine_is_blocked_without_an_egress_control_or_a_logged_decision(self) -> None:
+        engine = code("main.tf")
+        engine = engine[engine.index('resource "google_vertex_ai_reasoning_engine"') :]
+        self.assertIn("var.enable_agent_gateway || var.accept_unrestricted_egress", engine)
+        self.assertIn("condition     = var.accept_global_default_log_buckets", engine)
+        variables = all_tf()["variables.tf"]
+        for name in ("accept_unrestricted_egress", "accept_global_default_log_buckets"):
+            block = re.search(rf'variable "{name}" \{{(.*?)\n\}}', variables, re.DOTALL)
+            assert block is not None
+            self.assertRegex(block.group(1), r"default\s*=\s*false")
 
     def test_audit_logs_cover_data_access_and_prompt_logging_stays_off(self) -> None:
         main = (DEMO / "main.tf").read_text(encoding="utf-8")

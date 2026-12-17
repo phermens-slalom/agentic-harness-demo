@@ -192,8 +192,11 @@ Boundaries that hold for every CP item:
   - `TODO(platform_team)` Q37: Agent Gateway stays off (`enable_agent_gateway = false`) and the egress allow-list is a
     commented block, because the registered Gemini endpoint name is not known. Model availability in
     `model_location` is also unconfirmed.
-  - `TODO(security)`: the minimum role for model calls, whether Cloud Logging's global `_Default` bucket is acceptable
-    for audit entries, and prompt and response logging (kept off).
+  - `TODO(security)`: whether `aiplatform.endpoints.predict` alone is enough for model calls (the agent has a custom
+    role with only that, not `roles/aiplatform.user`), whether Cloud Logging's global `_Required` and `_Default`
+    buckets are acceptable for audit entries, and prompt and response logging (kept off). The engine is not created
+    until `accept_unrestricted_egress` (while the gateway is off) and `accept_global_default_log_buckets` are set.
+  - `TODO(platform_team)`: the Agent Runtime service agent may not exist in a new project before the engine's first use.
   - `TODO(platform_team)`: a cost figure for the README, and a state backend.
   - `TODO(owner)`: a model-backed behaviour eval for the demo agent's prompt. `AGENTS.md` asks for behaviour evals on
     prompts; this one has no approved provenance and only handles synthetic documents. The tool outcomes it relies on

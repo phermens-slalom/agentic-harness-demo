@@ -46,9 +46,9 @@ with that access, never from CI. CI uses Workload Identity Federation only (see 
 |---|---|---|
 | Project | `google_project` | No default network. `deletion_policy = "DELETE"`: destroying the environment deletes the project. |
 | APIs | `google_project_service` | The Agent Gateway minimum list, plus the Agent Runtime build and logging APIs. |
-| Agent identity | `google_service_account` + one role | `roles/aiplatform.user` only; no keys exist anywhere. `TODO(security)`: confirm it is the minimum. |
+| Agent identity | `google_service_account` + a custom role | The role holds `aiplatform.endpoints.predict` only, not `roles/aiplatform.user` (which includes creating and updating agents). No keys exist anywhere. `TODO(security)`: confirm that permission is enough for Gemini calls. |
 | Image pull | `google_project_iam_member` | `roles/artifactregistry.reader` for Agent Runtime's own service agent, as Google's Terraform page requires; the engine depends on it. |
-| Agent Runtime | `google_vertex_ai_reasoning_engine` | In `australia-southeast2`, scale to zero, at most 2 instances. Built from the Dockerfile in `demo_agent/`. |
+| Agent Runtime | `google_vertex_ai_reasoning_engine` | In `australia-southeast2`, scale to zero, at most 2 instances. Built from the Dockerfile in `demo_agent/`; the source archive holds an explicit allow-list of files, so a local `.env` is never uploaded. |
 | Agent Registry | none declared | Google says supported runtimes register agents automatically. `TODO(platform_team)`: confirm it appears (Q37). |
 | Agent Gateway | `google_network_services_agent_gateway` ×2 | Egress and ingress. **Off by default** (`enable_agent_gateway = false`) until Q37 is answered. |
 | Egress allow-list | commented block | The IAM access policy needs the registered Gemini endpoint name, which is not known. `TODO(platform_team)`. |
@@ -118,6 +118,13 @@ first apply.
 
 ### Open items
 
+- **The engine will not be created until a person decides two things.** `accept_unrestricted_egress` (needed while the
+  gateway is off: nothing in this module limits the agent's outbound traffic) and `accept_global_default_log_buckets`
+  (audit entries also go to Cloud Logging's global `_Required` and `_Default` buckets, which this module cannot move).
+  Both default to `false`. Setting them is a recorded decision for the platform team and security, not a default.
+- **Service agent in a new project:** `TODO(platform_team)`: the Agent Runtime service agent may not exist before the
+  engine's first use, and the image-reader binding to it would then fail. Google's example does not bootstrap it and no
+  confirmed resource does; if the first apply fails there, report it rather than work around it.
 - **Q37:** whether Agent Gateway, Model Armor's features and the Gemini Enterprise app are available in
   `australia-southeast2`. Gateway stays off, and the Gemini Enterprise app is not used, until it is answered.
 - **Not verified, needs a first apply:** that Agent Runtime builds the image from `demo_agent/` and serves the contract;

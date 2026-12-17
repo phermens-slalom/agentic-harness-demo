@@ -27,6 +27,21 @@ locals {
   ]
 
   agent_name = "demo-document-agent"
+
+  # The source archive is built from this explicit allow-list, never from "everything in the folder", so a local
+  # .env, key file, notes or cache cannot be uploaded and copied into the image.
+  agent_dir = "${path.module}/../../demo_agent"
+  agent_code_files = [
+    "Dockerfile",
+    "agent.py",
+    "config.py",
+    "processing.py",
+    "requirements.txt",
+    "server.py",
+    "tools.py",
+  ]
+  agent_shipped  = concat(local.agent_code_files, tolist(fileset(local.agent_dir, "documents/*.txt")))
+  agent_excluded = [for f in fileset(local.agent_dir, "**") : f if !contains(local.agent_shipped, f)]
 }
 
 # ---- Project (a project has no region of its own; this resource is not regional) ----------------------
@@ -68,13 +83,25 @@ resource "google_service_account" "agent" {
   depends_on = [google_project_service.enabled]
 }
 
-# The provider schema says the runtime account needs roles/aiplatform.user to use Vertex features; that is the
-# only project role granted. TODO(security): confirm this is the minimum for Gemini calls (a narrower or
-# custom role may do) before the demo holds anything but synthetic documents. Storage, Secret Manager and
-# Storage and Secret Manager roles are deliberately not granted: the demo uses neither.
+# Inference only. Google's role page says roles/aiplatform.user includes aiplatform.reasoningEngines.create,
+# update and delete, so a compromised agent holding it could create or change agents in the project. This custom
+# role holds the one permission needed to call a model, aiplatform.endpoints.predict (it appears in Google's role
+# page). TODO(security): that permission being sufficient for Gemini calls was not confirmed here. If the first
+# call fails on a missing permission, add that permission to this role deliberately; do not fall back to
+# roles/aiplatform.user.
+resource "google_project_iam_custom_role" "agent_inference" {
+  project     = google_project.demo.project_id
+  role_id     = "demoAgentInference"
+  title       = "Demo agent: model inference only"
+  description = "CP0 demo. Lets the agent call a model and nothing else."
+  permissions = ["aiplatform.endpoints.predict"]
+
+  depends_on = [google_project_service.enabled]
+}
+
 resource "google_project_iam_member" "agent_model_user" {
   project = google_project.demo.project_id
-  role    = "roles/aiplatform.user"
+  role    = google_project_iam_custom_role.agent_inference.name
   member  = "serviceAccount:${google_service_account.agent.email}"
 }
 
@@ -82,6 +109,12 @@ resource "google_project_iam_member" "agent_model_user" {
 # "Provision agents with Terraform" page says to manage this binding explicitly and make the engine depend on it,
 # or pod provisioning can fail with IMAGE_PULL_BACKOFF. The page notes this service agent is shared by every agent
 # in the project that has no dedicated identity, so only this one role is granted to it.
+#
+# TODO(platform_team): in a brand-new project this service agent may not exist until the runtime first uses it, and
+# an IAM binding to a missing service account fails. Google's example binds it directly and does not bootstrap it,
+# and no resource that creates this particular service agent was confirmed (google_project_service_identity, in
+# google-beta, takes a service name; which agent it creates for aiplatform.googleapis.com was not checked). If the
+# first apply fails here, say so on the PR rather than guess a workaround.
 resource "google_project_iam_member" "runtime_service_agent_image_reader" {
   project = google_project.demo.project_id
   role    = "roles/artifactregistry.reader"
@@ -97,7 +130,7 @@ resource "google_project_iam_member" "agent_identity_model_user" {
   count = var.enable_agent_gateway ? 1 : 0
 
   project = google_project.demo.project_id
-  role    = "roles/aiplatform.user"
+  role    = google_project_iam_custom_role.agent_inference.name
   member  = "principal://${google_vertex_ai_reasoning_engine.agent.spec[0].effective_identity}"
 }
 
@@ -147,6 +180,9 @@ resource "google_logging_project_sink" "audit" {
   # for the sink's writer identity. None is added here.
 }
 
+# The provider (8.12.0) has no project-level resource for the default log location (only folder and organisation
+# settings), so this module cannot make the `_Default` bucket regional. Until security decides, the engine is not
+# created unless var.accept_global_default_log_buckets is true.
 # TODO(security): Cloud Logging's automatic `_Required` and `_Default` buckets are in `global`, and audit
 # entries are also written there. Whether that is acceptable for residency, or an exclusion on the `_Default`
 # sink is needed, is not decided and was not checked against Google's documentation. No exclusion is declared.
@@ -158,10 +194,11 @@ resource "google_logging_project_sink" "audit" {
 
 data "archive_file" "agent_source" {
   type        = "tar.gz"
-  source_dir  = "${path.module}/../../demo_agent"
+  source_dir  = local.agent_dir
   output_path = "${path.module}/.build/agent_source.tar.gz"
-  # Files must sit at the archive root (Google's page); source_dir does that. Tests are not shipped.
-  excludes = ["README.md", "__pycache__", "tests"]
+  # Files must sit at the archive root (Google's page); source_dir does that. Everything that is not on the
+  # allow-list above is excluded.
+  excludes = local.agent_excluded
 }
 
 resource "google_vertex_ai_reasoning_engine" "agent" {
@@ -228,6 +265,17 @@ resource "google_vertex_ai_reasoning_engine" "agent" {
       { name = "query", api_mode = "" },
       { name = "stream_query", api_mode = "stream" },
     ])
+  }
+
+  lifecycle {
+    precondition {
+      condition     = var.enable_agent_gateway || var.accept_unrestricted_egress
+      error_message = "No egress control is configured. Turn on enable_agent_gateway (and complete the egress policy), or set accept_unrestricted_egress = true once the platform team has decided to run without one (Q37)."
+    }
+    precondition {
+      condition     = var.accept_global_default_log_buckets
+      error_message = "Audit entries are also stored in Cloud Logging's global _Required and _Default buckets. Set accept_global_default_log_buckets = true only after security has decided that is acceptable."
+    }
   }
 
   depends_on = [

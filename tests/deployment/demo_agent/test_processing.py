@@ -115,7 +115,7 @@ class TestRoutingValidatesModelSuppliedFields(unittest.TestCase):
                     self.assertEqual(self.queue(**{name: bad}), processing.QUEUE_MANUAL)
 
     def test_invalid_totals_on_an_invoice_go_to_manual_review_and_never_raise(self) -> None:
-        for bad in (None, "100", "1,000", True, -5, float("nan"), float("inf"), [], {}):
+        for bad in (None, "100", "1,000", True, -5, float("nan"), float("inf"), 10**400, -(10**400), [], {}):
             with self.subTest(total=bad):
                 routing = processing.route_for_review({**self.GOOD, "total_amount": bad})
                 self.assertEqual(routing["queue"], processing.QUEUE_MANUAL)
