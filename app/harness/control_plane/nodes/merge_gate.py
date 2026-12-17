@@ -10,8 +10,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
 
-from ..control_plane.policy import CapabilityPolicy, RiskPolicy
-from ..models import BuildResult, Decision, ReviewResult
+from ...models import BuildResult, Decision, ReviewResult
+from ..policy import CapabilityPolicy, RiskPolicy
 from .capability_check import approvers_from, find_new_capabilities, summarise
 from .tamper_check import find_tampering
 

@@ -45,7 +45,7 @@ def _automations(args: argparse.Namespace) -> int:
             return 2
         try:
             from ..adapters.sunglasses_scanner import SunglassesScanner
-            from ..nodes.input_guard import InputGuard
+            from ..control_plane.nodes.input_guard import InputGuard
 
             guard = InputGuard.load(SunglassesScanner())
         except ImportError:

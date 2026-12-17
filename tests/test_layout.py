@@ -2,7 +2,7 @@
 
 The rules (also in AGENTS.md):
 
-- A test for `app/harness/nodes/tamper_check.py` is `tests/app/harness/nodes/test_tamper_check.py`.
+- A test for `app/harness/control_plane/nodes/tamper_check.py` is `tests/app/harness/control_plane/nodes/test_tamper_check.py`.
 - A module with many tests gets a folder named after it, `tests/app/harness/scorers/`, holding themed files.
 - `docs/`, `site/` and `agent-template/` hold no importable modules, so their test files only need to sit under the
   matching folder (`tests/agent_template/`: Python names cannot have a hyphen, and pytest skips `.github`).

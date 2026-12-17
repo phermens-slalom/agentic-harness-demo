@@ -9,9 +9,9 @@ from harness.adapters.fakes import (
     ScriptedBuilder,
     ScriptedReviewer,
 )
+from harness.control_plane.nodes.input_guard import InputGuard
 from harness.control_plane.policy import RiskPolicy
 from harness.models import BuildResult, Decision, ReviewResult
-from harness.nodes.input_guard import InputGuard
 from harness.workflow import IssueToMerge
 
 from tests.app.harness.workflow.helpers import CHANNELS, GREEN_TESTS, ISSUE, RED

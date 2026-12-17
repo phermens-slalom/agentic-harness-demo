@@ -6,11 +6,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..control_plane.policy import POLICY_DIR
-from ..control_plane.policy_validation import InputGuard as InputGuardSchema
-from ..control_plane.policy_validation import load_policy_file
-from ..models import Issue
-from ..ports import InputScanner
+from ...models import Issue
+from ...ports import InputScanner
+from ..policy import POLICY_DIR
+from ..policy_validation import InputGuard as InputGuardSchema
+from ..policy_validation import load_policy_file
 
 
 @dataclass

@@ -7,7 +7,7 @@ from harness.adapters.fakes import (
     FakeScanner,
 )
 from harness.automations import FireStatus
-from harness.nodes.input_guard import InputGuard
+from harness.control_plane.nodes.input_guard import InputGuard
 
 from tests.app.harness.automations.helpers import enabled, run
 

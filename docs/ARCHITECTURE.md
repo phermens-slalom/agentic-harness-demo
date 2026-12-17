@@ -69,9 +69,9 @@ shared data types (`models.py`, `ports.py`) are the contract. These ports are **
 | Today | Layer | Notes |
 |---|---|---|
 | `policy/`, `app/harness/control_plane/policy.py`, `app/harness/control_plane/policy_validation/` | Control plane | Declare |
-| `app/harness/nodes/merge_gate.py`, `tamper_check.py`, `capability_check.py`, `diff_parse.py`, `app/harness/control_plane/residency.py`, `app/harness/control_plane/skills.py` | Control plane | Decide |
+| `app/harness/control_plane/nodes/merge_gate.py`, `tamper_check.py`, `capability_check.py`, `diff_parse.py`, `app/harness/control_plane/residency.py`, `app/harness/control_plane/skills.py` | Control plane | Decide |
 | `app/harness/scorers.py`, `evals/scorers/` | Control plane | Advisory only, off the decision path (D-19) |
-| `app/harness/nodes/input_guard.py` | Control plane | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
+| `app/harness/control_plane/nodes/input_guard.py` | Control plane | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
 | `app/harness/models.py`, `app/harness/ports.py` | Contract | Shared types and ports |
 | `app/harness/workflow.py`, `app/harness/nodes/repo_context.py`, `app/harness/adapters/`, `app/harness/bootstrap/`, `app/harness/automations.py`, `agent-template/` | Reference implementation | Automations stay the one way Reconcile raises work (D-18) |
 | `evals/`, `tests/` | Control plane and reference implementation | They prove both behave |
@@ -188,7 +188,7 @@ This repo has no database, no web server and no queue today. It is a library and
 | `policy/` | The rules, as data | YAML | built. Several `TODO`s need owners. |
 | `evals/` | Golden tasks, request-parsing cases and the runner | Python, YAML | against fakes (dry run; live mode is a stub) |
 | `agent-template/` | The starting repo for one agent | Python, ADK, `agents-cli`, YAML, GitHub Actions | built (a starter) |
-| `tests/` | Tests for the code. The folders mirror the repository (`tests/app/harness/nodes/test_tamper_check.py` tests `app/harness/nodes/tamper_check.py`), and `tests/test_layout.py` enforces it | `pytest`, `unittest`, `hypothesis` | built |
+| `tests/` | Tests for the code. The folders mirror the repository (`tests/app/harness/control_plane/nodes/test_tamper_check.py` tests `app/harness/control_plane/nodes/tamper_check.py`), and `tests/test_layout.py` enforces it | `pytest`, `unittest`, `hypothesis` | built |
 | `scripts/` | End-to-end script (`e2e.py`) with shell and PowerShell wrappers | Python standard library | built |
 | `.github/workflows/ci.yml` | This repo's own CI | GitHub Actions | built |
 | `.github/ISSUE_TEMPLATE/` | The `AgentRequest` issue form that asks a requester for the facts an agent needs | GitHub issue form (YAML) | built. Nothing reads it live yet (I7). |

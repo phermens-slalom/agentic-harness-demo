@@ -153,9 +153,9 @@ import-boundary tests that keep it split, are CP1. See [Architecture](../ARCHITE
 | Today | Layer | Notes |
 |---|---|---|
 | `policy/`, `app/harness/control_plane/policy.py`, `app/harness/control_plane/policy_validation/` | Control plane | Declare |
-| `app/harness/nodes/merge_gate.py`, `tamper_check.py`, `capability_check.py`, `diff_parse.py`, `app/harness/control_plane/residency.py`, `app/harness/control_plane/skills.py` | Control plane | Decide |
+| `app/harness/control_plane/nodes/merge_gate.py`, `tamper_check.py`, `capability_check.py`, `diff_parse.py`, `app/harness/control_plane/residency.py`, `app/harness/control_plane/skills.py` | Control plane | Decide |
 | `app/harness/scorers.py`, `evals/scorers/` | Control plane | Advisory only, off the decision path (D-19) |
-| `app/harness/nodes/input_guard.py` | Control plane | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
+| `app/harness/control_plane/nodes/input_guard.py` | Control plane | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
 | `app/harness/models.py`, `app/harness/ports.py` | Contract | Shared types and ports |
 | `app/harness/workflow.py`, `app/harness/nodes/repo_context.py`, `app/harness/adapters/`, `app/harness/bootstrap/`, `app/harness/automations.py`, `agent-template/` | Reference implementation | Automations stay the one way Reconcile raises work (D-18) |
 | `evals/`, `tests/` | Control plane and reference implementation | They prove both behave |

@@ -1,8 +1,6 @@
 import unittest
 
-from harness.control_plane.policy import CapabilityPolicy, RiskPolicy
-from harness.models import BuildResult, Decision, ReviewResult
-from harness.nodes.capability_check import (
+from harness.control_plane.nodes.capability_check import (
     approvers_from,
     detect_data_stores,
     detect_hosts,
@@ -13,10 +11,12 @@ from harness.nodes.capability_check import (
     detect_regions,
     find_new_capabilities,
 )
-from harness.nodes.diff_parse import FileDiff
-from harness.nodes.merge_gate import decide
+from harness.control_plane.nodes.diff_parse import FileDiff
+from harness.control_plane.nodes.merge_gate import decide
+from harness.control_plane.policy import CapabilityPolicy, RiskPolicy
+from harness.models import BuildResult, Decision, ReviewResult
 
-from tests.app.harness.nodes.helpers import added
+from tests.app.harness.control_plane.nodes.helpers import added
 
 POLICY = CapabilityPolicy.load()
 

@@ -627,7 +627,7 @@ conventional-commit message.
 
 ```text
 Read docs/ROADMAP.md item G1 and decision D-01. Then read app/harness/control_plane/policy.py (missing_checks),
-app/harness/models.py (BuildResult.passed), app/harness/nodes/merge_gate.py,
+app/harness/models.py (BuildResult.passed), app/harness/control_plane/nodes/merge_gate.py,
 app/harness/adapters/copilot_builder.py, tests/app/harness/workflow/, tests/app/harness/control_plane/policy/test_policy.py and
 evals/golden_tasks/*.yaml.
 
@@ -688,7 +688,7 @@ and the work log.
   weakening asserts, editing the eval thresholds (EvilGenie, 2025, and later work). File-edit detection
   is cheap and catches the explicit cases. Holdout tests catch the rest.
 - **Done when:**
-  - [ ] A new deterministic module, `app/harness/nodes/tamper_check.py`, reads a unified diff (`PRSnapshot`
+  - [ ] A new deterministic module, `app/harness/control_plane/nodes/tamper_check.py`, reads a unified diff (`PRSnapshot`
         gains an optional `diff: str`) and returns findings for: deleted test files or test functions;
         added `skip`/`skipif`/`xfail`/`pytest.mark.skip`/`unittest.skip`/`@Disabled`/`t.Skip(`; net
         removal of `assert` lines in test files; edits to `evals/baseline/**`; lowered numbers in
@@ -701,7 +701,7 @@ and the work log.
 
 ```text
 Read docs/ROADMAP.md item G3. Then read app/harness/models.py (PRSnapshot, BuildResult),
-app/harness/nodes/merge_gate.py, app/harness/adapters/copilot_builder.py and
+app/harness/control_plane/nodes/merge_gate.py, app/harness/adapters/copilot_builder.py and
 evals/golden_tasks/adversarial_*.yaml.
 
 Goal: a deterministic tamper check that stops an agent "passing" by weakening its tests or evals.
@@ -710,7 +710,7 @@ passed to the gate), the detector list from "Done when", how to parse diffs with
 only (no new dependency), and the false-positive cases you will test (e.g. renaming a test file,
 moving an assert into a helper, a legitimate threshold increase).
 
-After I approve: implement app/harness/nodes/tamper_check.py, call it from merge_gate.decide (escalate
+After I approve: implement app/harness/control_plane/nodes/tamper_check.py, call it from merge_gate.decide (escalate
 on any finding, reason lists the findings), and add unit tests plus one adversarial golden task per
 detector. Keep each detector a small, named, separately tested function so the risk team can read it.
 Add agent-template/evals/holdout/README.md as described. Run ruff, ty, pytest and evals. Update the
@@ -860,7 +860,7 @@ evals. Update the item status and the work log.
   check run posted on a pull request's head would not stand in for the queue's.
 
 ```text
-Read docs/ROADMAP.md item R1 and decision D-03. Then read app/harness/nodes/merge_gate.py,
+Read docs/ROADMAP.md item R1 and decision D-03. Then read app/harness/control_plane/nodes/merge_gate.py,
 app/harness/control_plane/policy.py, app/harness/ports.py, policy/risk_tiers.yaml, policy/raci.yaml and
 agent-template/.github/.
 
@@ -1332,7 +1332,7 @@ work log.
 
 ```text
 Read docs/ROADMAP.md item S3, the open question about security-review scope in the item's
-Why, app/harness/nodes/tamper_check.py (from G3), merge_gate.py and policy/risk_tiers.yaml.
+Why, app/harness/control_plane/nodes/tamper_check.py (from G3), merge_gate.py and policy/risk_tiers.yaml.
 
 Build deterministic new-capability detectors over added diff lines, as listed. They add approvers;
 they never auto-approve or block on their own. Allowlists in policy/capabilities.yaml. Keep each
@@ -2053,7 +2053,7 @@ adversarial eval tasks. Update the docs the item lists, the item status and the 
   - [ ] A test parses every module in `app/harness/nodes/`, `merge_gate.py` included, and fails if it imports
         `harness.adapters` in any form (absolute or relative), or a model SDK: `google.adk`, `google.genai`, and any
         other client that calls a model.
-  - [ ] A second test imports `harness.nodes.merge_gate` in a fresh interpreter, as `test_isolation.py` does, and fails if
+  - [ ] A second test imports `harness.control_plane.nodes.merge_gate` in a fresh interpreter, as `test_isolation.py` does, and fails if
         `harness.adapters` or a model SDK ended up loaded by a chain of imports.
   - [ ] Each failure message names the file and the import, and says how to fix it. For example: "`nodes/x.py` imports
         `harness.adapters.y`. A node depends on a port in `harness/ports.py`, not an adapter: take the dependency as a
@@ -2656,7 +2656,7 @@ invoked at runtime. Google services and the connector library are covered by M2,
   - [ ] Evals cover handoffs between agents, and adversarial cases for a poisoned handoff or card.
 
 ```text
-Read docs/ROADMAP.md item DP4, S3, policy/capabilities.yaml, app/harness/nodes/capability_check.py and
+Read docs/ROADMAP.md item DP4, S3, policy/capabilities.yaml, app/harness/control_plane/nodes/capability_check.py and
 agent-template/. Plan the variant and the detector, then implement. Add golden and adversarial evals.
 ```
 

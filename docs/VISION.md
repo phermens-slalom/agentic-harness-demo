@@ -242,7 +242,7 @@ These rules come from [`AGENTS.md`](../AGENTS.md) and the README's ground rules.
 
 | Rule | Where it shows up |
 |---|---|
-| The merge gate never calls an LLM | `app/harness/nodes/merge_gate.py` |
+| The merge gate never calls an LLM | `app/harness/control_plane/nodes/merge_gate.py` |
 | Google ADK is the only agent framework | The adapters, the template, and a check that rejects other frameworks |
 | Never weaken a gate, threshold or golden task to pass a test | `evals/` and `AGENTS.md` |
 | Policy and node changes need an eval | `policy/` and `evals/golden_tasks/` |

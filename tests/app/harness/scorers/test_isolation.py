@@ -94,7 +94,7 @@ class Isolation(unittest.TestCase):
         code = textwrap.dedent(
             """
             import sys
-            import harness.workflow, harness.nodes.merge_gate  # noqa: F401
+            import harness.workflow, harness.control_plane.nodes.merge_gate  # noqa: F401
             sys.exit(1 if any("scorers" in m for m in sys.modules if m.startswith("harness")) else 0)
             """
         )

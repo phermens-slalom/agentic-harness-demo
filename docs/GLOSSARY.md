@@ -146,7 +146,7 @@ Other team words you will see:
 
 ## The gate and its outcomes
 
-The **merge gate** ([`merge_gate.py`](../app/harness/nodes/merge_gate.py)) is plain code. It never calls an LLM.
+The **merge gate** ([`merge_gate.py`](../app/harness/control_plane/nodes/merge_gate.py)) is plain code. It never calls an LLM.
 
 | Outcome | Plain English |
 |---|---|

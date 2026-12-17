@@ -1,8 +1,8 @@
 import unittest
 
-from harness.nodes.diff_parse import parse_diff
+from harness.control_plane.nodes.diff_parse import parse_diff
 
-from tests.app.harness.nodes.helpers import added
+from tests.app.harness.control_plane.nodes.helpers import added
 
 
 class DiffParseTests(unittest.TestCase):

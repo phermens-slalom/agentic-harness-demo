@@ -1,6 +1,6 @@
 import unittest
 
-from harness.nodes.tamper_check import find_tampering
+from harness.control_plane.nodes.tamper_check import find_tampering
 
 
 class TamperCheckTests(unittest.TestCase):

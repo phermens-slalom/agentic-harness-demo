@@ -69,6 +69,7 @@ from harness.adapters.fakes import (
     ScriptedScorerLLM,
 )
 from harness.adapters.model_armor_scanner import ModelArmorScanner
+from harness.control_plane.nodes.input_guard import InputGuard
 from harness.control_plane.policy import RiskPolicy
 from harness.models import (
     AgentProblem,
@@ -80,7 +81,6 @@ from harness.models import (
     TaskOutcome,
     TraceEvent,
 )
-from harness.nodes.input_guard import InputGuard
 from harness.scorers import (
     SCORERS_DIR,
     ScorerDefinition,
