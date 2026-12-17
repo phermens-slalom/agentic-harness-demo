@@ -47,6 +47,7 @@ with that access, never from CI. CI uses Workload Identity Federation only (see 
 | Project | `google_project` | No default network. `deletion_policy = "DELETE"`: destroying the environment deletes the project. |
 | APIs | `google_project_service` | The Agent Gateway minimum list, plus the Agent Runtime build and logging APIs. |
 | Agent identity | `google_service_account` + one role | `roles/aiplatform.user` only; no keys exist anywhere. `TODO(security)`: confirm it is the minimum. |
+| Image pull | `google_project_iam_member` | `roles/artifactregistry.reader` for Agent Runtime's own service agent, as Google's Terraform page requires; the engine depends on it. |
 | Agent Runtime | `google_vertex_ai_reasoning_engine` | In `australia-southeast2`, scale to zero, at most 2 instances. Built from the Dockerfile in `demo_agent/`. |
 | Agent Registry | none declared | Google says supported runtimes register agents automatically. `TODO(platform_team)`: confirm it appears (Q37). |
 | Agent Gateway | `google_network_services_agent_gateway` ×2 | Egress and ingress. **Off by default** (`enable_agent_gateway = false`) until Q37 is answered. |

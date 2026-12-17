@@ -195,6 +195,11 @@ Boundaries that hold for every CP item:
   - `TODO(security)`: the minimum role for model calls, whether Cloud Logging's global `_Default` bucket is acceptable
     for audit entries, and prompt and response logging (kept off).
   - `TODO(platform_team)`: a cost figure for the README, and a state backend.
+  - `TODO(owner)`: a model-backed behaviour eval for the demo agent's prompt. `AGENTS.md` asks for behaviour evals on
+    prompts; this one has no approved provenance and only handles synthetic documents. The tool outcomes it relies on
+    (complete, incomplete and unavailable documents, invalid fields) are tested offline in
+    `tests/deployment/demo_agent/`, but the instructed tool sequence needs a live model and an eval home outside
+    `deployment/`, which this item does not touch. Who owns that is not decided.
   - First apply will show whether Agent Runtime builds `deployment/demo_agent/`, the agent registers itself, and the
     audit sink needs no extra grant. None of that is verified.
 - **Can run beside:** CP1 and everything else, because it touches only `deployment/`. It shares

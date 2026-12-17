@@ -8,6 +8,7 @@ The thresholds and queue names are demo rules, not a policy of any organisation.
 
 from __future__ import annotations
 
+import math
 import re
 from pathlib import Path
 from typing import Any
@@ -81,8 +82,26 @@ def extract_fields(text: str) -> dict[str, Any]:
     return fields
 
 
+def clean_fields(fields: Any) -> dict[str, Any]:
+    """Keep only valid values. The model supplies these fields to `route_for_review`, so nothing is trusted:
+    a text field must be a non-blank string, and a total must be a finite, non-negative number (not a string,
+    a boolean or null). Anything else is dropped, which makes it count as missing."""
+    if not isinstance(fields, dict):
+        return {}
+    cleaned: dict[str, Any] = {}
+    for name in REQUIRED_FIELDS:
+        value = fields.get(name)
+        if isinstance(value, str) and value.strip():
+            cleaned[name] = value.strip().lower() if name == "document_type" else value.strip()
+    total = fields.get("total_amount")
+    if isinstance(total, int | float) and not isinstance(total, bool) and math.isfinite(total) and total >= 0:
+        cleaned["total_amount"] = float(total)
+    return cleaned
+
+
 def missing_fields(fields: dict[str, Any]) -> list[str]:
-    """Required fields that are absent. An invoice or purchase order also needs a total."""
+    """Required fields that are absent or invalid. An invoice or purchase order also needs a total."""
+    fields = clean_fields(fields)
     missing = [name for name in REQUIRED_FIELDS if name not in fields]
     if fields.get("document_type") in TYPES_WITH_TOTAL and "total_amount" not in fields:
         missing.append("total_amount")
@@ -90,7 +109,10 @@ def missing_fields(fields: dict[str, Any]) -> list[str]:
 
 
 def route_for_review(fields: dict[str, Any]) -> dict[str, Any]:
-    """Decide which review queue a document goes to. The result is a recommendation only: nothing is sent."""
+    """Decide which review queue a document goes to. The result is a recommendation only: nothing is sent.
+
+    Invalid or absent values count as missing and go to manual review; this never raises on bad input."""
+    fields = clean_fields(fields)
     missing = missing_fields(fields)
     if missing:
         return {

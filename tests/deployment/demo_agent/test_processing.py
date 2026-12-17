@@ -1,5 +1,6 @@
 import re
 import unittest
+from typing import ClassVar
 
 from tests.deployment.demo_agent.helpers import DEMO_AGENT, load
 
@@ -90,6 +91,48 @@ class TestRouting(unittest.TestCase):
             "total_amount": processing.HIGH_VALUE_THRESHOLD,
         }
         self.assertEqual(processing.route_for_review(fields)["queue"], processing.QUEUE_FINANCE)
+
+
+class TestRoutingValidatesModelSuppliedFields(unittest.TestCase):
+    GOOD: ClassVar[dict[str, object]] = {
+        "document_type": "invoice",
+        "reference": "R-1",
+        "issue_date": "2026-01-01",
+        "counterparty": "Synthetic Supplier A",
+        "total_amount": 100.0,
+    }
+
+    def queue(self, **changes: object) -> str:
+        return processing.route_for_review({**self.GOOD, **changes})["queue"]
+
+    def test_the_good_baseline_is_standard_review(self) -> None:
+        self.assertEqual(self.queue(), processing.QUEUE_STANDARD)
+
+    def test_blank_or_non_string_text_fields_go_to_manual_review(self) -> None:
+        for name in ("reference", "issue_date", "counterparty", "document_type"):
+            for bad in ("", "   ", None, 7, ["x"]):
+                with self.subTest(name=name, bad=bad):
+                    self.assertEqual(self.queue(**{name: bad}), processing.QUEUE_MANUAL)
+
+    def test_invalid_totals_on_an_invoice_go_to_manual_review_and_never_raise(self) -> None:
+        for bad in (None, "100", "1,000", True, -5, float("nan"), float("inf"), [], {}):
+            with self.subTest(total=bad):
+                routing = processing.route_for_review({**self.GOOD, "total_amount": bad})
+                self.assertEqual(routing["queue"], processing.QUEUE_MANUAL)
+                self.assertIn("total_amount", routing["missing_fields"])
+
+    def test_an_integer_total_is_accepted(self) -> None:
+        self.assertEqual(self.queue(total_amount=20_000), processing.QUEUE_FINANCE)
+
+    def test_an_invalid_total_on_a_delivery_note_is_ignored(self) -> None:
+        self.assertEqual(
+            self.queue(document_type="delivery note", total_amount="lots"), processing.QUEUE_STANDARD
+        )
+
+    def test_input_that_is_not_a_dict_is_all_missing(self) -> None:
+        for bad in (None, "x", [], 3):
+            with self.subTest(fields=bad):
+                self.assertEqual(processing.route_for_review(bad)["queue"], processing.QUEUE_MANUAL)
 
 
 class TestReadDocument(unittest.TestCase):

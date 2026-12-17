@@ -6,7 +6,8 @@ synthetic document, extracts fields and recommends a review queue. It sends, app
 | File | Role |
 |---|---|
 | `processing.py` | Deterministic read, extract and route logic. No model, network or secrets. |
-| `agent.py` | The ADK agent; its four tools wrap `processing.py`. |
+| `tools.py` | The four model-facing tools: ADK-free wrappers over `processing.py` that never raise. |
+| `agent.py` | The ADK agent and its prompt. |
 | `config.py` | Model settings from the environment. Refuses a location outside `policy/residency.yaml` and any API key. |
 | `server.py` | Serves Agent Runtime's container contract on port 8080 (`query` and `stream_query`). |
 | `Dockerfile`, `requirements.txt` | What Agent Runtime builds. |

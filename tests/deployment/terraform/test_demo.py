@@ -148,6 +148,13 @@ class TestPinsAndResourceTypes(unittest.TestCase):
         self.assertTrue(all(line.startswith("#") for line in block.group(0).splitlines() if line.strip()))
         self.assertIn("TODO(platform_team): Q37", text)
 
+    def test_engine_depends_on_the_service_agent_image_reader_binding(self) -> None:
+        main = code("main.tf")
+        self.assertIn("roles/artifactregistry.reader", main)
+        self.assertIn("@gcp-sa-aiplatform-re.iam.gserviceaccount.com", main)
+        engine = main[main.index('resource "google_vertex_ai_reasoning_engine"') :]
+        self.assertIn("google_project_iam_member.runtime_service_agent_image_reader", engine)
+
     def test_audit_logs_cover_data_access_and_prompt_logging_stays_off(self) -> None:
         main = (DEMO / "main.tf").read_text(encoding="utf-8")
         for log_type in ("ADMIN_READ", "DATA_READ", "DATA_WRITE"):

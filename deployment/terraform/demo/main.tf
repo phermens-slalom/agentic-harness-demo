@@ -71,11 +71,23 @@ resource "google_service_account" "agent" {
 # The provider schema says the runtime account needs roles/aiplatform.user to use Vertex features; that is the
 # only project role granted. TODO(security): confirm this is the minimum for Gemini calls (a narrower or
 # custom role may do) before the demo holds anything but synthetic documents. Storage, Secret Manager and
-# Artifact Registry roles are deliberately not granted: the demo uses none of them.
+# Storage and Secret Manager roles are deliberately not granted: the demo uses neither.
 resource "google_project_iam_member" "agent_model_user" {
   project = google_project.demo.project_id
   role    = "roles/aiplatform.user"
   member  = "serviceAccount:${google_service_account.agent.email}"
+}
+
+# Agent Runtime's own service agent (not the account above) pulls the built image from Artifact Registry. Google's
+# "Provision agents with Terraform" page says to manage this binding explicitly and make the engine depend on it,
+# or pod provisioning can fail with IMAGE_PULL_BACKOFF. The page notes this service agent is shared by every agent
+# in the project that has no dedicated identity, so only this one role is granted to it.
+resource "google_project_iam_member" "runtime_service_agent_image_reader" {
+  project = google_project.demo.project_id
+  role    = "roles/artifactregistry.reader"
+  member  = "serviceAccount:service-${google_project.demo.number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com"
+
+  depends_on = [google_project_service.enabled]
 }
 
 # With Agent Gateway on, the engine runs as its Agent Identity instead (Google requires it, and the
@@ -221,6 +233,7 @@ resource "google_vertex_ai_reasoning_engine" "agent" {
   depends_on = [
     google_project_service.enabled,
     google_project_iam_member.agent_model_user,
+    google_project_iam_member.runtime_service_agent_image_reader,
   ]
 }
 

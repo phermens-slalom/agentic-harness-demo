@@ -20,6 +20,11 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   and logs a fixed message with the exception type (no text or traceback, which could hold a prompt); amounts accept
   commas only as thousands separators; provider pins are `~> 8.12.0` and `~> 2.8.0`; the secrets test reads tracked
   files and checks the ignore rules instead of scanning the working tree.
+  Second review round: the Agent Runtime service agent now gets `roles/artifactregistry.reader` and the engine depends
+  on it (Google's Terraform page requires it; the first version left it out); `route_for_review` validates what the
+  model passes it (blank, null, string or non-finite values count as missing); the tools moved to `tools.py` so their
+  outcomes are tested offline. A model-backed behaviour eval for the prompt is not added: it is recorded as an open
+  item on CP0.
 - **Learned:** Terraform 1.17.3 and the google, google-beta and archive providers were fetched from
   `releases.hashicorp.com` (checksums and HashiCorp's signature verified) because the registry is not reachable
   here. `terraform validate` caught a real error (a project name cannot contain brackets). The provider schema
