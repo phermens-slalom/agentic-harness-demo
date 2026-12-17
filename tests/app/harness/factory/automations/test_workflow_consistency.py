@@ -2,9 +2,9 @@ import unittest
 from pathlib import Path
 
 import yaml
-from harness import automations
+from harness.factory import automations
 
-from tests.app.harness.automations.helpers import WORKFLOW, PolicyCopy
+from tests.app.harness.factory.automations.helpers import WORKFLOW, PolicyCopy
 
 
 class WorkflowConsistencyTests(unittest.TestCase):

@@ -11,7 +11,7 @@ from harness.factory.adapters.fakes import (
 from harness.models import BuildResult, Decision, Issue
 from harness.workflow import IssueToMerge
 
-from tests.app.harness.automations.helpers import CHECKS, run
+from tests.app.harness.factory.automations.helpers import CHECKS, run
 
 
 class NoExtraTrustTests(unittest.TestCase):

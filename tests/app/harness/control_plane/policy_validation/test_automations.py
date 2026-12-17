@@ -2,11 +2,11 @@ import re
 import shutil
 import unittest
 
-from harness import automations
 from harness.control_plane.policy import RiskPolicy
 from harness.control_plane.policy_validation import validate_policy_directory
+from harness.factory import automations
 
-from tests.app.harness.automations.helpers import PolicyCopy
+from tests.app.harness.factory.automations.helpers import PolicyCopy
 
 
 class DefinitionTests(unittest.TestCase):

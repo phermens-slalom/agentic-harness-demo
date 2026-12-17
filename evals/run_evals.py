@@ -18,7 +18,7 @@ Tasks may set `scenario.problems` ({triage|plan|review: {category, detail}}) to 
 problem instead of guessing: triage and plan problems must escalate, a review problem must hold a would-be
 auto-merge for a person (H4).
 Tasks may set `automation: {name, payload}` (R8): the named automation is fired (as if enabled) through
-`harness.automations.fire` into a fake GitHub port, and the issue it opens runs through the normal workflow, so
+`harness.factory.automations.fire` into a fake GitHub port, and the issue it opens runs through the normal workflow, so
 the task shows the issue routes and decides exactly like a human one. A payload the guard blocks opens no issue
 and is reported as escalated with a guard hit. Such a task has no `issue:` key.
 Tasks may set `phase:` to evaluate policy at a later agent platform phase (default: policy file).
@@ -56,7 +56,6 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from harness import automations
 from harness.control_plane.nodes.input_guard import InputGuard
 from harness.control_plane.policy import RiskPolicy
 from harness.control_plane.scorers import (
@@ -68,6 +67,7 @@ from harness.control_plane.scorers import (
     run_scorers,
     scorer_report,
 )
+from harness.factory import automations
 from harness.factory.adapters.composite_scanner import CompositeScanner
 from harness.factory.adapters.fakes import (
     FakeGitHub,

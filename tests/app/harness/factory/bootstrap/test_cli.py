@@ -3,13 +3,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from harness import automations
+from harness.factory import automations
 from harness.factory.adapters.fakes import (
     FakeGitHub,
 )
 from harness.factory.bootstrap import cli
 
-from tests.app.harness.automations.helpers import enabled
+from tests.app.harness.factory.automations.helpers import enabled
 
 
 class CliTests(unittest.TestCase):

@@ -9,7 +9,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from ... import automations
+from .. import automations
 from . import security_harness, template, terraform_plan
 from .spec import AgentSpec
 

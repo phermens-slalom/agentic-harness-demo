@@ -76,7 +76,7 @@ Results and logs carry the automation name, the status and guard rule ids. They 
 |---|---|
 | `policy/automations.yaml` | The registry: size limits and the list of automations, each with name, description, `enabled`, `trigger`, `repos`, `route_label`, `max_open_issues` and (alerts only) `alert_fields` |
 | `policy/automations/<name>.md` | Front matter (`name`, `title`) and the issue body. `{{ alert.<field> }}` is the only placeholder. |
-| `app/harness/automations.py` | `load`, `render`, `fire`, and `Registry.due` |
+| `app/harness/factory/automations.py` | `load`, `render`, `fire`, and `Registry.due` |
 | `GitHubPort.create_issue`, `find_open_issues` | The only GitHub calls an automation makes. Fakes only today. |
 | `agentic-bootstrap automations check` | Validates the definitions |
 | `agentic-bootstrap automations fire` | `--schedule "<cron>"` fires the enabled automations with that exact cron string. `--name <name>` fires one. `--payload file.json` supplies an alert. Dry-run only. |

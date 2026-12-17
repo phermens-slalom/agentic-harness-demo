@@ -5,7 +5,7 @@ import tempfile
 from pathlib import Path
 
 import yaml
-from harness import automations
+from harness.factory import automations
 
 from tests.helpers import ROOT
 

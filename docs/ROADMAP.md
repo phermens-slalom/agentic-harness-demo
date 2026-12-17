@@ -1204,9 +1204,9 @@ using fakes (no network). Update the item status and the work log.
   hourly minimum for schedules is a starting value (`TODO(AI governance team)`); R5's caps.
 
 ```text
-Read docs/ROADMAP.md item R8 and decision D-18, then app/harness/automations.py, policy/automations.yaml,
+Read docs/ROADMAP.md item R8 and decision D-18, then app/harness/factory/automations.py, policy/automations.yaml,
 policy/automations/, app/harness/control_plane/policy_validation/, ports.py, adapters/fakes.py, bootstrap/cli.py,
-.github/workflows/automations.yml and tests/app/harness/automations/. Start in plan mode.
+.github/workflows/automations.yml and tests/app/harness/factory/automations/. Start in plan mode.
 
 An automation may only open a GitHub issue with one agent:* route label and an automation:<name> label. Do not let it
 set a model, skills, budgets, phase, tier, approvers or any other label. Keep the alert payload allowlist, the size
@@ -2027,7 +2027,7 @@ status and the work log.
 
 ```text
 Read docs/ROADMAP.md item H5, decision D-18, docs/tech/AUTOMATIONS.md, policy/automations.yaml,
-policy/automations/, policy/routing.yaml, policy/risk_tiers.yaml and tests/app/harness/automations/.
+policy/automations/, policy/routing.yaml, policy/risk_tiers.yaml and tests/app/harness/factory/automations/.
 Start in plan mode.
 
 Add a disabled weekly doc-gardening automation that opens one issue asking an agent to find stale docs and to change only
