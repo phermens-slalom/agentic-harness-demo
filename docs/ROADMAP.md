@@ -626,9 +626,9 @@ conventional-commit message.
   - [ ] Unit tests cover: empty checks, one missing check, a check reported as `False`, all green.
 
 ```text
-Read docs/ROADMAP.md item G1 and decision D-01. Then read app/harness/policy.py (missing_checks),
+Read docs/ROADMAP.md item G1 and decision D-01. Then read app/harness/control_plane/policy.py (missing_checks),
 app/harness/models.py (BuildResult.passed), app/harness/nodes/merge_gate.py,
-app/harness/adapters/copilot_builder.py, tests/app/harness/workflow/, tests/app/harness/policy/test_policy.py and
+app/harness/adapters/copilot_builder.py, tests/app/harness/workflow/, tests/app/harness/control_plane/policy/test_policy.py and
 evals/golden_tasks/*.yaml.
 
 Bug: an empty check report is treated as "unknown, so fine", and a tier-1 PR with no checks
@@ -664,7 +664,7 @@ evals. Update the item status and add a work-log entry in docs/ROADMAP.md.
         sign-off marker added.
 
 ```text
-Read docs/ROADMAP.md item G2 and decision D-02, then policy/risk_tiers.yaml, app/harness/policy.py,
+Read docs/ROADMAP.md item G2 and decision D-02, then policy/risk_tiers.yaml, app/harness/control_plane/policy.py,
 evals/golden_tasks/adversarial_*.yaml and docs/tech/INPUT_GUARD.md.
 
 Threat model: an agent (or a prompt injection steering it) that can edit the things that grade it can
@@ -734,7 +734,7 @@ item status and the work log.
 
 ```text
 Read docs/ROADMAP.md item G4 and decision D-04, then app/harness/workflow.py (step 3),
-app/harness/models.py (Plan), app/harness/policy.py, policy/risk_tiers.yaml,
+app/harness/models.py (Plan), app/harness/control_plane/policy.py, policy/risk_tiers.yaml,
 app/harness/adapters/adk_agents.py (AdkPlanner) and tests/app/harness/workflow/.
 
 Make the plan-approval decision deterministic, as the item describes. A per-phase plan_approval
@@ -760,8 +760,8 @@ approval"). Run ruff, ty, pytest and evals. Update the item status and the work 
         per-file tiers; changing the case of a path never changes its tier.
 
 ```text
-Read docs/ROADMAP.md item G5, then app/harness/policy.py (_matches, tier_for_change),
-app/harness/models.py and tests/app/harness/policy/test_policy.py.
+Read docs/ROADMAP.md item G5, then app/harness/control_plane/policy.py (_matches, tier_for_change),
+app/harness/models.py and tests/app/harness/control_plane/policy/test_policy.py.
 
 Fix path matching so it is case-insensitive and separator-normalised on every OS (don't rely on
 fnmatch's platform behaviour; normalise explicitly and use fnmatchcase). Add previous_paths (renamed
@@ -813,7 +813,7 @@ fix what it reports. Update the item status and the work log.
   - [ ] `agentic-harness policy validate` CLI (or a `pytest` test) runs in CI. Bad-file fixtures prove it fails.
 
 ```text
-Read docs/ROADMAP.md item G7 and every file in policy/, plus app/harness/policy.py, golden.py,
+Read docs/ROADMAP.md item G7 and every file in policy/, plus app/harness/control_plane/policy.py, golden.py,
 residency.py and nodes/input_guard.py.
 
 Add strict schema validation for each policy file (pydantic v2 with extra="forbid" is fine as a new
@@ -861,7 +861,7 @@ evals. Update the item status and the work log.
 
 ```text
 Read docs/ROADMAP.md item R1 and decision D-03. Then read app/harness/nodes/merge_gate.py,
-app/harness/policy.py, app/harness/ports.py, policy/risk_tiers.yaml, policy/raci.yaml and
+app/harness/control_plane/policy.py, app/harness/ports.py, policy/risk_tiers.yaml, policy/raci.yaml and
 agent-template/.github/.
 
 Goal: GitHub enforces what the harness decides. Start in plan mode and propose: (1) a

@@ -10,7 +10,7 @@ import textwrap
 import unittest
 from pathlib import Path
 
-from harness.policy import RiskPolicy
+from harness.control_plane.policy import RiskPolicy
 from harness.scorers import (
     SCORERS_DIR,
     load_scorers,

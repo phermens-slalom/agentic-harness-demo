@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ..policy import RiskPolicy
+from ..control_plane.policy import RiskPolicy
 from .spec import AgentSpec
 
 REPO = "workload-infrastructure"

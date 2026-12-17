@@ -1,7 +1,7 @@
 import unittest
 
+from harness.control_plane.policy import RiskPolicy, load_review_checklist
 from harness.golden import GoldenWorkflow
-from harness.policy import RiskPolicy, load_review_checklist
 
 
 class GoldenTests(unittest.TestCase):

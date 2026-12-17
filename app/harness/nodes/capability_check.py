@@ -16,7 +16,7 @@ from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
-from ..policy import CapabilityPolicy
+from ..control_plane.policy import CapabilityPolicy
 from .diff_parse import FileDiff, parse_diff
 
 _COMMENT = re.compile(r"^\s*(?:#|//|/\*|\*|<!--)")

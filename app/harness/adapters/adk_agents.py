@@ -37,6 +37,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from .. import residency
 from ..control_plane.model_calls import _UNTRUSTED, ask_structured, model_for, thinking_for
+from ..control_plane.policy import POLICY_DIR, load_review_checklist
 from ..control_plane.policy_validation import InputGuard as InputGuardSchema
 from ..control_plane.policy_validation import load_policy_file
 from ..models import (
@@ -50,7 +51,6 @@ from ..models import (
     ReviewResult,
     TriageResult,
 )
-from ..policy import POLICY_DIR, load_review_checklist
 from ..ports import StructuredLLM
 from ..skills import SkillProvenance, load_skills
 

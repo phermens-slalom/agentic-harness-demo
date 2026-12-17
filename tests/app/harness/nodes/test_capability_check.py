@@ -1,5 +1,6 @@
 import unittest
 
+from harness.control_plane.policy import CapabilityPolicy, RiskPolicy
 from harness.models import BuildResult, Decision, ReviewResult
 from harness.nodes.capability_check import (
     approvers_from,
@@ -14,7 +15,6 @@ from harness.nodes.capability_check import (
 )
 from harness.nodes.diff_parse import FileDiff
 from harness.nodes.merge_gate import decide
-from harness.policy import CapabilityPolicy, RiskPolicy
 
 from tests.app.harness.nodes.helpers import added
 

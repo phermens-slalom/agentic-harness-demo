@@ -19,12 +19,12 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Sequence
 
+from .control_plane.policy import RiskPolicy, Routing
 from .golden import GoldenWorkflow
 from .models import AdapterError, AgentProblem, Decision, Issue, RunArtefacts, TaskOutcome, TraceEvent
 from .nodes import merge_gate
 from .nodes.input_guard import InputGuard
 from .nodes.repo_context import build_repo_context
-from .policy import RiskPolicy, Routing
 from .ports import Builder, GitHubPort, HumanGate, Planner, Reviewer, Triager
 from .residency import ResidencyError
 

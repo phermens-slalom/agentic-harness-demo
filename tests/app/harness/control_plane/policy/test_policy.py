@@ -1,6 +1,6 @@
 import unittest
 
-from harness.policy import RiskPolicy, Routing
+from harness.control_plane.policy import RiskPolicy, Routing
 
 
 class PolicyTests(unittest.TestCase):

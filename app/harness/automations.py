@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 
+from .control_plane.policy import POLICY_DIR
 from .control_plane.policy_validation import (
     PLACEHOLDER,
     AutomationRegistry,
@@ -27,7 +28,6 @@ from .control_plane.policy_validation import (
     validate_automations,
 )
 from .nodes.input_guard import InputGuard
-from .policy import POLICY_DIR
 from .ports import GitHubPort
 
 LABEL_PREFIX = "automation:"

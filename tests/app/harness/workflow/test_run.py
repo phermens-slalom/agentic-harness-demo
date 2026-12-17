@@ -6,9 +6,9 @@ from harness.adapters.fakes import (
     ScriptedBuilder,
     ScriptedReviewer,
 )
+from harness.control_plane.policy import RiskPolicy
 from harness.models import BuildResult, Decision, Issue, ReviewResult
 from harness.nodes.merge_gate import decide
-from harness.policy import RiskPolicy
 
 from tests.app.harness.workflow.helpers import GREEN_CHECKS, GREEN_TESTS, RED, run
 

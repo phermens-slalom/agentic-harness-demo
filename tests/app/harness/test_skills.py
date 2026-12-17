@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 import yaml
-from harness.policy import RepoContextLimits, Routing
+from harness.control_plane.policy import RepoContextLimits, Routing
 from harness.skills import SkillError, load_skills
 
 REV = "a" * 40

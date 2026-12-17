@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
-from ..policy import RepoContextLimits
+from ..control_plane.policy import RepoContextLimits
 from ..ports import GitHubPort
 
 _MAX_PATH = 200

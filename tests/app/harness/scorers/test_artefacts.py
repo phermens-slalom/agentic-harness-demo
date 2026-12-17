@@ -14,13 +14,13 @@ from harness.adapters.fakes import (
     ScriptedReviewer,
     ScriptedScorerLLM,
 )
+from harness.control_plane.policy import RiskPolicy
 from harness.models import (
     BuildResult,
     Issue,
     Plan,
     ReviewResult,
 )
-from harness.policy import RiskPolicy
 from harness.scorers import (
     load_scorers,
     run_scorers,

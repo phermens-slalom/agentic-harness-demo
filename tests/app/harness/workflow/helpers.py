@@ -9,9 +9,9 @@ from harness.adapters.fakes import (
     ScriptedBuilder,
     ScriptedReviewer,
 )
+from harness.control_plane.policy import RiskPolicy
 from harness.models import BuildResult, Issue
 from harness.nodes.input_guard import InputGuard
-from harness.policy import RiskPolicy
 from harness.workflow import IssueToMerge
 
 ISSUE = Issue(repo="example-org/quotes", number=42, title="Fix rounding", body="...", labels=["agent:bugfix"])

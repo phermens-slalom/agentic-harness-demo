@@ -1,6 +1,6 @@
+from harness.control_plane.policy import RiskPolicy
 from harness.models import BuildResult, Decision, ReviewResult
 from harness.nodes.merge_gate import decide
-from harness.policy import RiskPolicy
 from hypothesis import given
 from hypothesis import strategies as st
 
