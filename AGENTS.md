@@ -13,7 +13,7 @@
 
 ## Layout
 
-- `app/harness/`: workflow, adapters, deterministic policy and bootstrap CLI.
+- `app/harness/`: `control_plane/` (policy loading and validation, the merge gate and detectors in `nodes/`, residency, skills, the advisory scorers, and the answers to `DecisionPort` and `PolicyPort`), `factory/` (the reference implementation: workflow, adapters, bootstrap CLI, automations), and the contract in `models.py` and `ports.py`. The control plane never imports `factory/`; tests enforce it (see `docs/ARCHITECTURE.md`, Boundaries).
 - `policy/`: risk tiers, routing, RACI, residency, input-guard configuration, and automations (`automations.yaml` plus `automations/<name>.md`; an automation only opens an issue).
 - `evals/`: golden/adversarial tasks and the offline runner.
 - `tests/`: mirrors the repository: the tests for `app/harness/control_plane/nodes/tamper_check.py` are in `tests/app/harness/control_plane/nodes/test_tamper_check.py`. A module with many tests gets a folder named after it (`tests/app/harness/control_plane/scorers/`). `tests/docs/`, `tests/site/` and `tests/agent_template/` check those trees.
@@ -30,7 +30,7 @@
 - Put each new test file where `tests/test_layout.py` expects it: mirror the source path, keep files under 350 lines (split into a folder of themed files, with shared code in `helpers.py`), and give every test folder an `__init__.py`. A test enforces this.
 - Never weaken a gate, approval, threshold, baseline, or golden task to make a test pass.
 - Keep every table in `docs/GLOSSARY.md` and `site/glossary.html` in alphabetical order by its first column (ignoring case, bold marks, backticks and leading punctuation). Insert a new term in its sorted place, in both files. A test enforces this.
-- Changes under `policy/` or `app/harness/nodes/` require a new or updated adversarial/golden eval.
+- Changes under `policy/` or `app/harness/control_plane/nodes/` require a new or updated adversarial/golden eval.
 - Prompts and skills are behaviour-changing inputs: preserve approved provenance and revisions, review changes, and add behaviour evals. Prompts are not authorisation; enforce tool permissions and side-effect checks in code/platform IAM.
 - Observation is not action. Reading state (a status, a log, a finding, a ledger row) does not authorise changing anything. A commit, a push, a merge, a dispatch, an approval or an answer to an escalation each needs its own instruction from the person.
 - Do not place secrets, credentials, full issue bodies, or sensitive tool payloads in source, traces, or audit records. Use the GitHub App and Workload Identity Federation, never personal tokens.

@@ -10,7 +10,7 @@ before committing to a specific ADK 2.x API surface. Each step maps onto a graph
 | plan + spec gate | LLM agent node + HITL breakpoint | pause when `needs_human_approval` |
 | build loop | loop / retry around a function node | calls the builder (GitHub Copilot coding agent today; [Antigravity](https://docs.cloud.google.com/gemini/enterprise/docs/ai-developer-tools-settings) is a candidate, D-23, proposed, residency Q36) or the sandbox stub; cap from `routing.yaml` |
 | review | LLM agent node | separate identity and ideally a different model |
-| merge gate | function node | `nodes/merge_gate.decide`; returns required approvers |
+| merge gate | function node | `control_plane/nodes/merge_gate.decide`; returns required approvers |
 | escalate | edge target from every node | notification + HITL |
 
 Before porting:
@@ -53,7 +53,7 @@ on 26 November 2026 against google-adk 2.15.1 and 2.14.0 (the version in `uv.loc
 
 ### Repo context
 
-`nodes/repo_context.py` gives the planner and reviewer read-only context: `AGENTS.md`, the file tree and
+`factory/repo_context.py` gives the planner and reviewer read-only context: `AGENTS.md`, the file tree and
 a few files, through `GitHubPort.read_file` / `list_files` (the GitHub App needs `contents: read` only).
 The planner's files are the ones triage named; the reviewer's are the plan's files. File names come from
 model output, so they are untrusted: absolute paths, `..` and the `deny_paths` list in

@@ -23,8 +23,8 @@ bootstrap CLI and the agent template. The golden workflow (eight stages, from id
 journey people take, and the control plane governs each stage of it. Evals gate changes to both. Humans stay accountable; `policy/raci.yaml` is an illustrative, adaptable starting point for
 roles and responsibilities.
 
-**Status.** The split into three layers and the platform-first approach are **proposed** (D-20 to D-23), and no code
-has moved. Built: the policy files and their validation, and the bootstrap CLI. The merge gate is against fakes
+**Status.** The split into three layers and the platform-first approach are **proposed** (D-20 to D-23), and the code
+split (CP1) is built. Built: the policy files and their validation, and the bootstrap CLI. The merge gate is against fakes
 (logic built and tested; enforced once R1 lands), as are the input guard and the issue-to-merge workflow. Proposed: the evidence ledger, the agent inventory, the stage-gate engine, the
 reconciler, platform evidence ingestion and generated platform policy (the CP items in
 [`docs/ROADMAP.md`](docs/ROADMAP.md)). See [`docs/CHANGELOG.md`](docs/CHANGELOG.md) for what changed and
@@ -52,9 +52,10 @@ A visual overview lives in [`site/`](site) and deploys to GitHub Pages; see [Pro
 ## Layout
 
 Layer is where the path sits in the proposed split into three layers ([Control plane](docs/tech/CONTROL_PLANE.md#where-todays-code-sits)).
-Code has not moved; splitting it is CP1, which also reorganises the `app/harness/` folder name. `app/harness/factory/workflow.py` and the other implementation files call the
-control plane's checks today, so the rule that the control plane never depends on the reference implementation will
-be enforced by CP1's import-boundary tests, not yet.
+The code is split into `app/harness/control_plane/` and `app/harness/factory/` (the reference implementation), with
+`app/harness/models.py` and `app/harness/ports.py` as the contract. `app/harness/factory/workflow.py` and the other
+implementation files call the control plane through those ports. Import-boundary tests enforce that the control plane
+never depends on the reference implementation ([Boundaries](docs/ARCHITECTURE.md#boundaries)).
 
 | Path | Layer | What it is | Status |
 | --- | --- | --- | --- |
@@ -146,6 +147,6 @@ and CP3 are P0, with CP0 (the demo environment) beside CP1. Everything in it is 
 - Every prompt, model, skill or policy change goes through `evals/` before merge.
 - Every change is a PR; no console changes. No personal tokens: GitHub App + Workload Identity Federation only.
 - Google ADK is the only agent framework.
-- The control plane governs an agent whatever tool built it, and it never depends on the reference implementation (D-20, proposed; CP1 will add the tests that enforce it).
+- The control plane governs an agent whatever tool built it, and it never depends on the reference implementation (D-20, proposed; CP1 added the tests that enforce it).
 - Use Google's controls and configure them as reviewed code; do not rebuild them or add a second console (D-21, proposed).
 - DDRR complements the golden workflow. It does not replace it, and it adds no LLM to a decision.

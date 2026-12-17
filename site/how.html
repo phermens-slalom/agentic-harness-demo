@@ -123,11 +123,11 @@
     <h3 style="margin:36px 0 6px">The contract</h3>
     <p style="color:var(--muted);margin:0 0 14px">The reference implementation <strong>sends evidence</strong> and <strong>asks for decisions</strong>. The control plane answers and records. It never imports, calls or waits on the reference implementation. The ports are planned in CP1; the shared types in <code>models.py</code> and <code>ports.py</code> are the contract. Today the merge gate is called directly.</p>
     <div class="table-scroll reveal"><table class="mini">
-      <thead><tr><th scope="col">Port (planned, CP1)</th><th scope="col">Direction</th><th scope="col">What crosses it</th></tr></thead>
+      <thead><tr><th scope="col">Port</th><th scope="col">Direction</th><th scope="col">What crosses it</th></tr></thead>
       <tbody>
-        <tr><td><code>DecisionPort</code></td><td>reference implementation to control plane</td><td>“Stage <em>s</em>, these facts: what is the decision and who must approve?” Today a direct call to <code>merge_gate.decide</code>.</td></tr>
+        <tr><td><code>DecisionPort</code></td><td>reference implementation to control plane</td><td>“Stage <em>s</em>, these facts: what is the decision and who must approve?” Built (CP1): <code>MergeGateDecisions</code> calls <code>merge_gate.decide</code>, and the workflow asks through the port.</td></tr>
         <tr><td><code>AuditPort</code></td><td>reference implementation to control plane</td><td>A versioned evidence record, written insert-only (CP2). Today trace events stay in memory.</td></tr>
-        <tr><td><code>PolicyPort</code></td><td>control plane, read-only</td><td>The declared policy at a pinned commit SHA. Today <code>policy.py</code> loads it.</td></tr>
+        <tr><td><code>PolicyPort</code></td><td>control plane, read-only</td><td>The declared policy at a pinned commit SHA. Built (CP1): <code>LocalPolicy</code> reads <code>policy/</code>. Nothing pins a commit yet.</td></tr>
         <tr><td><code>InventoryPort</code></td><td>control plane, read-only</td><td>One agent’s accountability record (CP3). Not built.</td></tr>
         <tr><td><code>PlatformStatePort</code></td><td>Google platform to control plane, read-only</td><td>What is actually live in Agent Registry and Agent Gateway, for Reconcile (CP5). Not built.</td></tr>
       </tbody></table></div>

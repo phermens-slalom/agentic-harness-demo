@@ -14,7 +14,7 @@ is. Where something is not built, this page says so and gives the roadmap ID. Ne
 | What it is | The software controls: merge gate, risk tiers, input guard, evals, detectors, residency, secret handling | The path a person follows from idea to production, in **lanes**, each with **exit requirements** |
 | Who uses it | Nobody "uses" it. It runs on every change and decides. | Personas: product manager, application engineer, AI governance, security, platform and architecture ([Personas](PERSONAS.md)) |
 | Entry point | Pull requests and the `agentic-bootstrap` CLI | Proposed: an external process orchestrator for non-engineers. The issue form and the CLI remain. See [Who runs the process](#who-runs-the-process). |
-| Changes by | Reviewed PRs to `policy/` and `app/harness/` (a folder name CP1 reorganises) | Reviewed PRs to this page, then to policy once the owner agrees (D-16, Q20) |
+| Changes by | Reviewed PRs to `policy/` and `app/harness/` | Reviewed PRs to this page, then to policy once the owner agrees (D-16, Q20) |
 | Status | Policy files and the bootstrap are built; the merge gate, input guard and workflow are against fakes (the gate's logic is built and tested; it is enforced once R1 lands). The real GitHub client is blocked (R2). | Proposed (a design only) |
 
 The merge gate stays as it is. The delivery process sits on top and says *when* a piece of work may move on. The

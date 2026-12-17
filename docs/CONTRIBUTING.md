@@ -17,7 +17,7 @@ How to change this repo safely. These rules come from [`AGENTS.md`](../AGENTS.md
 | The merge gate never calls an LLM. | It must be predictable and auditable. |
 | Use Google ADK only. Do not add another agent framework. | One framework to review. |
 | Never weaken a gate, approval, threshold, baseline or golden task to make a test pass. | It would hide a real problem. |
-| A change under `policy/` or `app/harness/nodes/` needs a new or updated golden or adversarial eval. | Proves the change behaves. |
+| A change under `policy/` or `app/harness/control_plane/nodes/` needs a new or updated golden or adversarial eval. | Proves the change behaves. |
 | Prompts and skills change behaviour. Keep their approved source and version. Review them. Add behaviour evals. | A small text edit can change what an agent does. |
 | Prompts are not permission. Enforce tool access and side-effect checks in code or platform IAM. | A prompt can be ignored or overridden. |
 | No secrets, credentials, full issue bodies or sensitive tool data in source, traces or audit records. | They would leak. |
@@ -60,7 +60,7 @@ A change is done when:
 1. **Read the roadmap item.** Check its "Done when" list and its prompt.
 2. **Branch.** The roadmap suggests `roadmap/<id>-<slug>`.
 3. **Plan first** if the item says so (security, policy or design changes).
-4. **Test first.** Write the tests and watch them fail. Then change the code. Put the test where its source file would be under `tests/` (for `app/harness/nodes/x.py`, `tests/app/harness/nodes/test_x.py`); `tests/test_layout.py` checks this.
+4. **Test first.** Write the tests and watch them fail. Then change the code. Put the test where its source file would be under `tests/` (for `app/harness/control_plane/nodes/x.py`, `tests/app/harness/control_plane/nodes/test_x.py`); `tests/test_layout.py` checks this.
 5. **Keep it small.** The generated-agent rule is about 150 changed lines per PR. Split larger work.
 6. **Add evals** for gate, policy and node changes. Put them in `evals/golden_tasks/`.
 7. **Update docs and the roadmap**, in the same PR. Set the item to `done` here, not in a later PR.
@@ -80,7 +80,7 @@ When a change touches the merge gate, lean towards more effort.
 | Who approves what, tiers, required checks | `policy/risk_tiers.yaml` |
 | Allowed regions | `policy/residency.yaml` |
 | New-capability allowlists | `policy/capabilities.yaml` |
-| Gate logic | `app/harness/nodes/` |
+| Gate logic | `app/harness/control_plane/nodes/` |
 | Instructions for generated agents | `agent-template/AGENTS.md` (not the root `AGENTS.md`) |
 | Instructions for agents working on this repo | `AGENTS.md` (`CLAUDE.md` just imports it) |
 

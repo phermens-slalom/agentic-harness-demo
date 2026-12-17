@@ -98,7 +98,7 @@
       <div>
         <h3>Changing the repo</h3>
         <details><summary>A test failed after I changed <code>policy/</code>. Can I loosen the threshold?</summary><div class="answer"><p>No. Never weaken a gate, approval, threshold, baseline or golden task to make a test pass. Fix the cause.</p></div></details>
-        <details><summary>Do I need an eval for every change?</summary><div class="answer"><p>For anything under <code>policy/</code> or <code>app/harness/nodes/</code>, yes: a new or updated golden or adversarial task in <code>evals/golden_tasks/</code>.</p></div></details>
+        <details><summary>Do I need an eval for every change?</summary><div class="answer"><p>For anything under <code>policy/</code> or <code>app/harness/control_plane/nodes/</code>, yes: a new or updated golden or adversarial task in <code>evals/golden_tasks/</code>.</p></div></details>
         <details><summary>How do I add a skill?</summary><div class="answer"><p>Name it in <code>policy/routing.yaml</code> and pin it in <code>policy/skills.lock.yaml</code> with a full commit and the file’s fingerprint. It is a tier-3 change that needs an eval.</p></div></details>
         <details><summary>What do I do about a <code>TODO(owner)</code>?</summary><div class="answer"><p>Do not invent the answer. Record the dependency and ask the appropriate role or owner.</p></div></details>
         <details><summary>Can I use a personal access token?</summary><div class="answer"><p>No. Use the GitHub App and Workload Identity Federation.</p></div></details>

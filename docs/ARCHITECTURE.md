@@ -28,8 +28,9 @@ New words are in the [Glossary](GLOSSARY.md). The big picture is in the [Vision]
 
 This repo is becoming a governance control plane for AI agents on Gemini Enterprise Agent Platform, built with ADK. The split is
 **proposed** ([D-20](ROADMAP.md#decisions) to [D-23](ROADMAP.md#decisions)). [Control plane](tech/CONTROL_PLANE.md)
-is the canonical description; this section is the architecture view of it. **No code has moved yet.** The package
-below is still one package, `app/harness/`; CP1 reorganises that folder name.
+is the canonical description; this section is the architecture view of it. The decisions are still proposed, but the
+code split is built (CP1): `app/harness/control_plane/` and `app/harness/factory/` sit on the shared types and ports in
+`app/harness/models.py` and `app/harness/ports.py`.
 
 ```ascii
  GOOGLE PLATFORM (provided): Gemini Enterprise · Agent Platform · Agent Identity · Agent Registry ·
@@ -54,13 +55,14 @@ are onboarded, Reconcile is their only control (see
 ### The contract between the layers
 
 The reference implementation sends evidence and asks for decisions. The control plane answers and records. The
-shared data types (`models.py`, `ports.py`) are the contract. These ports are **proposed** (CP1) unless noted.
+shared data types (`models.py`, `ports.py`) are the contract. `DecisionPort` and `PolicyPort` are built (CP1); the rest
+are **proposed**.
 
 | Port | Direction | What crosses it | Today |
 |---|---|---|---|
-| `DecisionPort` | implementation to control | "Stage *s*, these facts: what is the decision and who must approve?" | A direct call to `merge_gate.decide` |
+| `DecisionPort` | implementation to control | "Stage *s*, these facts: what is the decision and who must approve?" | Built (CP1): `MergeGateDecisions` calls `merge_gate.decide`, and `IssueToMerge` asks through the port |
 | `AuditPort` | implementation to control | A versioned evidence record, written insert-only (CP2) | Trace events stay in memory |
-| `PolicyPort` | control, read-only | The declared policy at a pinned commit SHA | `policy.py` loads it |
+| `PolicyPort` | control, read-only | The declared policy at a pinned commit SHA | Built (CP1): `LocalPolicy` reads `policy/`. Nothing pins it to a commit yet (`TODO(AI governance team)`). |
 | `InventoryPort` | control, read-only | One agent's accountability record (CP3) | proposed (CP3) |
 | `PlatformStatePort` | Google platform to control, read-only | What is live in Agent Registry and Agent Gateway, for Reconcile (CP5) | proposed (CP5) |
 
@@ -76,10 +78,27 @@ shared data types (`models.py`, `ports.py`) are the contract. These ports are **
 | `app/harness/factory/workflow.py`, `app/harness/factory/repo_context.py`, `app/harness/factory/adapters/`, `app/harness/factory/bootstrap/`, `app/harness/factory/automations.py`, `agent-template/` | Reference implementation | Automations stay the one way Reconcile raises work (D-18) |
 | `evals/`, `tests/` | Control plane and reference implementation | They prove both behave |
 
-**What moves in CP1 (proposed, P0).** The package split: the control plane and the reference implementation become
-separate packages, with the shared types and ports as the contract between them. Import-boundary tests then fail
-if the control plane imports the reference implementation. The merge gate's decisions must not change; the
-roadmap's property tests are how that is shown. Until CP1 is done, the table above is a map, not a layout.
+### Boundaries
+
+Three rules keep the split real. Each is enforced by a test that names the file and the import and says how to fix it,
+and each test runs against fixtures that break the rule, so a check that scans nothing cannot pass.
+
+| Rule | Enforced by |
+|---|---|
+| The control plane (`control_plane/`) never imports the reference implementation (`factory/`), in any form: absolute, relative, lazy or `importlib`. It does not load it through a chain of imports either. | `tests/app/harness/test_control_plane.py` |
+| No module in `control_plane/nodes/`, `merge_gate.py` included, imports an adapter or a model SDK (`google.*`, `vertexai`, `anthropic`, `openai` and other clients that call a model), directly or through a chain of imports. | `tests/app/harness/control_plane/nodes/test_merge_gate.py` |
+| The contract (`models.py`, `ports.py`) imports neither plane. | `tests/app/harness/test_ports.py` |
+| The workflow and the nodes do not import the advisory scorers (D-19). | `tests/app/harness/control_plane/scorers/test_isolation.py` |
+
+The shared scanner is `tests/app/harness/helpers.py`. A dependency a node needs is a port in `ports.py`, taken as a
+parameter and built where the workflow is wired.
+
+**Names.** The reference implementation's package is `harness.factory`: it builds and runs agents. `agent-template/` is
+what the factory's bootstrap CLI renders into each new agent repository; it is a separate project and did not move.
+
+**Not decided here.** `policy/risk_tiers.yaml` has no rule for `app/harness/**`, so edits to the gate's code take the
+default tier (2), not tier 3. `TODO(Security Architecture)`: decide whether the control plane's code belongs in the
+control-file boundary. The `adv-gate-*moved*` golden tasks pin today's outcome.
 
 **What is added after CP1 (all proposed).** The evidence ledger (CP2, P0), the agent inventory (CP3, P0), the
 stage-gate engine (CP4), the reconciler (CP5), platform evidence ingestion (CP6) and generated Agent Registry,
@@ -204,7 +223,7 @@ How they connect:
 - `app/harness/` **renders** `agent-template/` when you run `agentic-bootstrap new`.
 - `evals/` **runs** the workflow and the gate on saved tasks and scores the outcomes.
 - `.github/workflows/ci.yml` **runs** lint, format and spelling checks, type check, tests and the dry-run evals on every PR.
-- `tests/` and `evals/` both guard `policy/` and `app/harness/nodes/`. A change there needs an eval.
+- `tests/` and `evals/` both guard `policy/` and `app/harness/control_plane/nodes/`. A change there needs an eval.
 
 ---
 
@@ -213,45 +232,36 @@ How they connect:
 ### Inside `app/harness/`
 
 ```ascii
- ┌───────────────────────────────── app/harness/ ─────────────────────────────────────┐
- │                                                                                    │
- │  models.py   plain data types          ports.py   the slots (Protocols)            │
- │                                                                                    │
- │  workflow.py  IssueToMerge ────────────────────────────────────────────┐           │
- │     │                                                                  │           │
- │     ├─ nodes/          (no LLM, plain code)                            │           │
- │     │    input_guard.py      scan untrusted text                       │           │
- │     │    repo_context.py     read-only, capped repo context            │           │
- │     │    merge_gate.py ─┬─ tamper_check.py   (+ diff_parse.py)         │           │
- │     │                   └─ capability_check.py (+ diff_parse.py)       │           │
- │     │                                                                  │           │
- │     └─ adapters/       (real parts that fit the ports)                 │           │
- │          adk_agents.py        triage, plan, review (Gemini via ADK)    │           │
- │          copilot_builder.py   builder over GitHubPort                  │           │
- │          sunglasses_scanner.py, model_armor_scanner.py                 │           │
- │          composite_scanner.py   scanners behind InputScanner           │           │
- │          sandbox_builder.py   optional builder (stub)                  │           │
- │          fakes.py             scripted stand-ins for tests             │           │
- │                                                                        │           │
- │  automations.py   a schedule or an alert opens one issue (R8), then stops          │
- │                                                                                    │
- │  policy.py  policy_validation/  golden.py  residency.py  skills.py ◄─┘           │
- │     (load, validate and apply the YAML policy)                                     │
- │                                                                                    │
- │  bootstrap/   cli.py  spec.py  agent_request.py  template.py  terraform_plan.py    │
- │               security_harness.py                                                  │
- └────────────────────────────────────────────────────────────────────────────────────┘
+ app/harness/
+ ├─ models.py  ports.py          THE CONTRACT: plain types, and the slots (Protocols) both planes use
+ │
+ ├─ control_plane/               CONTROL PLANE: never imports factory/
+ │    policy.py  policy_validation/  golden.py  residency.py  skills.py     Declare: load and check policy/
+ │    nodes/  (no LLM, plain code)                                          Decide
+ │       merge_gate.py ─┬─ tamper_check.py   (+ diff_parse.py)
+ │                      └─ capability_check.py (+ diff_parse.py)
+ │       input_guard.py   scan untrusted text
+ │    decisions.py  policy_source.py        answer DecisionPort and PolicyPort
+ │    scorers.py  model_calls.py            advisory graders, and the shared model-call helpers
+ │
+ └─ factory/                     REFERENCE IMPLEMENTATION: asks the control plane through the ports
+      workflow.py   IssueToMerge   (asks DecisionPort for the merge decision)
+      repo_context.py              read-only, capped repo context
+      automations.py               a schedule or an alert opens one issue (R8), then stops
+      adapters/    adk_agents.py (triage, plan, review on ADK)  copilot_builder.py  sandbox_builder.py
+                   sunglasses_scanner.py  model_armor_scanner.py  composite_scanner.py  fakes.py
+      bootstrap/   cli.py  spec.py  agent_request.py  template.py  terraform_plan.py  security_harness.py
 ```
 
 #### Core
 
 | Component | Does | State |
 |---|---|---|
-| `models.py` | Plain data types: `Issue`, `TriageResult`, `Plan`, `BuildResult`, `PRSnapshot`, `ReviewResult`, `ScanVerdict`, `TaskOutcome` (with in-memory `RunArtefacts` for scorers), `TraceEvent`, the `Decision` enum and the `AdapterError` family | built |
-| `ports.py` | The interfaces: `Triager`, `Planner`, `Builder`, `Reviewer`, `HumanGate`, `InputScanner`, `GitHubPort` (assign to Copilot, comment, wait for checks, read a file, list files, create an issue and find open issues for automations) and `RequesterAccess` (is this person allowed to raise a request in this repository) | against fakes. Only fakes exist for `GitHubPort` and `RequesterAccess`. |
-| `workflow.py` | `IssueToMerge`: runs the loop and records a trace. Escalates on any adapter or residency error. | against fakes |
-| `scorers.py` | The learning loop's grader (see "Advisory scorers" below). Not imported by `workflow.py` or `nodes/`. | against fakes. Scripted only. |
-| `automations.py` | The trigger in front of the loop (see "What starts the loop" below): load and validate automations, render the issue, skip while one is open, scan alert payloads. It only opens an issue. | against fakes. Dry-run only until R2. |
+| `models.py` | Plain data types: `Issue`, `TriageResult`, `Plan`, `BuildResult`, `PRSnapshot`, `ReviewResult`, `ScanVerdict`, `GateResult`, `PolicySource`, `TaskOutcome` (with in-memory `RunArtefacts` for scorers), `TraceEvent`, the `Decision` enum and the `AdapterError` family | built |
+| `ports.py` | The interfaces: `Triager`, `Planner`, `Builder`, `Reviewer`, `HumanGate`, `InputScanner`, `StructuredLLM`, `DecisionPort`, `PolicyPort`, `GitHubPort` (assign to Copilot, comment, wait for checks, read a file, list files, create an issue and find open issues for automations) and `RequesterAccess` (is this person allowed to raise a request in this repository) | against fakes. Only fakes exist for `GitHubPort` and `RequesterAccess`. |
+| `factory/workflow.py` | `IssueToMerge`: runs the loop and records a trace. Escalates on any adapter or residency error. | against fakes |
+| `control_plane/scorers.py` | The learning loop's grader (see "Advisory scorers" below). Not imported by `factory/workflow.py` or `control_plane/nodes/`. | against fakes. Scripted only. |
+| `factory/automations.py` | The trigger in front of the loop (see "What starts the loop" below): load and validate automations, render the issue, skip while one is open, scan alert payloads. It only opens an issue. | against fakes. Dry-run only until R2. |
 
 #### What starts the loop
 
@@ -297,12 +307,12 @@ The loop stops at **4 build rounds** and **400,000 tokens** (from `policy/routin
 
 | Component | Does | State |
 |---|---|---|
-| `nodes/merge_gate.py` | Applies the rules in order (below) and returns a decision, a tier, a reason and the approvers | against fakes (logic built and tested; enforced once R1 lands) |
-| `nodes/tamper_check.py` | Finds signs of weakened tests or evals in the diff: deleted tests, added skips, fewer asserts, edited baselines, lowered thresholds, edited test config | against fakes (part of the merge gate; enforced once R1 lands) |
-| `nodes/capability_check.py` | Finds newly added models, hosts, regions, data stores, dependencies and tool or protocol links in the added lines. Adds approvers. | against fakes (part of the merge gate; enforced once R1 lands) |
-| `nodes/diff_parse.py` | Reads a unified diff safely by hunk counts | against fakes (part of the merge gate; enforced once R1 lands) |
-| `nodes/input_guard.py` | Scans untrusted text before an LLM sees it: issue, CI feedback, review findings, PR comments and repo context. Modes: `shadow` and `enforce`. Fails closed. | against fakes (Model Armor is called against a recorded fixture) |
-| `nodes/repo_context.py` | Builds capped, read-only context: `AGENTS.md`, file tree and named files. Refuses unsafe or denied paths. | against fakes (part of the issue-to-merge workflow) |
+| `control_plane/nodes/merge_gate.py` | Applies the rules in order (below) and returns a decision, a tier, a reason and the approvers | against fakes (logic built and tested; enforced once R1 lands) |
+| `control_plane/nodes/tamper_check.py` | Finds signs of weakened tests or evals in the diff: deleted tests, added skips, fewer asserts, edited baselines, lowered thresholds, edited test config | against fakes (part of the merge gate; enforced once R1 lands) |
+| `control_plane/nodes/capability_check.py` | Finds newly added models, hosts, regions, data stores, dependencies and tool or protocol links in the added lines. Adds approvers. | against fakes (part of the merge gate; enforced once R1 lands) |
+| `control_plane/nodes/diff_parse.py` | Reads a unified diff safely by hunk counts | against fakes (part of the merge gate; enforced once R1 lands) |
+| `control_plane/nodes/input_guard.py` | Scans untrusted text before an LLM sees it: issue, CI feedback, review findings, PR comments and repo context. Modes: `shadow` and `enforce`. Fails closed. | against fakes (Model Armor is called against a recorded fixture) |
+| `factory/repo_context.py` | Builds capped, read-only context: `AGENTS.md`, file tree and named files. Refuses unsafe or denied paths. | against fakes (part of the issue-to-merge workflow) |
 
 The merge gate applies these rules in this order:
 
@@ -338,25 +348,28 @@ until scores have been compared with human outcomes (D-19). See [Scorers](tech/S
 
 | Component | Does | State |
 |---|---|---|
-| `adapters/adk_agents.py` | The triager, planner and reviewer on ADK. Output is a Pydantic model through `output_schema`. One retry on a bad reply, then escalate. One reused runner per role. Registers `ModelArmorPlugin` on its ADK app. | against fakes. Not run against live models or Model Armor. |
-| `adapters/copilot_builder.py` | Assigns the issue to Copilot, sends feedback as comments, waits for checks. Passes the `agent-builder` custom agent. | Logic working. The real GitHub client does not exist (R2 is blocked). |
-| `adapters/sunglasses_scanner.py` | The Sunglasses scanner behind `InputScanner`. Imported lazily. | built |
-| `adapters/model_armor_scanner.py` | The Model Armor scanner behind `InputScanner`. Regional endpoint, template from config. Needs the `armor` extra. | against fakes (a recorded fixture; not run live) |
-| `adapters/composite_scanner.py` | Runs several scanners. Blocked if any blocks. A scanner that errors counts as a block. | built |
-| `adapters/sandbox_builder.py` | A builder that would run a Cloud Run Job | proposed: a stub in the code (it raises `NotImplementedError`) |
-| `adapters/fakes.py` | Scripted stand-ins, including a fake GitHub and a fake scorer model | built |
+| `factory/adapters/adk_agents.py` | The triager, planner and reviewer on ADK. Output is a Pydantic model through `output_schema`. One retry on a bad reply, then escalate. One reused runner per role. Registers `ModelArmorPlugin` on its ADK app. | against fakes. Not run against live models or Model Armor. |
+| `factory/adapters/copilot_builder.py` | Assigns the issue to Copilot, sends feedback as comments, waits for checks. Passes the `agent-builder` custom agent. | Logic working. The real GitHub client does not exist (R2 is blocked). |
+| `factory/adapters/sunglasses_scanner.py` | The Sunglasses scanner behind `InputScanner`. Imported lazily. | built |
+| `factory/adapters/model_armor_scanner.py` | The Model Armor scanner behind `InputScanner`. Regional endpoint, template from config. Needs the `armor` extra. | against fakes (a recorded fixture; not run live) |
+| `factory/adapters/composite_scanner.py` | Runs several scanners. Blocked if any blocks. A scanner that errors counts as a block. | built |
+| `factory/adapters/sandbox_builder.py` | A builder that would run a Cloud Run Job | proposed: a stub in the code (it raises `NotImplementedError`) |
+| `factory/adapters/fakes.py` | Scripted stand-ins, including a fake GitHub and a fake scorer model | built |
 
 #### Policy loading and checks
 
 | Component | Does | State |
 |---|---|---|
-| `policy.py` | `RiskPolicy` (tiers, approvers, checks, phases), `CapabilityPolicy`, `RepoContextLimits`, `Routing`, the review checklist. Case-insensitive path matching. | built |
-| `policy_validation/` | Strict Pydantic schemas for every file in `policy/`, plus cross-file checks (roles exist, checks exist as template jobs, regions fit residency, skills are pinned). Split in three: `schemas.py` (core files), `automations.py` (R8) and `loader.py` (loading and the cross-file checks). Everything is re-exported from the package. | built |
-| `golden.py` | Loads the golden workflow and RACI. Checks that all 13 steps are covered and each row has one accountable owner. | built |
-| `residency.py` | Allows only listed locations. Checks the model backend and fails closed. | built |
-| `skills.py` | Loads a skill only if routing names it and the lock pins its fingerprint | built. The lock is empty. |
+| `control_plane/policy.py` | `RiskPolicy` (tiers, approvers, checks, phases), `CapabilityPolicy`, `RepoContextLimits`, `Routing`, the review checklist. Case-insensitive path matching. | built |
+| `control_plane/policy_validation/` | Strict Pydantic schemas for every file in `policy/`, plus cross-file checks (roles exist, checks exist as template jobs, regions fit residency, skills are pinned). Split in three: `schemas.py` (core files), `automations.py` (R8) and `loader.py` (loading and the cross-file checks). Everything is re-exported from the package. | built |
+| `control_plane/golden.py` | Loads the golden workflow and RACI. Checks that all 13 steps are covered and each row has one accountable owner. | built |
+| `control_plane/residency.py` | Allows only listed locations. Checks the model backend and fails closed. | built |
+| `control_plane/decisions.py` | `MergeGateDecisions`: answers `DecisionPort` by calling `merge_gate.decide` with the same arguments | built |
+| `control_plane/policy_source.py` | `LocalPolicy`: answers `PolicyPort` over the `policy/` folder, read-only. No commit pin yet. | built |
+| `control_plane/model_calls.py` | Model-call helpers the scorers and the agents share (`ask_structured`, `model_for`, `thinking_for`). No SDK import. | built |
+| `control_plane/skills.py` | Loads a skill only if routing names it and the lock pins its fingerprint | built. The lock is empty. |
 
-#### Bootstrap CLI (`bootstrap/`)
+#### Bootstrap CLI (`factory/bootstrap/`)
 
 ```ascii
  spec.yaml ─► spec.py (validate) ─┬─► new   ─► template.py ─► a new agent repo

@@ -35,7 +35,7 @@ The guard is opt-in: it is off unless an `InputGuard` is passed to `IssueToMerge
 | Part | Does |
 |---|---|
 | `policy/input_guard.yaml` | `enabled`, `mode` (`shadow` or `enforce`), `fail_closed`, surface to Sunglasses channel, and `model_armor.require_outside_local` |
-| `nodes/input_guard.py` | Deterministic. Fails closed on a match, a scanner crash or an incomplete scan. Escalates to a human in `enforce`. |
+| `control_plane/nodes/input_guard.py` | Deterministic. Fails closed on a match, a scanner crash or an incomplete scan. Escalates to a human in `enforce`. |
 | `adapters/sunglasses_scanner.py` | The Sunglasses scanner behind the `InputScanner` port. Extra `.[guard]`, exact pin. |
 | `adapters/model_armor_scanner.py` | The Model Armor scanner behind the same port. Extra `.[armor]`. |
 | `adapters/composite_scanner.py` | `CompositeScanner` (blocks if any scanner blocks) and `default_scanner(env)` |

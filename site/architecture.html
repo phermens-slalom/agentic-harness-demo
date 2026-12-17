@@ -52,7 +52,7 @@
     <div class="crumbs"><a href="index.html">Home</a> / Architecture</div>
     <div class="eyebrow">Architecture</div>
     <h1>The code, layer by layer</h1>
-    <p class="lede">How today’s code is laid out, from the layers down to the nodes and adapters. The three layers and their contract are on <a href="how.html#control-plane">How it works</a>. Today the folder <code>app/harness/</code> holds both the control plane and the reference implementation. CP1 separates them and reorganises the folders where it helps.</p>
+    <p class="lede">How today’s code is laid out, from the layers down to the nodes and adapters. The three layers and their contract are on <a href="how.html#control-plane">How it works</a>. The folder <code>app/harness/</code> holds the control plane in <code>control_plane/</code> and the reference implementation in <code>factory/</code>, with the shared types and ports between them. Import-boundary tests keep them apart.</p>
     <nav class="page-toc" aria-label="On this page"><a href="#layers">What each layer holds</a> <a href="#loop">Issue-to-merge loop</a> <a href="#architecture">C4 views, generated agent, tech stack</a></nav>
   </div>
 </div>
@@ -160,7 +160,7 @@
     <div class="panel" role="tabpanel" id="p-c2" aria-labelledby="t-c2" hidden>
       <p class="lede">The main parts, one per top-level folder.</p>
       <div class="c2">
-        <div class="node big"><code>app/harness/</code><small>The Python package with all the logic. The folder keeps its name for now; CP1 reorganises it where it helps: workflow, nodes, adapters, bootstrap CLI. Python, Pydantic, PyYAML, optional ADK, Sunglasses and Model Armor.</small><span class="chip w">built</span></div>
+        <div class="node big"><code>app/harness/</code><small>The Python package with all the logic. <code>control_plane/</code> holds policy loading, the merge gate and detectors, residency, skills and the advisory scorers; <code>factory/</code> holds the workflow, adapters, bootstrap CLI and automations. Python, Pydantic, PyYAML, optional ADK, Sunglasses and Model Armor.</small><span class="chip w">built</span></div>
         <div class="node big"><code>policy/</code><small>The rules, as data: stages, roles, tiers, routing, regions, checklist, guard, allowlists, skills lock. Strict schemas check every file.</small><span class="chip w">built · several TODOs need owners</span></div>
         <div class="node"><code>evals/</code><small>Golden and adversarial tasks, request-parsing cases and the runner</small><span class="chip w">built · dry run</span></div>
         <div class="node"><code>agent-template/</code><small>The starting repo for one agent</small><span class="chip w">built</span></div>
@@ -176,7 +176,7 @@
         <div><code>app/harness/</code> <strong>reads</strong> <code>policy/</code> on start and checks every file against a strict schema.</div>
         <div><code>app/harness/</code> <strong>renders</strong> <code>agent-template/</code> when you run <code>agentic-bootstrap new</code>.</div>
         <div><code>evals/</code> <strong>runs</strong> the workflow and gate on saved tasks and scores the outcomes.</div>
-        <div><code>tests/</code> and <code>evals/</code> both guard <code>policy/</code> and <code>app/harness/nodes/</code>: a change there needs an eval.</div>
+        <div><code>tests/</code> and <code>evals/</code> both guard <code>policy/</code> and <code>app/harness/control_plane/nodes/</code>: a change there needs an eval.</div>
         <div><code>tests/</code> also fail on a broken docs link and on a broken or third-party-loading site.</div>
       </div>
     </div>
