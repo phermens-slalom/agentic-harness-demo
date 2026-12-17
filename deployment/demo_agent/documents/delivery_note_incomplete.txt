@@ -1,0 +1,5 @@
+SYNTHETIC DOCUMENT - generated for the CP0 demo. All names, numbers and dates are made up.
+
+Document type: Delivery Note
+Date: 2026-12-04
+Description: Sample pallet delivery, two items

@@ -21,3 +21,12 @@ harness-eval-report.json
 
 # In case someone blindly follows the instructions and generates the agent repository locally
 my-agent/
+
+# Terraform: state can hold resource IDs and identities; tfvars hold project decisions. Never commit either.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+!*.tfvars.example
+deployment/terraform/demo/.build/

@@ -1,0 +1,19 @@
+# Copy to terraform.tfvars (which is ignored by git) and fill in. Every value marked <...> is a decision for
+# the platform team and is deliberately left blank here. Never put a key, token or password in this file.
+
+project_id         = "<TODO(platform_team): project ID>"
+billing_account_id = "<TODO(platform_team): billing account ID>"
+parent             = "<TODO(platform_team): organizations/NUMBER or folders/NUMBER>"
+
+# TODO(platform_team): Q37. Confirm both against Google's availability for your project.
+model_location = "<australia-southeast1 or australia-southeast2>"
+agent_model    = "<TODO(platform_team): a Gemini model ID available in model_location>"
+
+# Leave false until the platform team has confirmed Agent Gateway for australia-southeast2 (Q37).
+enable_agent_gateway = false
+
+# The engine is not created until both of these are true. Set them only after the named people have decided.
+# TODO(platform_team): needed while enable_agent_gateway is false (no egress control in this module).
+accept_unrestricted_egress = false
+# TODO(security): the global _Required and _Default log buckets also receive audit entries.
+accept_global_default_log_buckets = false

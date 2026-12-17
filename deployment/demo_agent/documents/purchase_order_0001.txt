@@ -1,0 +1,8 @@
+SYNTHETIC DOCUMENT - generated for the CP0 demo. All names, numbers and dates are made up.
+
+Document type: Purchase Order
+Reference: PO-DEMO-0001
+Date: 2026-12-01
+Counterparty: Synthetic Supplier C
+Description: Sample software subscription, 10 seats
+Total: $3,400.00
