@@ -4,10 +4,10 @@ import unittest
 from pathlib import Path
 
 from harness import automations
-from harness.adapters.fakes import (
+from harness.bootstrap import cli
+from harness.factory.adapters.fakes import (
     FakeGitHub,
 )
-from harness.bootstrap import cli
 
 from tests.app.harness.automations.helpers import enabled
 

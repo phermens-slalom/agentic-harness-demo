@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from types import SimpleNamespace
 
-from ..models import (
+from ...models import (
     AgentProblem,
     BuildResult,
     Issue,

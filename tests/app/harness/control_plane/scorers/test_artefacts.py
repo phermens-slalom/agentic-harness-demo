@@ -6,19 +6,19 @@ import json
 import pickle
 import unittest
 
-from harness.adapters.fakes import (
+from harness.control_plane.policy import RiskPolicy
+from harness.control_plane.scorers import (
+    load_scorers,
+    run_scorers,
+    scorer_report,
+)
+from harness.factory.adapters.fakes import (
     FakePlanner,
     FakeTriager,
     RecordingHuman,
     ScriptedBuilder,
     ScriptedReviewer,
     ScriptedScorerLLM,
-)
-from harness.control_plane.policy import RiskPolicy
-from harness.control_plane.scorers import (
-    load_scorers,
-    run_scorers,
-    scorer_report,
 )
 from harness.models import (
     BuildResult,

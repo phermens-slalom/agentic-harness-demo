@@ -91,8 +91,8 @@ Each `TODO(owner)` means "ask the appropriate role or owner; do not invent the a
 | `app/harness/control_plane/scorers.py` | Add a calibration step comparing scores with human outcomes before any threshold is set (Q30) | AI governance team |
 | `policy/routing.yaml`, `policy/skills.lock.yaml` | Name the real skills, their source and the approved revision | AI governance team (Q7) |
 | `app/harness/workflow.py` | Read the spec's `egress_hosts` at run time once the GitHub client can read repo files | AI governance team |
-| `app/harness/adapters/copilot_builder.py` | Confirm the exact `custom_agent` identifier the API expects | verify when R2 is built |
-| `app/harness/adapters/adk_agents.py` | Give the reviewer the diff | R7 |
+| `app/harness/factory/adapters/copilot_builder.py` | Confirm the exact `custom_agent` identifier the API expects | verify when R2 is built |
+| `app/harness/factory/adapters/adk_agents.py` | Give the reviewer the diff | R7 |
 | `deployment/terraform/README.md` | Confirm the landing-zone claim mapping, repository identity, service-account name and minimum Vertex role for WIF | platform team |
 | `agent-template/.github/workflows/copilot-setup-steps.yml` | Install from an approved package source and pin `google-agents-cli` | security team |
 | `agent-template/.github/workflows/agent-checks.yml` | Wire `evals_no_regression` through WIF and `agents-cli eval run` | verify |

@@ -1,8 +1,8 @@
 import unittest
 
-from harness.adapters.composite_scanner import CompositeScanner, default_scanner
-from harness.adapters.fakes import FakeScanner
 from harness.control_plane.residency import ResidencyError
+from harness.factory.adapters.composite_scanner import CompositeScanner, default_scanner
+from harness.factory.adapters.fakes import FakeScanner
 from harness.models import AdapterError, ScanVerdict
 
 

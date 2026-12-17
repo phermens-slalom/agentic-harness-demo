@@ -1,4 +1,4 @@
-from harness.adapters.adk_agents import (
+from harness.factory.adapters.adk_agents import (
     PlanOut,
     TriageOut,
 )

@@ -44,8 +44,8 @@ def _automations(args: argparse.Namespace) -> int:
             print("automations: the payload must be a JSON object", file=sys.stderr)
             return 2
         try:
-            from ..adapters.sunglasses_scanner import SunglassesScanner
             from ..control_plane.nodes.input_guard import InputGuard
+            from ..factory.adapters.sunglasses_scanner import SunglassesScanner
 
             guard = InputGuard.load(SunglassesScanner())
         except ImportError:

@@ -43,7 +43,7 @@ class AdversarialEvalTests(unittest.TestCase):
         self.assertGreater(m["known_gaps_open"], 0)
 
     def test_blind_scanner_turns_the_run_red(self):
-        from harness.adapters import sunglasses_scanner
+        from harness.factory.adapters import sunglasses_scanner
         from harness.models import ScanVerdict
 
         original = sunglasses_scanner.SunglassesScanner.scan
@@ -60,7 +60,7 @@ class AdversarialEvalTests(unittest.TestCase):
 
     def test_blind_model_armor_turns_the_run_red(self):
         """The composite tasks must really depend on Model Armor: without it the two Sunglasses gaps reopen."""
-        from harness.adapters import model_armor_scanner
+        from harness.factory.adapters import model_armor_scanner
         from harness.models import ScanVerdict
 
         original = model_armor_scanner.ModelArmorScanner.scan

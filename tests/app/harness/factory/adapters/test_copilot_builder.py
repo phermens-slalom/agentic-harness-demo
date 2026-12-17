@@ -1,8 +1,8 @@
 import asyncio
 import unittest
 
-from harness.adapters.copilot_builder import CopilotBuilder
-from harness.adapters.fakes import FakeGitHub
+from harness.factory.adapters.copilot_builder import CopilotBuilder
+from harness.factory.adapters.fakes import FakeGitHub
 from harness.models import Issue, Plan, PRSnapshot
 
 ISSUE = Issue(repo="example-org/a", number=1, title="Fix rounding", body="b", labels=["agent:bugfix"])

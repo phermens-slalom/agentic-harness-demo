@@ -1,7 +1,8 @@
 import asyncio
 import unittest
 
-from harness.adapters.adk_agents import (
+from harness.control_plane.model_calls import ask_structured, model_for, thinking_for
+from harness.factory.adapters.adk_agents import (
     AdkPlanner,
     AdkReviewer,
     AdkTriager,
@@ -10,7 +11,6 @@ from harness.adapters.adk_agents import (
     ReviewOut,
     TriageOut,
 )
-from harness.control_plane.model_calls import ask_structured, model_for, thinking_for
 from harness.models import (
     AdapterError,
     AgentOutputError,
@@ -21,7 +21,7 @@ from harness.models import (
 )
 from pydantic import ValidationError
 
-from tests.app.harness.adapters.adk_agents.helpers import ENV, GOOD_PLAN, GOOD_TRIAGE, ISSUE, FakeLLM
+from tests.app.harness.factory.adapters.adk_agents.helpers import ENV, GOOD_PLAN, GOOD_TRIAGE, ISSUE, FakeLLM
 
 
 class AgentTests(unittest.TestCase):

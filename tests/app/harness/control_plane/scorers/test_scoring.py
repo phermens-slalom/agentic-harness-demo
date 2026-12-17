@@ -2,9 +2,6 @@ from __future__ import annotations
 
 import unittest
 
-from harness.adapters.fakes import (
-    ScriptedScorerLLM,
-)
 from harness.control_plane.model_calls import _UNTRUSTED
 from harness.control_plane.scorers import (
     RATIONALE_MAX,
@@ -14,6 +11,9 @@ from harness.control_plane.scorers import (
     run_scorers,
     score_schema,
     summarise,
+)
+from harness.factory.adapters.fakes import (
+    ScriptedScorerLLM,
 )
 from harness.models import (
     AdapterError,

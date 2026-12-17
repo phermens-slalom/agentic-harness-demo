@@ -153,7 +153,7 @@ CI never calls Model Armor. `evals/fixtures/model_armor.json` plays back respons
 (`FixtureModelArmorClient`). **The fixture was authored from the API shape, not recorded from the live service.** It
 proves the plumbing: any scanner can block, a scanner error or a partial run fails closed, and the verdict maps
 correctly. It does **not** prove Model Armor's detection quality: the two gap texts are matched by substring in the
-fixture. When `google-cloud-modelarmor` is installed, `tests/app/harness/adapters/test_model_armor_scanner.py` also checks that the scanner
+fixture. When `google-cloud-modelarmor` is installed, `tests/app/harness/factory/adapters/test_model_armor_scanner.py` also checks that the scanner
 reads the real response type.
 
 TODO(AI governance team): replace the fixture with responses recorded from an approved non-production template.

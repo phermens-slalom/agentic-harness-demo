@@ -14,7 +14,7 @@ needs a fully isolated build; not implemented. Shape of the implementation:
 
 from __future__ import annotations
 
-from ..models import BuildResult, Issue, Plan
+from ...models import BuildResult, Issue, Plan
 
 
 class CloudRunJobBuilder:

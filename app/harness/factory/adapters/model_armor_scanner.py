@@ -18,8 +18,8 @@ import re
 from collections.abc import Sequence
 from typing import Any
 
-from ..control_plane import residency
-from ..models import AdapterError, ScanVerdict
+from ...control_plane import residency
+from ...models import AdapterError, ScanVerdict
 
 # Enum values from google/cloud/modelarmor/v1/service.proto.
 NO_MATCH_FOUND = 1

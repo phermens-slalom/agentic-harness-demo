@@ -57,18 +57,6 @@ from typing import Any
 
 import yaml
 from harness import automations
-from harness.adapters.composite_scanner import CompositeScanner
-from harness.adapters.fakes import (
-    FakeGitHub,
-    FakePlanner,
-    FakeTriager,
-    FixtureModelArmorClient,
-    RecordingHuman,
-    ScriptedBuilder,
-    ScriptedReviewer,
-    ScriptedScorerLLM,
-)
-from harness.adapters.model_armor_scanner import ModelArmorScanner
 from harness.control_plane.nodes.input_guard import InputGuard
 from harness.control_plane.policy import RiskPolicy
 from harness.control_plane.scorers import (
@@ -80,6 +68,18 @@ from harness.control_plane.scorers import (
     run_scorers,
     scorer_report,
 )
+from harness.factory.adapters.composite_scanner import CompositeScanner
+from harness.factory.adapters.fakes import (
+    FakeGitHub,
+    FakePlanner,
+    FakeTriager,
+    FixtureModelArmorClient,
+    RecordingHuman,
+    ScriptedBuilder,
+    ScriptedReviewer,
+    ScriptedScorerLLM,
+)
+from harness.factory.adapters.model_armor_scanner import ModelArmorScanner
 from harness.models import (
     AgentProblem,
     BuildResult,
@@ -106,7 +106,7 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 def _scanner_for(task: dict):
     try:
-        from harness.adapters.sunglasses_scanner import SunglassesScanner
+        from harness.factory.adapters.sunglasses_scanner import SunglassesScanner
 
         sunglasses = SunglassesScanner()
     except ImportError:
@@ -220,7 +220,7 @@ def _scorer_setup(kind: str, directory: Path) -> tuple[dict[str, ScorerDefinitio
         raise SystemExit(f"scorers: {exc}")
     if kind == "scripted":
         return definitions, ScriptedScorerLLM(), "scripted-scorer"
-    from harness.adapters.adk_agents import AdkStructuredLLM
+    from harness.factory.adapters.adk_agents import AdkStructuredLLM
 
     return definitions, AdkStructuredLLM(), None  # the model id comes from config, via model_for("scorer")
 

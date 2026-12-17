@@ -4,12 +4,12 @@ import unittest
 from types import ModuleType, SimpleNamespace
 from unittest import mock
 
-from harness.adapters.adk_agents import (
+from harness.control_plane.model_calls import ask_structured
+from harness.control_plane.residency import ResidencyError
+from harness.factory.adapters.adk_agents import (
     AdkStructuredLLM,
     TriageOut,
 )
-from harness.control_plane.model_calls import ask_structured
-from harness.control_plane.residency import ResidencyError
 from harness.models import (
     AdapterError,
     AgentOutputError,

@@ -35,13 +35,13 @@ from typing import Any, Literal, TypeVar
 
 from pydantic import BaseModel, Field, model_validator
 
-from ..control_plane import residency
-from ..control_plane.model_calls import _UNTRUSTED, ask_structured, model_for, thinking_for
-from ..control_plane.policy import POLICY_DIR, load_review_checklist
-from ..control_plane.policy_validation import InputGuard as InputGuardSchema
-from ..control_plane.policy_validation import load_policy_file
-from ..control_plane.skills import SkillProvenance, load_skills
-from ..models import (
+from ...control_plane import residency
+from ...control_plane.model_calls import _UNTRUSTED, ask_structured, model_for, thinking_for
+from ...control_plane.policy import POLICY_DIR, load_review_checklist
+from ...control_plane.policy_validation import InputGuard as InputGuardSchema
+from ...control_plane.policy_validation import load_policy_file
+from ...control_plane.skills import SkillProvenance, load_skills
+from ...models import (
     AdapterError,
     AgentOutputError,
     AgentProblem,
@@ -52,7 +52,7 @@ from ..models import (
     ReviewResult,
     TriageResult,
 )
-from ..ports import StructuredLLM
+from ...ports import StructuredLLM
 
 T = TypeVar("T", bound=BaseModel)
 _PROBLEM = (

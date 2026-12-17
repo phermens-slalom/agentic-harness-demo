@@ -3,9 +3,9 @@ import json
 import unittest
 from types import SimpleNamespace
 
-from harness.adapters.fakes import FixtureModelArmorClient
-from harness.adapters.model_armor_scanner import CHUNK_CHARS, ModelArmorScanner, ScannerError
 from harness.control_plane.residency import ResidencyError, template_location
+from harness.factory.adapters.fakes import FixtureModelArmorClient
+from harness.factory.adapters.model_armor_scanner import CHUNK_CHARS, ModelArmorScanner, ScannerError
 
 from tests.helpers import ROOT
 

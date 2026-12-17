@@ -13,8 +13,8 @@ not tokens, so `tokens_used` is 0 and the iteration cap in routing.yaml is the b
 
 from __future__ import annotations
 
-from ..models import BuildResult, Issue, Plan
-from ..ports import GitHubPort
+from ...models import BuildResult, Issue, Plan
+from ...ports import GitHubPort
 
 # Profile shipped in the template at .github/agents/agent-builder.agent.md. GitHub names an agent by
 # its file name without the .md/.agent.md suffix unless `name` is set; the REST docs only say

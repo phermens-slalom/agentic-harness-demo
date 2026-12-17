@@ -10,8 +10,8 @@ from __future__ import annotations
 import os
 from collections.abc import Mapping, Sequence
 
-from ..models import AdapterError, ScanVerdict
-from ..ports import InputScanner
+from ...models import AdapterError, ScanVerdict
+from ...ports import InputScanner
 
 
 class CompositeScanner:

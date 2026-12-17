@@ -1,7 +1,9 @@
 import asyncio
 import unittest
 
-from harness.adapters.fakes import (
+from harness.control_plane.nodes.input_guard import InputGuard
+from harness.control_plane.policy import RiskPolicy
+from harness.factory.adapters.fakes import (
     FakePlanner,
     FakeScanner,
     FakeTriager,
@@ -9,8 +11,6 @@ from harness.adapters.fakes import (
     ScriptedBuilder,
     ScriptedReviewer,
 )
-from harness.control_plane.nodes.input_guard import InputGuard
-from harness.control_plane.policy import RiskPolicy
 from harness.models import BuildResult, Decision, ReviewResult
 from harness.workflow import IssueToMerge
 

@@ -1,8 +1,8 @@
 import asyncio
 import unittest
 
-from harness.adapters.fakes import FakeGitHub
 from harness.control_plane.policy import RepoContextLimits, Routing
+from harness.factory.adapters.fakes import FakeGitHub
 from harness.factory.repo_context import build_repo_context, safe_path
 
 LIMITS = RepoContextLimits(

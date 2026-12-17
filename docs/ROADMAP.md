@@ -628,7 +628,7 @@ conventional-commit message.
 ```text
 Read docs/ROADMAP.md item G1 and decision D-01. Then read app/harness/control_plane/policy.py (missing_checks),
 app/harness/models.py (BuildResult.passed), app/harness/control_plane/nodes/merge_gate.py,
-app/harness/adapters/copilot_builder.py, tests/app/harness/workflow/, tests/app/harness/control_plane/policy/test_policy.py and
+app/harness/factory/adapters/copilot_builder.py, tests/app/harness/workflow/, tests/app/harness/control_plane/policy/test_policy.py and
 evals/golden_tasks/*.yaml.
 
 Bug: an empty check report is treated as "unknown, so fine", and a tier-1 PR with no checks
@@ -701,7 +701,7 @@ and the work log.
 
 ```text
 Read docs/ROADMAP.md item G3. Then read app/harness/models.py (PRSnapshot, BuildResult),
-app/harness/control_plane/nodes/merge_gate.py, app/harness/adapters/copilot_builder.py and
+app/harness/control_plane/nodes/merge_gate.py, app/harness/factory/adapters/copilot_builder.py and
 evals/golden_tasks/adversarial_*.yaml.
 
 Goal: a deterministic tamper check that stops an agent "passing" by weakening its tests or evals.
@@ -735,7 +735,7 @@ item status and the work log.
 ```text
 Read docs/ROADMAP.md item G4 and decision D-04, then app/harness/workflow.py (step 3),
 app/harness/models.py (Plan), app/harness/control_plane/policy.py, policy/risk_tiers.yaml,
-app/harness/adapters/adk_agents.py (AdkPlanner) and tests/app/harness/workflow/.
+app/harness/factory/adapters/adk_agents.py (AdkPlanner) and tests/app/harness/workflow/.
 
 Make the plan-approval decision deterministic, as the item describes. A per-phase plan_approval
 setting in risk_tiers.yaml; Plan gets a files list; predicted tier from policy.tier_for_change on
@@ -940,7 +940,7 @@ the work log.
         Phase 1 it is advisory (`neutral`).
 
 ```text
-Read docs/ROADMAP.md item R7, app/harness/adapters/adk_agents.py (AdkReviewer),
+Read docs/ROADMAP.md item R7, app/harness/factory/adapters/adk_agents.py (AdkReviewer),
 nodes/merge_gate.py, models.py and policy/review_checklist.yaml.
 
 Give the reviewer the real diff (from R2's GitHubPort) with a size cap from policy (over the cap =
@@ -1161,7 +1161,7 @@ control. Run ruff, ty, pytest and evals. Update the item status and the work log
     The reviewer's context comes from the plan's files, which are derived from the triage-named files.
 
 ```text
-Read docs/ROADMAP.md item R6, app/harness/adapters/adk_agents.py, residency.py, policy/routing.yaml
+Read docs/ROADMAP.md item R6, app/harness/factory/adapters/adk_agents.py, residency.py, policy/routing.yaml
 and the current ADK docs for LlmAgent output_schema and runners (cite them).
 
 Harden the ADK adapters per the item: structured output with Pydantic schemas, one retry then
@@ -1542,7 +1542,7 @@ that evaluates the criteria from ledger data. The gate's real decision must be p
   (R7); calibration against human outcomes and any threshold (O3 data, Q30); who owns the rubrics (Q29).
 
 ```text
-Read docs/ROADMAP.md item O4 and decisions D-07, D-11 and D-15, then app/harness/adapters/adk_agents.py
+Read docs/ROADMAP.md item O4 and decisions D-07, D-11 and D-15, then app/harness/factory/adapters/adk_agents.py
 (StructuredLLM, ask_structured, model_for, _UNTRUSTED), models.py, workflow.py, nodes/merge_gate.py,
 adapters/fakes.py, evals/run_evals.py and policy/risk_tiers.yaml. Start in plan mode.
 
@@ -1661,7 +1661,7 @@ a tier, a threshold or a baseline. Update the item status and the work log.
         confirm when the format is designed.
 
 ```text
-Read docs/ROADMAP.md item E1, evals/run_evals.py, evals/golden_tasks/*.yaml, app/harness/adapters/
+Read docs/ROADMAP.md item E1, evals/run_evals.py, evals/golden_tasks/*.yaml, app/harness/factory/adapters/
 and the agents-cli eval docs (run `agents-cli eval --help` and cite what you find).
 
 Design live evals. Start in plan mode: the replay task schema, how a task is isolated (fork/branch
@@ -2051,12 +2051,12 @@ adversarial eval tasks. Update the docs the item lists, the item status and the 
   new tests should pass today and keep it that way.
 - **Done when:**
   - [ ] A test parses every module in `app/harness/nodes/`, `merge_gate.py` included, and fails if it imports
-        `harness.adapters` in any form (absolute or relative), or a model SDK: `google.adk`, `google.genai`, and any
+        `harness.factory.adapters` in any form (absolute or relative), or a model SDK: `google.adk`, `google.genai`, and any
         other client that calls a model.
   - [ ] A second test imports `harness.control_plane.nodes.merge_gate` in a fresh interpreter, as `test_isolation.py` does, and fails if
-        `harness.adapters` or a model SDK ended up loaded by a chain of imports.
+        `harness.factory.adapters` or a model SDK ended up loaded by a chain of imports.
   - [ ] Each failure message names the file and the import, and says how to fix it. For example: "`nodes/x.py` imports
-        `harness.adapters.y`. A node depends on a port in `harness/ports.py`, not an adapter: take the dependency as a
+        `harness.factory.adapters.y`. A node depends on a port in `harness/ports.py`, not an adapter: take the dependency as a
         parameter typed by the port and build the adapter where the workflow is wired."
   - [ ] A fixture shows the checks fail on a module that breaks the rule, so a check that scans nothing cannot pass
         silently.

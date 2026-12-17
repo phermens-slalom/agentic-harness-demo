@@ -1,7 +1,9 @@
 import asyncio
 import unittest
 
-from harness.adapters.fakes import (
+from harness.control_plane.nodes.input_guard import InputGuard
+from harness.control_plane.policy import RiskPolicy
+from harness.factory.adapters.fakes import (
     FakePlanner,
     FakeScanner,
     FakeTriager,
@@ -9,8 +11,6 @@ from harness.adapters.fakes import (
     ScriptedBuilder,
     ScriptedReviewer,
 )
-from harness.control_plane.nodes.input_guard import InputGuard
-from harness.control_plane.policy import RiskPolicy
 from harness.models import BuildResult, Decision, Issue
 from harness.workflow import IssueToMerge
 
@@ -127,7 +127,7 @@ class SunglassesIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         try:
-            from harness.adapters.sunglasses_scanner import SunglassesScanner
+            from harness.factory.adapters.sunglasses_scanner import SunglassesScanner
 
             cls.s = SunglassesScanner()
         except ImportError:

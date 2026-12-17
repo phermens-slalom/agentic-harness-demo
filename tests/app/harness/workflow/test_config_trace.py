@@ -1,6 +1,6 @@
 import unittest
 
-from harness.adapters.fakes import (
+from harness.factory.adapters.fakes import (
     FakePlanner,
     ScriptedReviewer,
 )

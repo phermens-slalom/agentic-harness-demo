@@ -1,18 +1,18 @@
 import asyncio
 import unittest
 
-from harness.adapters.adk_agents import (
+from harness.control_plane.model_calls import ask_structured
+from harness.factory.adapters.adk_agents import (
     PlanOut,
     ReviewOut,
     TriageOut,
 )
-from harness.control_plane.model_calls import ask_structured
 from harness.models import (
     AgentOutputError,
 )
 from pydantic import ValidationError
 
-from tests.app.harness.adapters.adk_agents.helpers import GOOD_TRIAGE, FakeLLM, invalid
+from tests.app.harness.factory.adapters.adk_agents.helpers import GOOD_TRIAGE, FakeLLM, invalid
 
 
 class StructuredRetryTests(unittest.TestCase):

@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import unittest
 
-from harness.adapters.fakes import (
-    ScriptedScorerLLM,
-)
 from harness.control_plane.scorers import (
     ScorerAgent,
     run_scorers,
+)
+from harness.factory.adapters.fakes import (
+    ScriptedScorerLLM,
 )
 from harness.models import (
     AdapterError,

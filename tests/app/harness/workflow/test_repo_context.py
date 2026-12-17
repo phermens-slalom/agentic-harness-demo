@@ -1,7 +1,7 @@
 import typing
 import unittest
 
-from harness.adapters.fakes import (
+from harness.factory.adapters.fakes import (
     ScriptedBuilder,
 )
 from harness.models import Decision

@@ -2,12 +2,12 @@ import dataclasses
 import unittest
 
 from harness import automations
-from harness.adapters.fakes import (
+from harness.automations import FireStatus
+from harness.control_plane.nodes.input_guard import InputGuard
+from harness.factory.adapters.fakes import (
     FakeGitHub,
     FakeScanner,
 )
-from harness.automations import FireStatus
-from harness.control_plane.nodes.input_guard import InputGuard
 
 from tests.app.harness.automations.helpers import enabled, run
 

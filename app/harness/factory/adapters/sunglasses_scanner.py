@@ -3,7 +3,7 @@ pip install ".[guard]". Import is lazy so the harness runs without it; the guard
 
 from __future__ import annotations
 
-from ..models import ScanVerdict
+from ...models import ScanVerdict
 
 
 class SunglassesScanner:
