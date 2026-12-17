@@ -2,6 +2,7 @@
 run them. They do not replace `terraform fmt -check` and `terraform validate`, which the README lists."""
 
 import re
+import subprocess
 import unittest
 
 import yaml
@@ -102,11 +103,24 @@ class TestNoSecrets(unittest.TestCase):
             for word in SECRET_WORDS:
                 self.assertNotIn(word, strip_comments(text).lower(), f"{name}: {word}")
 
-    def test_no_tfvars_or_state_is_committed(self) -> None:
-        found = [
-            p.name for p in DEMO.rglob("*") if p.suffix in (".tfvars", ".tfstate") or p.name == ".terraform"
-        ]
-        self.assertEqual(found, [])
+    def test_no_tfvars_or_state_is_tracked_and_the_ignore_rules_cover_them(self) -> None:
+        # Tracked files, not the working tree: a person following the README leaves ignored files here.
+        tracked = subprocess.run(
+            ["git", "ls-files", "--", str(DEMO)], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.split()
+        bad = [f for f in tracked if f.endswith((".tfvars", ".tfstate", ".tfplan")) or "/.terraform/" in f]
+        self.assertEqual(bad, [])
+        for name in (
+            "terraform.tfvars",
+            "terraform.tfstate",
+            "demo.tfplan",
+            ".terraform/x",
+            ".build/a.tar.gz",
+        ):
+            ignored = subprocess.run(
+                ["git", "check-ignore", "-q", "--no-index", str(DEMO / name)], cwd=ROOT, check=False
+            )
+            self.assertEqual(ignored.returncode, 0, f"{name} is not git-ignored")
 
     def test_outputs_are_identifiers_only(self) -> None:
         self.assertNotIn("sensitive", code("outputs.tf"))
@@ -119,7 +133,7 @@ class TestPinsAndResourceTypes(unittest.TestCase):
         providers = re.search(r"required_providers \{(.*?)\n  \}", code("versions.tf"), re.DOTALL)
         assert providers is not None
         self.assertEqual(len(re.findall(r"source\s*=", providers.group(1))), 3)
-        self.assertEqual(len(re.findall(r'version\s*=\s*"~> \d+\.\d+"', providers.group(1))), 3)
+        self.assertEqual(len(re.findall(r'version\s*=\s*"~> \d+\.\d+\.0"', providers.group(1))), 3)
 
     def test_only_confirmed_resource_types_are_declared(self) -> None:
         declared = set()

@@ -33,7 +33,8 @@ QUEUE_STANDARD = "standard_review"
 QUEUE_FINANCE = "finance_review"
 QUEUE_MANUAL = "manual_review"
 
-_AMOUNT = re.compile(r"^\$?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(?:AUD)?$")
+# Commas only as thousands separators: 1,250.00 and 1250.00 pass; 1,,234 and 12,34 do not.
+_AMOUNT = re.compile(r"^\$?\s*((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]{1,2})?)\s*(?:AUD)?$")
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\.txt$")
 
 

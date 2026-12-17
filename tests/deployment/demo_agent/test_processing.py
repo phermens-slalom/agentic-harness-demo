@@ -42,6 +42,19 @@ class TestExtraction(unittest.TestCase):
         fields = processing.extract_fields("Document type: Invoice\nTotal: about a thousand\nReference:\n")
         self.assertEqual(fields, {"document_type": "invoice"})
 
+    def test_commas_are_accepted_only_as_thousands_separators(self) -> None:
+        for bad in ("1,,234", "12,34", "1,23,456", ",123", "1234,567", "1,234,5"):
+            with self.subTest(total=bad):
+                self.assertNotIn("total_amount", processing.extract_fields(f"Total: {bad}"))
+        for good, value in (("1,234", 1234.0), ("1234.5", 1234.5), ("1,234,567.89 AUD", 1234567.89)):
+            with self.subTest(total=good):
+                self.assertEqual(processing.extract_fields(f"Total: {good}")["total_amount"], value)
+
+    def test_malformed_total_on_an_invoice_goes_to_manual_review(self) -> None:
+        text = "Document type: Invoice\nReference: R\nDate: d\nCounterparty: c\nTotal: 1,,234"
+        routing = processing.route_for_review(processing.extract_fields(text))
+        self.assertEqual(routing["queue"], processing.QUEUE_MANUAL)
+
     def test_first_value_wins(self) -> None:
         self.assertEqual(processing.extract_fields("Reference: A-1\nReference: B-2")["reference"], "A-1")
 

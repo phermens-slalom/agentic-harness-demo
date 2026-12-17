@@ -37,9 +37,12 @@ def handle(path: str, body: dict[str, Any], run: Callable[[str], str]) -> list[d
     demo agent does not stream tokens)."""
     method = body.get("class_method")
     allowed = UNARY_METHODS if path == UNARY_PATH else STREAM_METHODS
-    if method not in allowed:
+    if not isinstance(method, str) or method not in allowed:
         raise BadRequest(f"class_method must be one of {sorted(allowed)} for {path}")
-    message = (body.get("input") or {}).get("message")
+    payload = body.get("input")
+    if not isinstance(payload, dict):
+        raise BadRequest("input must be a JSON object")
+    message = payload.get("message")
     if not isinstance(message, str) or not message.strip():
         raise BadRequest("input.message must be a non-empty string")
     return [{"output": run(message)}]
@@ -80,21 +83,35 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         self._send(200 if self.path == "/" else 404, b"ok" if self.path == "/" else b"", "text/plain")
 
-    def do_POST(self) -> None:
+    def _read_body(self) -> dict[str, Any]:
+        """Parse the request into a JSON object. Every parsing problem becomes BadRequest, so nothing from the
+        agent run can reach the 400 path."""
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= MAX_BODY_BYTES:
-                raise BadRequest("body must be 1 to 20000 bytes")
+        except ValueError:
+            raise BadRequest("Content-Length must be a number") from None
+        if not 0 < length <= MAX_BODY_BYTES:
+            raise BadRequest("body must be 1 to 20000 bytes")
+        try:
             body = json.loads(self.rfile.read(length))
-            if self.path not in (UNARY_PATH, STREAM_PATH) or not isinstance(body, dict):
-                raise BadRequest("unknown path or body is not a JSON object")
+        except ValueError:  # JSON syntax errors and invalid UTF-8
+            raise BadRequest("body is not valid JSON") from None
+        if self.path not in (UNARY_PATH, STREAM_PATH) or not isinstance(body, dict):
+            raise BadRequest("unknown path or body is not a JSON object")
+        return body
+
+    def do_POST(self) -> None:
+        try:
+            body = self._read_body()
             chunks = handle(self.path, body, self.run)
-        except (BadRequest, json.JSONDecodeError, ValueError) as exc:
-            log.info("rejected request: %s", type(exc).__name__)
+        except BadRequest as exc:
+            log.info("rejected request")
             self._send(400, json.dumps({"error": str(exc)}).encode(), "application/json")
             return
-        except Exception:  # the agent or model failed; do not echo details or content
-            log.exception("agent run failed")
+        except Exception as exc:  # noqa: BLE001 (any agent or model failure becomes a sanitised 500)
+            # The agent or model failed. Log a fixed message and the exception type only: the exception text
+            # and its chained causes can hold the prompt or document contents, so no traceback is written.
+            log.error("agent run failed (%s)", type(exc).__name__)
             self._send(500, json.dumps({"error": "agent run failed"}).encode(), "application/json")
             return
         data = (

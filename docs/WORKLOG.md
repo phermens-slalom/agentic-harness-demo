@@ -16,6 +16,10 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   `deployment/` (it covered only `docs/`, `README.md` and `AGENTS.md`, so the new README was not being checked).
   `deployment/terraform/README.md` says how to create, inspect and tear down; CP5, CP6 and CP7 name the environment as
   their live target. CP0 is `doing`, with its first box ticked.
+  Review fixes in the same PR: the demo server validates envelope field types, returns 400 only for parsing errors,
+  and logs a fixed message with the exception type (no text or traceback, which could hold a prompt); amounts accept
+  commas only as thousands separators; provider pins are `~> 8.12.0` and `~> 2.8.0`; the secrets test reads tracked
+  files and checks the ignore rules instead of scanning the working tree.
 - **Learned:** Terraform 1.17.3 and the google, google-beta and archive providers were fetched from
   `releases.hashicorp.com` (checksums and HashiCorp's signature verified) because the registry is not reachable
   here. `terraform validate` caught a real error (a project name cannot contain brackets). The provider schema
