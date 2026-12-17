@@ -18,7 +18,14 @@ FENCE = re.compile(r"^\s*(```|~~~)")
 
 
 def _markdown_files() -> list[Path]:
-    return sorted([*ROOT.joinpath("docs").rglob("*.md"), ROOT / "README.md", ROOT / "AGENTS.md"])
+    return sorted(
+        [
+            *ROOT.joinpath("docs").rglob("*.md"),
+            *ROOT.joinpath("deployment").rglob("*.md"),
+            ROOT / "README.md",
+            ROOT / "AGENTS.md",
+        ]
+    )
 
 
 def _slug(heading: str) -> str:

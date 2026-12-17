@@ -1,0 +1,3 @@
+# Range matches the `adk` extra in the repository's pyproject.toml. TODO(platform_team): pin the exact
+# version once a person has deployed and checked it (the repository pins ADK exactly in R3).
+google-adk>=2.12,<3

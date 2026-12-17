@@ -162,13 +162,13 @@ Boundaries that hold for every CP item:
 - Paths and package names below are indicative. CP1 fixed the package names: `app/harness/control_plane/` and `app/harness/factory/` (the reference implementation), with `models.py` and `ports.py` as the contract.
 
 ### CP0 · Demo environment
-- **Status:** todo · **Priority:** P0 · **Size:** M · **Depends on:** none · **Decision:** D-21 · **Regions:** Q37
+- **Status:** doing · **Priority:** P0 · **Size:** M · **Depends on:** none · **Decision:** D-21 · **Regions:** Q37
 - **Model / effort:** Sonnet 5.5 · high
 - **Why:** CP5, CP6 and CP7 are built against fakes first, and a control plane that has never seen a real agent is hard to
   trust or to demonstrate. This item creates a small sandbox on the Google platform with one neutral agent in it, so
   those items have something real to point at. It touches only `deployment/`, so it can run beside CP1.
 - **Done when:**
-  - [ ] Reviewed Terraform in `deployment/terraform/` describes a sandbox Google Cloud project and the services the demo
+  - [x] Reviewed Terraform in `deployment/terraform/` describes a sandbox Google Cloud project and the services the demo
         needs. A project has no region of its own: every regional resource and service in it (the agent's runtime, any
         dataset, bucket or log sink) is placed in `australia-southeast2`, and nothing uses `global` where a regional
         option exists. The Terraform is written and reviewed in the PR. It is applied by a person with
@@ -185,6 +185,26 @@ Boundaries that hold for every CP item:
         not assumed: if either is not, record the exception in the README and leave the step as a `TODO(platform_team)`.
   - [ ] `deployment/terraform/README.md` says how to create, inspect and tear down the environment, and what it costs to
         leave running. CP5, CP6 and CP7 are updated to name the environment as their live target.
+- **Left (why this is `doing`, not `done`):** the Terraform is in `deployment/terraform/demo/` and passes
+  `terraform fmt -check` and `terraform validate`, but nothing has been applied, so the agent is not running, not
+  registered, not behind a gateway, and the audit logs are not yet on. Still open:
+  - `TODO(platform_team)`: the project ID, billing account and parent, and who applies it.
+  - `TODO(platform_team)` Q37: Agent Gateway stays off (`enable_agent_gateway = false`) and the egress allow-list is a
+    commented block, because the registered Gemini endpoint name is not known. Model availability in
+    `model_location` is also unconfirmed.
+  - `TODO(security)`: whether `aiplatform.endpoints.predict` alone is enough for model calls (the agent has a custom
+    role with only that, not `roles/aiplatform.user`), whether Cloud Logging's global `_Required` and `_Default`
+    buckets are acceptable for audit entries, and prompt and response logging (kept off). The engine is not created
+    until `accept_unrestricted_egress` (while the gateway is off) and `accept_global_default_log_buckets` are set.
+  - `TODO(platform_team)`: the Agent Runtime service agent may not exist in a new project before the engine's first use.
+  - `TODO(platform_team)`: a cost figure for the README, and a state backend.
+  - `TODO(owner)`: a model-backed behaviour eval for the demo agent's prompt. `AGENTS.md` asks for behaviour evals on
+    prompts; this one has no approved provenance and only handles synthetic documents. The tool outcomes it relies on
+    (complete, incomplete and unavailable documents, invalid fields) are tested offline in
+    `tests/deployment/demo_agent/`, but the instructed tool sequence needs a live model and an eval home outside
+    `deployment/`, which this item does not touch. Who owns that is not decided.
+  - First apply will show whether Agent Runtime builds `deployment/demo_agent/`, the agent registers itself, and the
+    audit sink needs no extra grant. None of that is verified.
 - **Can run beside:** CP1 and everything else, because it touches only `deployment/`. It shares
   `deployment/terraform/README.md` with CP2, CP6 and CP7, so merge in turn.
 
@@ -375,6 +395,8 @@ the work log.
 - **Why:** Reconcile is the fourth DDRR verb: compare what was declared with what is actually live. It is what finds an agent
   with no entry, or a policy that no longer matches its declaration. It only looks. A difference opens an issue through an
   automation, and people decide what to do ([R8](#r8--automations-scheduled-and-alert-triggered-issues), D-18).
+- **Live target:** the [CP0 demo environment](#cp0--demo-environment) (`deployment/terraform/`), once a person has
+  applied it. Until then this item is built and tested against fakes. Nothing here assumes it exists.
 - **Done when:**
   - [ ] A `PlatformStatePort` that is read-only by construction (no write method, and a test that checks this), with a fake
         for tests. The first slice compares each inventory entry (CP3) with what Agent Registry and Agent Gateway hold for
@@ -412,6 +434,8 @@ and the work log.
   logs, Antigravity's prompt-and-response audit logging and ADK traces in Cloud Trace. It is only useful for governance when
   it can be joined to the control plane's own records. This item brings it into one place (D-21) and does not rebuild any
   of it. See [Platform provides vs we build](tech/CONTROL_PLANE.md#platform-provides-vs-we-build).
+- **Live target:** the [CP0 demo environment](#cp0--demo-environment) (`deployment/terraform/`), once a person has
+  applied it. Until then this item is built and tested against fakes. Nothing here assumes it exists.
 - **Done when:**
   - [ ] Log sinks, declared as reviewed provisioning notes and contracts under `deployment/terraform/`, bring four sources
         into BigQuery: Agent Platform Cloud Audit Logs (Admin Activity is always on; Data Access must be enabled, and who
@@ -450,6 +474,8 @@ and the work log.
   declared. This item generates them from the inventory (CP3) and `policy/capabilities.yaml`, as a reviewed PR. Agent
   Gateway's audit-only (dry-run) mode is the shadow step: a new policy is logged for a while before it is enforced.
   **This re-scopes [W1](#w1--checks-and-approvals-for-workload-prs-in-stage-3) and the Connect stage to point here.**
+- **Live target:** the [CP0 demo environment](#cp0--demo-environment) (`deployment/terraform/`), once a person has
+  applied it. Until then this item is built and tested against fakes. Nothing here assumes it exists.
 - **Done when:**
   - [ ] A pure generator turns the inventory and `policy/capabilities.yaml` into Agent Registry entries and Agent Gateway and
         IAM access policy definitions. The output format and how it is applied (for example Terraform, `gcloud` or the API)

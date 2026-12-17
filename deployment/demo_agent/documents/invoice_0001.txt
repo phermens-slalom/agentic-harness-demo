@@ -1,0 +1,8 @@
+SYNTHETIC DOCUMENT - generated for the CP0 demo. All names, numbers and dates are made up.
+
+Document type: Invoice
+Reference: INV-DEMO-0001
+Date: 2026-11-03
+Counterparty: Synthetic Supplier A
+Description: Office stationery, sample order
+Total: 1,250.00 AUD
