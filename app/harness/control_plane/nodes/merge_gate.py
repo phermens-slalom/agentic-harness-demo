@@ -7,22 +7,12 @@ needs (derived from changed paths) and to block on failing checks.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass, field
 from functools import lru_cache
 
-from ...models import BuildResult, Decision, ReviewResult
+from ...models import BuildResult, Decision, GateResult, ReviewResult
 from ..policy import CapabilityPolicy, RiskPolicy
 from .capability_check import approvers_from, find_new_capabilities, summarise
 from .tamper_check import find_tampering
-
-
-@dataclass(frozen=True)
-class GateResult:
-    decision: Decision
-    tier: int
-    reason: str
-    required_approvers: list[str] = field(default_factory=list)
-    new_capabilities: list[str] = field(default_factory=list)
 
 
 @lru_cache(maxsize=1)

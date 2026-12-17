@@ -6,11 +6,22 @@ orchestration."""
 
 from __future__ import annotations
 
-from typing import Protocol, TypeVar
+from collections.abc import Mapping, Sequence
+from typing import Any, Protocol, TypeVar
 
 from pydantic import BaseModel
 
-from .models import BuildResult, Issue, Plan, PRSnapshot, ReviewResult, ScanVerdict, TriageResult
+from .models import (
+    BuildResult,
+    GateResult,
+    Issue,
+    Plan,
+    PolicySource,
+    PRSnapshot,
+    ReviewResult,
+    ScanVerdict,
+    TriageResult,
+)
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -99,3 +110,30 @@ class InputScanner(Protocol):
     reaches the model; it never replaces the merge gate or human approval). May raise on failure."""
 
     def scan(self, text: str, channel: str) -> ScanVerdict: ...
+
+
+class DecisionPort(Protocol):
+    """Reference implementation -> control plane: "here is the build and its review; what is the decision?"
+
+    Answered by deterministic code, never a model. Stage-aware decisions come with CP4; today the one stage
+    asked about is the merge gate.
+    """
+
+    def decide(
+        self,
+        build: BuildResult,
+        review: ReviewResult,
+        *,
+        builder_id: str = "builder-agent",
+        egress_hosts: Sequence[str] = (),
+    ) -> GateResult: ...
+
+
+class PolicyPort(Protocol):
+    """The declared policy, read-only. The control plane implements it; callers never write policy."""
+
+    def source(self) -> PolicySource: ...
+
+    def document(self, name: str) -> Mapping[str, Any]:
+        """One validated policy file by name, for example `risk_tiers.yaml`. Raises KeyError for an unknown name."""
+        ...

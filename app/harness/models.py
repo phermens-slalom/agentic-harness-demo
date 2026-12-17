@@ -198,3 +198,23 @@ class TaskOutcome:
     trace: list[TraceEvent] = field(default_factory=list)
     # In memory only, for advisory scorers (O4). Never traced, audited or reported; it has no effect on the decision.
     artefacts: RunArtefacts | None = field(default=None, repr=False, compare=False)
+
+
+@dataclass(frozen=True)
+class GateResult:
+    """What the merge gate decided: the decision, the tier, why, and who must approve."""
+
+    decision: Decision
+    tier: int
+    reason: str
+    required_approvers: list[str] = field(default_factory=list)
+    new_capabilities: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class PolicySource:
+    """Where the declared policy came from. `commit_sha` is None for a working tree.
+    TODO(AI governance team): pinning policy to a commit SHA is later control-plane work; nothing pins it today."""
+
+    directory: str
+    commit_sha: str | None = None

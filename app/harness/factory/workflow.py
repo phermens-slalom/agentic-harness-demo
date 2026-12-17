@@ -19,13 +19,13 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Sequence
 
+from ..control_plane.decisions import MergeGateDecisions
 from ..control_plane.golden import GoldenWorkflow
-from ..control_plane.nodes import merge_gate
 from ..control_plane.nodes.input_guard import InputGuard
 from ..control_plane.policy import RiskPolicy, Routing
 from ..control_plane.residency import ResidencyError
 from ..models import AdapterError, AgentProblem, Decision, Issue, RunArtefacts, TaskOutcome, TraceEvent
-from ..ports import Builder, GitHubPort, HumanGate, Planner, Reviewer, Triager
+from ..ports import Builder, DecisionPort, GitHubPort, HumanGate, Planner, Reviewer, Triager
 from .repo_context import build_repo_context
 
 
@@ -44,6 +44,7 @@ class IssueToMerge:
         guard: InputGuard | None = None,
         egress_hosts: Sequence[str] = (),
         repo: GitHubPort | None = None,
+        decisions: DecisionPort | None = None,
     ):
         self.triager, self.planner, self.builder = triager, planner, builder
         self.reviewer, self.human = reviewer, human
@@ -56,6 +57,8 @@ class IssueToMerge:
         self.policy = policy or RiskPolicy.load()
         self.routing = routing or Routing.load()
         self.golden = golden or GoldenWorkflow.load()
+        # "May this merge?" is asked of the control plane through DecisionPort (D-20).
+        self.decisions: DecisionPort = decisions or MergeGateDecisions(self.policy)
 
     async def run(self, issue: Issue) -> TaskOutcome:
         out = TaskOutcome(issue=issue, decision=Decision.IGNORED)
@@ -183,7 +186,7 @@ class IssueToMerge:
                 continue
 
             # 6. Merge gate (deterministic)
-            gate = merge_gate.decide(self.policy, build, review, egress_hosts=self.egress_hosts)
+            gate = self.decisions.decide(build, review, egress_hosts=self.egress_hosts)
             out.decision, out.tier, out.reason = gate.decision, gate.tier, gate.reason
             out.required_approvers = gate.required_approvers
             trace(
