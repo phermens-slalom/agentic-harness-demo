@@ -16,7 +16,7 @@
 - `app/harness/`: workflow, adapters, deterministic policy and bootstrap CLI.
 - `policy/`: risk tiers, routing, RACI, residency, input-guard configuration, and automations (`automations.yaml` plus `automations/<name>.md`; an automation only opens an issue).
 - `evals/`: golden/adversarial tasks and the offline runner.
-- `tests/`: mirrors the repository: the tests for `app/harness/control_plane/nodes/tamper_check.py` are in `tests/app/harness/control_plane/nodes/test_tamper_check.py`. A module with many tests gets a folder named after it (`tests/app/harness/scorers/`). `tests/docs/`, `tests/site/` and `tests/agent_template/` check those trees.
+- `tests/`: mirrors the repository: the tests for `app/harness/control_plane/nodes/tamper_check.py` are in `tests/app/harness/control_plane/nodes/test_tamper_check.py`. A module with many tests gets a folder named after it (`tests/app/harness/control_plane/scorers/`). `tests/docs/`, `tests/site/` and `tests/agent_template/` check those trees.
 - `agent-template/`: generated agent repository.
 - `deployment/terraform/`: cloud platform provisioning notes and platform contracts.
 - `docs/`: project docs (vision, architecture, decisions, roadmap). `docs/tech/`: how individual parts are built and operated.

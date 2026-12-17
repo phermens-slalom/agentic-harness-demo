@@ -71,6 +71,15 @@ from harness.adapters.fakes import (
 from harness.adapters.model_armor_scanner import ModelArmorScanner
 from harness.control_plane.nodes.input_guard import InputGuard
 from harness.control_plane.policy import RiskPolicy
+from harness.control_plane.scorers import (
+    SCORERS_DIR,
+    ScorerDefinition,
+    ScorerError,
+    ScoreResult,
+    load_scorers,
+    run_scorers,
+    scorer_report,
+)
 from harness.models import (
     AgentProblem,
     BuildResult,
@@ -80,15 +89,6 @@ from harness.models import (
     ReviewResult,
     TaskOutcome,
     TraceEvent,
-)
-from harness.scorers import (
-    SCORERS_DIR,
-    ScorerDefinition,
-    ScorerError,
-    ScoreResult,
-    load_scorers,
-    run_scorers,
-    scorer_report,
 )
 from harness.workflow import IssueToMerge
 

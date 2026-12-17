@@ -87,8 +87,8 @@ Each `TODO(owner)` means "ask the appropriate role or owner; do not invent the a
 | `app/harness/ports.py` | `create_issue` and `find_open_issues` on the real GitHub client; count only issues the GitHub App opened | R2 |
 | `docs/ROADMAP.md` (R4) | Route an authenticated alert to an automation; choose the alert source (Q28) | platform team |
 | `docs/ROADMAP.md` (H5) | Name the owner of the doc-gardening automation and decide its route label (Q31) | AI governance team |
-| `app/harness/scorers.py` | Attach scores to the audit row (O1); turn low scores into golden-harvest candidates (O3); add the diff once the reviewer sees it (R7) | O1, O3, R7 |
-| `app/harness/scorers.py` | Add a calibration step comparing scores with human outcomes before any threshold is set (Q30) | AI governance team |
+| `app/harness/control_plane/scorers.py` | Attach scores to the audit row (O1); turn low scores into golden-harvest candidates (O3); add the diff once the reviewer sees it (R7) | O1, O3, R7 |
+| `app/harness/control_plane/scorers.py` | Add a calibration step comparing scores with human outcomes before any threshold is set (Q30) | AI governance team |
 | `policy/routing.yaml`, `policy/skills.lock.yaml` | Name the real skills, their source and the approved revision | AI governance team (Q7) |
 | `app/harness/workflow.py` | Read the spec's `egress_hosts` at run time once the GitHub client can read repo files | AI governance team |
 | `app/harness/adapters/copilot_builder.py` | Confirm the exact `custom_agent` identifier the API expects | verify when R2 is built |

@@ -15,20 +15,20 @@ from harness.adapters.fakes import (
     ScriptedScorerLLM,
 )
 from harness.control_plane.policy import RiskPolicy
+from harness.control_plane.scorers import (
+    load_scorers,
+    run_scorers,
+    scorer_report,
+)
 from harness.models import (
     BuildResult,
     Issue,
     Plan,
     ReviewResult,
 )
-from harness.scorers import (
-    load_scorers,
-    run_scorers,
-    scorer_report,
-)
 from harness.workflow import IssueToMerge
 
-from tests.app.harness.scorers.helpers import GOOD_CHECKS, finished_outcome, run
+from tests.app.harness.control_plane.scorers.helpers import GOOD_CHECKS, finished_outcome, run
 
 
 class Artefacts(unittest.TestCase):

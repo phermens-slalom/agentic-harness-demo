@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from harness.scorers import (
+from harness.control_plane.scorers import (
     is_sampled,
 )
 

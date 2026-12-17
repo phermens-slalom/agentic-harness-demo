@@ -234,7 +234,7 @@ or invent an owner. Update the docs in the item, the item status and the work lo
 
 ```text
 Read docs/ROADMAP.md item CP1, item H6 (which CP1 absorbs), decision D-20, docs/tech/CONTROL_PLANE.md (the plane table and
-"Where today's code sits"), docs/ARCHITECTURE.md, tests/test_layout.py and tests/app/harness/scorers/test_isolation.py.
+"Where today's code sits"), docs/ARCHITECTURE.md, tests/test_layout.py and tests/app/harness/control_plane/scorers/test_isolation.py.
 Start in plan mode.
 
 Plan: the package names, which modules are control plane, reference implementation or contract, the order of the moves (one
@@ -1511,7 +1511,7 @@ that evaluates the criteria from ledger data. The gate's real decision must be p
   Spec rules used: SPEC.md section 5.7 (the scorer file) and `docs/scorers.md`.
 - **Done when:**
   - [x] `evals/scorers/<slug>/scorer.md` (frontmatter and a Markdown rubric) is loaded and validated by
-        `app/harness/scorers.py` against the spec's section 5.7 rules: a unique name, a non-empty rubric, exactly one
+        `app/harness/control_plane/scorers.py` against the spec's section 5.7 rules: a unique name, a non-empty rubric, exactly one
         target (a role from triage, planner, builder, reviewer, or the whole task), at least two unique labels with
         at least one at or above `passingScore` and one below, and `samplingRate` from 0 to 100 (default 100, 0
         disables). Unknown keys, a `model` key and `stages` are refused. Each rule has a failing-definition test.
@@ -1586,7 +1586,7 @@ change. Update the item status and the work log.
 
 ```text
 Read docs/ROADMAP.md items O3, O4 and O5 and decision D-19, docs/tech/SCORERS.md,
-docs/tech/comparisons/AGENTOPT.md, app/harness/scorers.py, evals/scorers/ and the CP2 evidence schema.
+docs/tech/comparisons/AGENTOPT.md, app/harness/control_plane/scorers.py, evals/scorers/ and the CP2 evidence schema.
 Start in plan mode.
 
 Design how runs where a scorer and the human outcome disagree are queued for human labelling, with a random
@@ -1627,7 +1627,7 @@ work log.
   promotion criterion for phases (that stays with O3 and Q30).
 
 ```text
-Read docs/ROADMAP.md item O6, items O3, O4 and E4, decision D-19, docs/tech/SCORERS.md, app/harness/scorers.py and
+Read docs/ROADMAP.md item O6, items O3, O4 and E4, decision D-19, docs/tech/SCORERS.md, app/harness/control_plane/scorers.py and
 the CP2 evidence schema. Start in plan mode.
 
 Design the findings ledger and its report with a local fake store first. Record the store's home (BigQuery table,
@@ -2046,7 +2046,7 @@ adversarial eval tasks. Update the docs the item lists, the item status and the 
 - **Why:** The [harness engineering post](tech/comparisons/HARNESS_ENGINEERING.md) enforces its architecture with structural
   tests and writes each lint message so it tells the agent how to fix the violation. We say the merge gate never calls an
   LLM, and keep the nodes free of adapters, but only convention holds the second rule. The one existing import-boundary
-  test is [`test_isolation.py`](../tests/app/harness/scorers/test_isolation.py) (the workflow and the nodes do not import the
+  test is [`test_isolation.py`](../tests/app/harness/control_plane/scorers/test_isolation.py) (the workflow and the nodes do not import the
   scorers). By inspection on 14 December 2026 no module in `app/harness/nodes/` imports an adapter or a model SDK, so the
   new tests should pass today and keep it that way.
 - **Done when:**
@@ -2071,7 +2071,7 @@ adversarial eval tasks. Update the docs the item lists, the item status and the 
   or baseline. Add them as a later item once these two have run for a while.
 
 ```text
-Read docs/ROADMAP.md item H6, tests/app/harness/scorers/test_isolation.py, tests/test_layout.py, tests/docs/test_links.py,
+Read docs/ROADMAP.md item H6, tests/app/harness/control_plane/scorers/test_isolation.py, tests/test_layout.py, tests/docs/test_links.py,
 app/harness/nodes/ and docs/ARCHITECTURE.md.
 
 Add the import-boundary tests the item lists, with failure messages that say how to fix the violation, and a fixture that

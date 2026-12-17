@@ -4,13 +4,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from harness.scorers import (
+from harness.control_plane.scorers import (
     ScorerError,
     load_scorers,
     parse_scorer,
 )
 
-from tests.app.harness.scorers.helpers import BASE, parse, write_scorer
+from tests.app.harness.control_plane.scorers.helpers import BASE, parse, write_scorer
 
 
 class DefinitionRules(unittest.TestCase):

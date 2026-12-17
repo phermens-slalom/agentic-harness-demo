@@ -6,14 +6,7 @@ from harness.adapters.fakes import (
     ScriptedScorerLLM,
 )
 from harness.control_plane.model_calls import _UNTRUSTED
-from harness.models import (
-    AdapterError,
-    AgentOutputError,
-    Decision,
-    Issue,
-    TaskOutcome,
-)
-from harness.scorers import (
+from harness.control_plane.scorers import (
     RATIONALE_MAX,
     ScorerAgent,
     artefact_sections,
@@ -22,9 +15,16 @@ from harness.scorers import (
     score_schema,
     summarise,
 )
+from harness.models import (
+    AdapterError,
+    AgentOutputError,
+    Decision,
+    Issue,
+    TaskOutcome,
+)
 from pydantic import ValidationError
 
-from tests.app.harness.scorers.helpers import BASE, finished_outcome, invalid, parse, run
+from tests.app.harness.control_plane.scorers.helpers import BASE, finished_outcome, invalid, parse, run
 
 
 class OutputSchema(unittest.TestCase):

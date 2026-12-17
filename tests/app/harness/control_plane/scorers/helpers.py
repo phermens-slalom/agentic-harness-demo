@@ -4,6 +4,10 @@ import asyncio
 import tempfile
 from pathlib import Path
 
+from harness.control_plane.scorers import (
+    parse_scorer,
+    score_schema,
+)
 from harness.models import (
     Decision,
     Issue,
@@ -11,10 +15,6 @@ from harness.models import (
     RunArtefacts,
     TaskOutcome,
     TriageResult,
-)
-from harness.scorers import (
-    parse_scorer,
-    score_schema,
 )
 from pydantic import ValidationError
 

@@ -5,15 +5,15 @@ import unittest
 from harness.adapters.fakes import (
     ScriptedScorerLLM,
 )
-from harness.models import (
-    AdapterError,
-)
-from harness.scorers import (
+from harness.control_plane.scorers import (
     ScorerAgent,
     run_scorers,
 )
+from harness.models import (
+    AdapterError,
+)
 
-from tests.app.harness.scorers.helpers import BASE, finished_outcome, parse, run
+from tests.app.harness.control_plane.scorers.helpers import BASE, finished_outcome, parse, run
 
 
 class ModelConfig(unittest.TestCase):

@@ -3,7 +3,7 @@
 A scorer grades one finished run against a written rubric, so people can see failure patterns and feed the
 learning loop (O3). It is advisory and sampled. A score never changes a decision, an approval, a tier, an
 approver or whether CI passes, and the merge gate never calls an LLM. `workflow.py` and `nodes/` must not
-import this module; tests/app/harness/scorers/test_isolation.py checks that. A scorer must agree with human outcomes before anyone
+import this module; tests/app/harness/control_plane/scorers/test_isolation.py checks that. A scorer must agree with human outcomes before anyone
 relies on it (D-19), so there are no thresholds here.
 
 Definitions live in `evals/scorers/<slug>/scorer.md` (YAML frontmatter plus a Markdown rubric) and follow the
@@ -35,12 +35,12 @@ from typing import Any, ClassVar, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model, model_validator
 
-from .control_plane.model_calls import _UNTRUSTED, ask_structured, model_for, thinking_for
-from .control_plane.policy_validation import StrictModel
-from .models import RunArtefacts, TaskOutcome, TraceEvent
-from .ports import StructuredLLM
+from ..models import RunArtefacts, TaskOutcome, TraceEvent
+from ..ports import StructuredLLM
+from .model_calls import _UNTRUSTED, ask_structured, model_for, thinking_for
+from .policy_validation import StrictModel
 
-SCORERS_DIR = Path(__file__).resolve().parents[2] / "evals" / "scorers"
+SCORERS_DIR = Path(__file__).resolve().parents[3] / "evals" / "scorers"
 ROLES = ("triage", "planner", "builder", "reviewer")
 SCORER_ROLE = "scorer"
 RATIONALE_MAX = 500

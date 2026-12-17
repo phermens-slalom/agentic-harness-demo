@@ -11,14 +11,14 @@ import unittest
 from pathlib import Path
 
 from harness.control_plane.policy import RiskPolicy
-from harness.scorers import (
+from harness.control_plane.scorers import (
     SCORERS_DIR,
     load_scorers,
     run_scorers,
     scorer_report,
 )
 
-from tests.app.harness.scorers.helpers import BASE, finished_outcome, run
+from tests.app.harness.control_plane.scorers.helpers import BASE, finished_outcome, run
 from tests.helpers import ROOT
 
 
