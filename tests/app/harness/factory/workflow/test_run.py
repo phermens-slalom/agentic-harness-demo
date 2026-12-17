@@ -10,7 +10,7 @@ from harness.factory.adapters.fakes import (
 )
 from harness.models import BuildResult, Decision, Issue, ReviewResult
 
-from tests.app.harness.workflow.helpers import GREEN_CHECKS, GREEN_TESTS, RED, run
+from tests.app.harness.factory.workflow.helpers import GREEN_CHECKS, GREEN_TESTS, RED, run
 
 GREEN_SVC = BuildResult(
     pr_number=8,

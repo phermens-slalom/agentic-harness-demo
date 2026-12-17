@@ -11,8 +11,8 @@ from harness.factory.adapters.fakes import (
     ScriptedBuilder,
     ScriptedReviewer,
 )
+from harness.factory.workflow import IssueToMerge
 from harness.models import BuildResult, Issue
-from harness.workflow import IssueToMerge
 
 ISSUE = Issue(repo="example-org/quotes", number=42, title="Fix rounding", body="...", labels=["agent:bugfix"])
 

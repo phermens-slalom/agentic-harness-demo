@@ -42,7 +42,7 @@ without JavaScript except the gate replay, the tabs and the copy buttons.
 The "merge gate" section on `gate.html` does not reimplement the gate in the browser. Each scenario is a documented output
 of the real code, taken from [`EXAMPLES.md`](../EXAMPLES.md) (examples 2 to 7), from a task in
 `evals/golden_tasks/` run through `evals/run_evals.py`, or (reviewer lockout) from the literal reason string in
-`merge_gate.py`, which `tests/app/harness/workflow/` checks. If the gate's rules or outputs change, update the
+`merge_gate.py`, which `tests/app/harness/factory/workflow/` checks. If the gate's rules or outputs change, update the
 scenarios in `site/assets/js/main.js` in the same PR.
 
 ## Preview locally

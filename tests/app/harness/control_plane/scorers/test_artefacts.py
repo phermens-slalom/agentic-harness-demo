@@ -20,13 +20,13 @@ from harness.factory.adapters.fakes import (
     ScriptedReviewer,
     ScriptedScorerLLM,
 )
+from harness.factory.workflow import IssueToMerge
 from harness.models import (
     BuildResult,
     Issue,
     Plan,
     ReviewResult,
 )
-from harness.workflow import IssueToMerge
 
 from tests.app.harness.control_plane.scorers.helpers import GOOD_CHECKS, finished_outcome, run
 

@@ -8,8 +8,8 @@ from harness.factory.adapters.fakes import (
     ScriptedBuilder,
     ScriptedReviewer,
 )
+from harness.factory.workflow import IssueToMerge
 from harness.models import BuildResult, Decision, Issue
-from harness.workflow import IssueToMerge
 
 from tests.app.harness.factory.automations.helpers import CHECKS, run
 

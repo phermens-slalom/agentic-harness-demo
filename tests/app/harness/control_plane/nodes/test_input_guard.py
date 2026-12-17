@@ -11,8 +11,8 @@ from harness.factory.adapters.fakes import (
     ScriptedBuilder,
     ScriptedReviewer,
 )
+from harness.factory.workflow import IssueToMerge
 from harness.models import BuildResult, Decision, Issue
-from harness.workflow import IssueToMerge
 
 GREEN = BuildResult(
     pr_number=7,

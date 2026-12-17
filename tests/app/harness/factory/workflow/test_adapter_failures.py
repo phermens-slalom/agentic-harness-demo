@@ -3,7 +3,7 @@ import unittest
 from harness.control_plane.residency import ResidencyError
 from harness.models import AgentOutputError, Decision
 
-from tests.app.harness.workflow.helpers import run_with_context
+from tests.app.harness.factory.workflow.helpers import run_with_context
 
 
 class Failing:

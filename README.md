@@ -52,7 +52,7 @@ A visual overview lives in [`site/`](site) and deploys to GitHub Pages; see [Pro
 ## Layout
 
 Layer is where the path sits in the proposed split into three layers ([Control plane](docs/tech/CONTROL_PLANE.md#where-todays-code-sits)).
-Code has not moved; splitting it is CP1, which also reorganises the `app/harness/` folder name. `app/harness/workflow.py` and the other implementation files call the
+Code has not moved; splitting it is CP1, which also reorganises the `app/harness/` folder name. `app/harness/factory/workflow.py` and the other implementation files call the
 control plane's checks today, so the rule that the control plane never depends on the reference implementation will
 be enforced by CP1's import-boundary tests, not yet.
 
@@ -60,7 +60,7 @@ be enforced by CP1's import-boundary tests, not yet.
 | --- | --- | --- | --- |
 | `policy/` | Control plane | `golden_workflow`, `raci`, `risk_tiers` (phases, approvers, required checks), `routing`, `residency`, `review_checklist`, `capabilities` (allowlists for new-capability detectors), `automations` (scheduled and alert-triggered issues) | built; confirm TODOs |
 | `app/harness/control_plane/golden.py` | Control plane | Loads and validates stages and RACI (13 steps covered, one A per row) | built |
-| `app/harness/workflow.py` | Reference implementation | Build/Verify graph; trace events carry the stage id | against fakes (runs end to end against scripted GitHub and builder stand-ins) |
+| `app/harness/factory/workflow.py` | Reference implementation | Build/Verify graph; trace events carry the stage id | against fakes (runs end to end against scripted GitHub and builder stand-ins) |
 | `app/harness/control_plane/nodes/merge_gate.py` | Control plane | Deterministic; phase-flagged auto-merge, path-derived approvers, required checks | against fakes (logic built and tested; enforced once R1 lands) |
 | `app/harness/factory/automations.py`, `policy/automations.yaml`, `policy/automations/`, `.github/workflows/automations.yml` | Reference implementation | Automations: a schedule or an alert opens one GitHub issue with an `agent:*` label and an `automation:<name>` label, and nothing more; the rest of the loop is unchanged ([Automations](docs/tech/AUTOMATIONS.md)) | against fakes; dry-run only until R2; two disabled examples |
 | `app/harness/control_plane/scorers.py`, `evals/scorers/` | Control plane | Advisory scorers: sampled, rubric-based LLM graders of finished runs. A score never changes a decision or the gate ([Scorers](docs/tech/SCORERS.md)) | against fakes (a fake model; no live run) |

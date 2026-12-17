@@ -19,14 +19,14 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Sequence
 
-from .control_plane.golden import GoldenWorkflow
-from .control_plane.nodes import merge_gate
-from .control_plane.nodes.input_guard import InputGuard
-from .control_plane.policy import RiskPolicy, Routing
-from .control_plane.residency import ResidencyError
-from .factory.repo_context import build_repo_context
-from .models import AdapterError, AgentProblem, Decision, Issue, RunArtefacts, TaskOutcome, TraceEvent
-from .ports import Builder, GitHubPort, HumanGate, Planner, Reviewer, Triager
+from ..control_plane.golden import GoldenWorkflow
+from ..control_plane.nodes import merge_gate
+from ..control_plane.nodes.input_guard import InputGuard
+from ..control_plane.policy import RiskPolicy, Routing
+from ..control_plane.residency import ResidencyError
+from ..models import AdapterError, AgentProblem, Decision, Issue, RunArtefacts, TaskOutcome, TraceEvent
+from ..ports import Builder, GitHubPort, HumanGate, Planner, Reviewer, Triager
+from .repo_context import build_repo_context
 
 
 class IssueToMerge:

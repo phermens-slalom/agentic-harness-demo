@@ -19,7 +19,7 @@ Before porting:
    propagating for automatic retries, telemetry and HITL pauses.
 3. Check deploy target. Community reports show friction deploying graph workflows to
    [Agent Runtime](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations) (on [Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern)); Cloud Run is the fallback. `agents-cli-manifest.yaml` targets `agent_runtime` (agents-cli default, Agent Platform direction); switch if the port hits that friction.
-4. Keep `tests/app/harness/workflow/` passing by running the same fakes through the ported graph.
+4. Keep `tests/app/harness/factory/workflow/` passing by running the same fakes through the ported graph.
 
 ## The LLM adapters today (R6)
 

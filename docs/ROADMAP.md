@@ -628,7 +628,7 @@ conventional-commit message.
 ```text
 Read docs/ROADMAP.md item G1 and decision D-01. Then read app/harness/control_plane/policy.py (missing_checks),
 app/harness/models.py (BuildResult.passed), app/harness/control_plane/nodes/merge_gate.py,
-app/harness/factory/adapters/copilot_builder.py, tests/app/harness/workflow/, tests/app/harness/control_plane/policy/test_policy.py and
+app/harness/factory/adapters/copilot_builder.py, tests/app/harness/factory/workflow/, tests/app/harness/control_plane/policy/test_policy.py and
 evals/golden_tasks/*.yaml.
 
 Bug: an empty check report is treated as "unknown, so fine", and a tier-1 PR with no checks
@@ -733,9 +733,9 @@ item status and the work log.
   - [ ] `AdkPlanner`'s JSON contract asks for `files`. Docstrings are corrected.
 
 ```text
-Read docs/ROADMAP.md item G4 and decision D-04, then app/harness/workflow.py (step 3),
+Read docs/ROADMAP.md item G4 and decision D-04, then app/harness/factory/workflow.py (step 3),
 app/harness/models.py (Plan), app/harness/control_plane/policy.py, policy/risk_tiers.yaml,
-app/harness/factory/adapters/adk_agents.py (AdkPlanner) and tests/app/harness/workflow/.
+app/harness/factory/adapters/adk_agents.py (AdkPlanner) and tests/app/harness/factory/workflow/.
 
 Make the plan-approval decision deterministic, as the item describes. A per-phase plan_approval
 setting in risk_tiers.yaml; Plan gets a files list; predicted tier from policy.tier_for_change on
@@ -1003,7 +1003,7 @@ and the work log.
         cloud. A run resumes after a kill.
   - [ ] Idempotency key `(repo, issue_number)`. Re-running a finished or in-flight task is a no-op that
         returns the existing state.
-  - [ ] `tests/app/harness/workflow/` runs unchanged against both the old orchestrator and the new graph
+  - [ ] `tests/app/harness/factory/workflow/` runs unchanged against both the old orchestrator and the new graph
         (parametrised), and they produce identical outcomes on every golden task.
 - **Consider** (ideas from the [Symphony comparison](tech/comparisons/SYMPHONY.md). They are not "Done when" boxes and
   nothing here is decided. Decide them in the plan):
@@ -1025,8 +1025,8 @@ and the work log.
     The pause would also re-check the plan's hash on resume once [R9](#r9--pin-the-approved-plan-by-content-hash) exists.
 
 ```text
-Read docs/ROADMAP.md item R3, decision D-05, docs/tech/ADK_PORT.md, app/harness/workflow.py, ports.py,
-models.py, adapters/ and tests/app/harness/workflow/.
+Read docs/ROADMAP.md item R3, decision D-05, docs/tech/ADK_PORT.md, app/harness/factory/workflow.py, ports.py,
+models.py, adapters/ and tests/app/harness/factory/workflow/.
 
 Port the issue_to_merge orchestrator to an ADK 2.0 Workflow. Start in plan mode. First, read the
 current ADK 2.0 Python docs at adk.dev (workflows/graphs, human-input pauses and resume, session
@@ -1072,7 +1072,7 @@ and the work log.
     step. The `X-GitHub-Delivery` dedupe above stays.
 
 ```text
-Read docs/ROADMAP.md item R4 and decision D-06, then app/harness/workflow.py (or the R3 graph),
+Read docs/ROADMAP.md item R4 and decision D-06, then app/harness/factory/workflow.py (or the R3 graph),
 deployment/terraform/README.md and the GitHub webhook docs for signature validation and delivery
 headers (cite them).
 
@@ -1126,7 +1126,7 @@ the deployment README, the item status and the work log.
     item, so only the source is worth taking.
 
 ```text
-Read docs/ROADMAP.md item R5, docs/tech/CONTROL_PLANE.md, app/harness/workflow.py, policy/routing.yaml,
+Read docs/ROADMAP.md item R5, docs/tech/CONTROL_PLANE.md, app/harness/factory/workflow.py, policy/routing.yaml,
 adapters/copilot_builder.py and the inventory from CP3.
 
 Add policy/harness_controls.yaml with the controls in the item, loaded with schema validation (G7
@@ -1240,8 +1240,8 @@ item status and the work log.
 - **Out of scope:** signing the hash, and any rule about the plan's content (that is G4).
 
 ```text
-Read docs/ROADMAP.md item R9 and decision D-04, then app/harness/workflow.py (step 3 and the build loop),
-app/harness/models.py (Plan), app/harness/ports.py (HumanGate), the fakes and tests/app/harness/workflow/.
+Read docs/ROADMAP.md item R9 and decision D-04, then app/harness/factory/workflow.py (step 3 and the build loop),
+app/harness/models.py (Plan), app/harness/ports.py (HumanGate), the fakes and tests/app/harness/factory/workflow/.
 Start in plan mode.
 
 Add a canonical content hash of the approved plan, trace it, pass it to approve_plan, and recompute it before the
@@ -1975,7 +1975,7 @@ the item status and the work log.
   the answer would need the input guard. Not planned.
 
 ```text
-Read docs/ROADMAP.md item H4, docs/tech/PROMPTS.md, app/harness/workflow.py, adapters/adk_agents.py,
+Read docs/ROADMAP.md item H4, docs/tech/PROMPTS.md, app/harness/factory/workflow.py, adapters/adk_agents.py,
 adapters/copilot_builder.py, models.py, evals/run_evals.py and agent-template/ (AGENTS.md,
 .github/agents/agent-builder.agent.md, agent/prompts.py, README.md). Start in plan mode.
 

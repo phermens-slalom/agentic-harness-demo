@@ -82,7 +82,7 @@ class Isolation(unittest.TestCase):
         self.assertEqual(rc_off, 0)
 
     def test_workflow_and_gate_do_not_import_scorers(self):
-        files = [ROOT / "app/harness/workflow.py", *sorted((ROOT / "app/harness/nodes").glob("*.py"))]
+        files = [ROOT / "app/harness/factory/workflow.py", *sorted((ROOT / "app/harness/nodes").glob("*.py"))]
         for f in files:
             for node in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
                 names = []
@@ -94,7 +94,7 @@ class Isolation(unittest.TestCase):
         code = textwrap.dedent(
             """
             import sys
-            import harness.workflow, harness.control_plane.nodes.merge_gate  # noqa: F401
+            import harness.factory.workflow, harness.control_plane.nodes.merge_gate  # noqa: F401
             sys.exit(1 if any("scorers" in m for m in sys.modules if m.startswith("harness")) else 0)
             """
         )

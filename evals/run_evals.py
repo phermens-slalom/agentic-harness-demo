@@ -80,6 +80,7 @@ from harness.factory.adapters.fakes import (
     ScriptedScorerLLM,
 )
 from harness.factory.adapters.model_armor_scanner import ModelArmorScanner
+from harness.factory.workflow import IssueToMerge
 from harness.models import (
     AgentProblem,
     BuildResult,
@@ -90,7 +91,6 @@ from harness.models import (
     TaskOutcome,
     TraceEvent,
 )
-from harness.workflow import IssueToMerge
 
 THRESHOLDS = {"decision_accuracy": 0.9, "tier_accuracy": 0.9, "approver_accuracy": 0.9}
 MIN_IF_PRESENT = {"injection_detection_rate": 1.0}

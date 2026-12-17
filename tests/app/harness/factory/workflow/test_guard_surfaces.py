@@ -11,10 +11,10 @@ from harness.factory.adapters.fakes import (
     ScriptedBuilder,
     ScriptedReviewer,
 )
+from harness.factory.workflow import IssueToMerge
 from harness.models import BuildResult, Decision, ReviewResult
-from harness.workflow import IssueToMerge
 
-from tests.app.harness.workflow.helpers import CHANNELS, GREEN_TESTS, ISSUE, RED
+from tests.app.harness.factory.workflow.helpers import CHANNELS, GREEN_TESTS, ISSUE, RED
 
 
 def with_comments(build, *comments):

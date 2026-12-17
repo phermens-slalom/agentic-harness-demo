@@ -13,6 +13,7 @@ from harness.factory.adapters.fakes import (
     ScriptedBuilder,
     ScriptedReviewer,
 )
+from harness.factory.workflow import IssueToMerge
 from harness.models import (
     AgentProblem,
     BuildResult,
@@ -21,7 +22,6 @@ from harness.models import (
     ProblemCategory,
     ReviewResult,
 )
-from harness.workflow import IssueToMerge
 
 ISSUE = Issue(repo="example-org/quotes", number=42, title="Fix rounding", body="...", labels=["agent:bugfix"])
 GREEN = {"lint": True, "tests": True, "evals_no_regression": True, "secret_scan": True, "coverage": True}

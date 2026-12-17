@@ -6,7 +6,7 @@ from harness.factory.adapters.fakes import (
 )
 from harness.models import Decision
 
-from tests.app.harness.workflow.helpers import run_with_context
+from tests.app.harness.factory.workflow.helpers import run_with_context
 
 
 class ModelPlanner(FakePlanner):
