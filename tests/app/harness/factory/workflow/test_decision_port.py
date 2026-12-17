@@ -10,7 +10,7 @@ from harness.factory.adapters.fakes import (
     ScriptedReviewer,
 )
 from harness.factory.workflow import IssueToMerge
-from harness.models import BuildResult, Decision, GateResult, ReviewResult
+from harness.models import AdapterError, BuildResult, Decision, GateResult, ReviewResult
 
 from tests.app.harness.factory.workflow.helpers import GREEN_TESTS, ISSUE
 
@@ -45,3 +45,38 @@ class WorkflowAsksTheDecisionPort(unittest.TestCase):
         self.assertEqual(
             (out.decision, out.tier, out.required_approvers), (Decision.HUMAN_APPROVAL, 3, ["security"])
         )
+
+
+class Failing:
+    def decide(self, build, review, *, builder_id="builder-agent", egress_hosts=()):
+        raise AdapterError("decision service unavailable")
+
+
+class FalseyPort(RecordingDecisions):
+    def __bool__(self) -> bool:
+        return False
+
+
+def _workflow(**kw) -> IssueToMerge:
+    return IssueToMerge(
+        triager=FakeTriager("s"),
+        planner=FakePlanner(),
+        builder=ScriptedBuilder([GREEN_TESTS]),
+        reviewer=ScriptedReviewer(),
+        human=RecordingHuman(),
+        policy=RiskPolicy.load(phase=3),
+        **kw,
+    )
+
+
+class PortEdgeCases(unittest.TestCase):
+    def test_a_failing_port_escalates_to_a_person(self):
+        out = asyncio.run(_workflow(decisions=Failing()).run(ISSUE))
+        self.assertEqual(out.decision, Decision.ESCALATED)
+        self.assertIn("merge decision failed", out.reason)
+
+    def test_a_falsey_port_is_still_used(self):
+        port = FalseyPort()
+        out = asyncio.run(_workflow(decisions=port).run(ISSUE))
+        self.assertEqual(len(port.asked), 1)
+        self.assertEqual(out.reason, "asked the port")

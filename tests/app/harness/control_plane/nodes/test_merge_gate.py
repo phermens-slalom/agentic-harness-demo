@@ -30,7 +30,7 @@ class NodesStayDeterministic(unittest.TestCase):
         self.assertIn("merge_gate", nodes)
         modules = [f"harness.control_plane.nodes.{n}" for n in nodes]
         offenders = fresh_import_offenders(modules, BANNED)
-        self.assertEqual(chain_messages("harness.control_plane.nodes.*", offenders), [])
+        self.assertEqual(chain_messages(modules, offenders), [])
 
 
 class FixturesProveTheChecksCanFail(unittest.TestCase):
@@ -55,6 +55,7 @@ class FixturesProveTheChecksCanFail(unittest.TestCase):
                 "fx/control_plane/nodes/bad_lazy.py",
                 "fx/control_plane/nodes/bad_lazy_relative.py",
                 "fx/control_plane/nodes/bad_alias.py",
+                "fx/control_plane/nodes/bad_package_arg.py",
             },
         )
 

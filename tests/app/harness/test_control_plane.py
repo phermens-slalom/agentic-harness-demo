@@ -31,7 +31,7 @@ class ControlPlaneImports(unittest.TestCase):
         names = [m.name for m in pkgutil.walk_packages(control_plane.__path__, "harness.control_plane.")]
         self.assertIn("harness.control_plane.nodes.merge_gate", names)
         offenders = fresh_import_offenders(names, ["harness.factory"])
-        self.assertEqual(chain_messages("harness.control_plane.*", offenders), [])
+        self.assertEqual(chain_messages(names, offenders), [])
 
 
 class FixturesProveTheChecksCanFail(unittest.TestCase):
@@ -54,6 +54,7 @@ class FixturesProveTheChecksCanFail(unittest.TestCase):
                 "fx/control_plane/nodes/bad_absolute.py",
                 "fx/control_plane/nodes/bad_relative.py",
                 "fx/control_plane/nodes/bad_lazy_relative.py",
+                "fx/control_plane/nodes/bad_package_arg.py",
             },
         )
         by_file = {m.split(":")[0]: m for m in found}

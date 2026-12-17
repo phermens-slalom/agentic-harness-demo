@@ -64,6 +64,18 @@ def _resolve(target: str, package: list[str]) -> str:
     return ".".join([*base, target.lstrip(".")]).rstrip(".")
 
 
+def _package_arg(call: ast.Call) -> list[str] | None:
+    """The package a relative `import_module` target is anchored to, when it is a string constant."""
+    arg = (
+        call.args[1]
+        if len(call.args) > 1
+        else next((k.value for k in call.keywords if k.arg == "package"), None)
+    )
+    if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+        return arg.value.split(".")
+    return None  # `__package__` and the like: the file's own package
+
+
 def imports_of(path: Path, src_root: Path) -> list[tuple[int, str]]:
     """Every (line, dotted target) the file imports. For `from a import b` both `a` and `a.b` are targets, since
     `b` may be a module. Relative imports are resolved against the file's own package."""
@@ -85,7 +97,7 @@ def imports_of(path: Path, src_root: Path) -> list[tuple[int, str]]:
             called = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
             value = node.args[0].value
             if called in loaders and isinstance(value, str):
-                found.append((node.lineno, _resolve(value, package)))
+                found.append((node.lineno, _resolve(value, _package_arg(node) or package)))
     return found
 
 
@@ -178,7 +190,8 @@ def fresh_import_offenders(
     return {p: [m for m in loaded if _hits(m, p)] for p in prefixes if any(_hits(m, p) for m in loaded)}
 
 
-def chain_messages(module: str, offenders: dict[str, list[str]]) -> list[str]:
+def chain_messages(modules: str | list[str], offenders: dict[str, list[str]]) -> list[str]:
+    module = modules if isinstance(modules, str) else ", ".join(modules)  # a valid `import a, b` to replay
     return [
         f"Importing `{module}` loaded `{name}` (banned: `{prefix}`). Something it imports, directly or through a "
         f"chain, reaches it. Find the chain with `python -X importtime -c 'import {module}'`, then replace that "
@@ -202,6 +215,9 @@ FIXTURES = {
     "control_plane/nodes/bad_lazy.py": "def f():\n    import anthropic\n    return anthropic\n",
     "control_plane/nodes/bad_lazy_relative.py": (
         'def f():\n    import importlib\n    return importlib.import_module("...factory.workflow", __package__)\n'
+    ),
+    "control_plane/nodes/bad_package_arg.py": (
+        'import importlib\nimportlib.import_module(".workflow", package="fx.factory")\n'
     ),
     "control_plane/nodes/bad_alias.py": 'from importlib import import_module as load\nload("google.adk")\n',
     "control_plane/nodes/merge_gate.py": "from ..helper import bad\n",

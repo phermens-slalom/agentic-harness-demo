@@ -58,7 +58,7 @@ class IssueToMerge:
         self.routing = routing or Routing.load()
         self.golden = golden or GoldenWorkflow.load()
         # "May this merge?" is asked of the control plane through DecisionPort (D-20).
-        self.decisions: DecisionPort = decisions or MergeGateDecisions(self.policy)
+        self.decisions: DecisionPort = MergeGateDecisions(self.policy) if decisions is None else decisions
 
     async def run(self, issue: Issue) -> TaskOutcome:
         out = TaskOutcome(issue=issue, decision=Decision.IGNORED)
@@ -186,7 +186,10 @@ class IssueToMerge:
                 continue
 
             # 6. Merge gate (deterministic)
-            gate = self.decisions.decide(build, review, egress_hosts=self.egress_hosts)
+            try:
+                gate = self.decisions.decide(build, review, egress_hosts=self.egress_hosts)
+            except AdapterError as e:  # fail closed: no decision means a person decides
+                return await self._escalate(out, trace, f"merge decision failed: {e}")
             out.decision, out.tier, out.reason = gate.decision, gate.tier, gate.reason
             out.required_approvers = gate.required_approvers
             trace(

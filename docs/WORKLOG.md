@@ -31,7 +31,7 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   code joins the control-file boundary is `TODO(Security Architecture)`, not decided here. (2) The scorer isolation test
   globbed `app/harness/nodes`, which would have matched nothing after the move and passed silently; it now asserts it
   found `merge_gate.py`. (3) The contract imports `pydantic` for the `StructuredLLM` type variable; it imports no SDK
-  and neither plane. (4) Pinning policy to a commit SHA (D-20's `PolicyPort`) is not built: `PolicySource.commit_sha` is
+  and neither plane. (4) Review found that `tamper_check.py` only counts bare `assert` lines, so removing `self.assertEqual(...)` from a unittest-style test is not flagged. That is existing gate behaviour, and CP1 must not change it, so it is left for its own item with its own eval (`TODO(AI governance team)`: confirm it should be added). (5) Pinning policy to a commit SHA (D-20's `PolicyPort`) is not built: `PolicySource.commit_sha` is
   `None` with a `TODO(AI governance team)`.
 - **Not changed:** `policy/`, thresholds, baselines, tiers, approvals, existing golden tasks, `agent-template/`,
   `.github/`. `AGENTS.md` invariants were not weakened; the layout bullet and the path in the eval rule were updated.
