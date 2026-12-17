@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 from harness.control_plane.policy import RepoContextLimits, Routing
-from harness.skills import SkillError, load_skills
+from harness.control_plane.skills import SkillError, load_skills
 
 REV = "a" * 40
 BODY = "Prefer small plans.\n"

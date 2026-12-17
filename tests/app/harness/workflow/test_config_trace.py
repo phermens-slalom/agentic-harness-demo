@@ -39,7 +39,7 @@ class ConfigTraceTests(unittest.TestCase):
         self.assertFalse(any(e.node == "config" for e in out.trace))
 
     def test_skill_provenance_is_traced_without_skill_text(self):
-        from harness.skills import SkillProvenance
+        from harness.control_plane.skills import SkillProvenance
 
         skill = SkillProvenance("style", "src", "a" * 40, "b" * 64, ("instructions",), "ai_governance")
         planner, reviewer = self.agents("m1", "m2", provenance=[skill])

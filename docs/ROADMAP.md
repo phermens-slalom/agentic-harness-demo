@@ -1764,7 +1764,7 @@ credentials are available; otherwise say so. Update the item status and the work
 
 ```text
 Read docs/ROADMAP.md items E4, E1 and E3, docs/tech/comparisons/AGENTOPT.md, docs/tech/PROMPTS.md,
-skills/README.md, app/harness/skills.py, policy/skills.lock.yaml, evals/run_evals.py, evals/golden_tasks/ and
+skills/README.md, app/harness/control_plane/skills.py, policy/skills.lock.yaml, evals/run_evals.py, evals/golden_tasks/ and
 agent-template/evals/ (garage-skill.json and holdout/README.md). Start in plan mode.
 
 Design a CLI step that runs the current and a candidate skill or prompt (and a no-skill baseline for a skill)
@@ -2575,7 +2575,7 @@ lane-exit contract, with tests. Never report an exit as met when its control is 
   - [ ] Tool permissions and side effects stay enforced in code. The skill is not authorisation.
 
 ```text
-Read docs/ROADMAP.md item DP6, I3, policy/skills.lock.yaml, app/harness/skills.py and agent-template/AGENTS.md.
+Read docs/ROADMAP.md item DP6, I3, policy/skills.lock.yaml, app/harness/control_plane/skills.py and agent-template/AGENTS.md.
 Write the skill, pin it and add behaviour evals. Skill files are tier 3.
 ```
 

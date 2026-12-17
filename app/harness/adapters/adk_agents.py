@@ -40,6 +40,7 @@ from ..control_plane.model_calls import _UNTRUSTED, ask_structured, model_for, t
 from ..control_plane.policy import POLICY_DIR, load_review_checklist
 from ..control_plane.policy_validation import InputGuard as InputGuardSchema
 from ..control_plane.policy_validation import load_policy_file
+from ..control_plane.skills import SkillProvenance, load_skills
 from ..models import (
     AdapterError,
     AgentOutputError,
@@ -52,7 +53,6 @@ from ..models import (
     TriageResult,
 )
 from ..ports import StructuredLLM
-from ..skills import SkillProvenance, load_skills
 
 T = TypeVar("T", bound=BaseModel)
 _PROBLEM = (
