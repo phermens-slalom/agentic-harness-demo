@@ -27,3 +27,98 @@ service-account name, and minimum Vertex role(s); keep all values environment-sp
 service-account keys or personal tokens in the workflow.
 
 [Agent Registry](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) entries and [Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) and [IAM access policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) will be generated as code and reviewed as PRs here (CP7, proposed; see the [roadmap](../../docs/ROADMAP.md)). For the plane split and the platform table, see the [control plane](../../docs/tech/CONTROL_PLANE.md).
+
+## Demo environment (CP0)
+
+`demo/` is reviewed Terraform for a sandbox Google Cloud project with one neutral demo agent in it: the
+document-processing agent in [`../demo_agent/`](../demo_agent/README.md), which reads a synthetic document,
+extracts fields and routes it for review. It is the **live target** for [CP5](../../docs/ROADMAP.md#cp5--reconciler),
+[CP6](../../docs/ROADMAP.md#cp6--platform-evidence-ingestion) and [CP7](../../docs/ROADMAP.md#cp7--gateway-and-access-policy-as-code).
+Those items are still built against fakes first (D-21); this is the real environment they point at once it exists.
+
+**Status: written and reviewed, not applied.** Nothing here has been run against Google Cloud. The project, the
+billing account, who may create the project and who pays are `TODO(platform_team)`. Applying it is done by a person
+with that access, never from CI. CI uses Workload Identity Federation only (see above) and holds no credential for this.
+
+### What it creates
+
+| Piece | Resource | Notes |
+|---|---|---|
+| Project | `google_project` | No default network. `deletion_policy = "DELETE"`: destroying the environment deletes the project. |
+| APIs | `google_project_service` | The Agent Gateway minimum list, plus the Agent Runtime build and logging APIs. |
+| Agent identity | `google_service_account` + one role | `roles/aiplatform.user` only; no keys exist anywhere. `TODO(security)`: confirm it is the minimum. |
+| Agent Runtime | `google_vertex_ai_reasoning_engine` | In `australia-southeast2`, scale to zero, at most 2 instances. Built from the Dockerfile in `demo_agent/`. |
+| Agent Registry | none declared | Google says supported runtimes register agents automatically. `TODO(platform_team)`: confirm it appears (Q37). |
+| Agent Gateway | `google_network_services_agent_gateway` ×2 | Egress and ingress. **Off by default** (`enable_agent_gateway = false`) until Q37 is answered. |
+| Egress allow-list | commented block | The IAM access policy needs the registered Gemini endpoint name, which is not known. `TODO(platform_team)`. |
+| Audit logs | `google_project_iam_audit_config`, log bucket, sink | Data Access logs for `aiplatform.googleapis.com`; audit entries are also routed to a bucket in `australia-southeast2`. |
+
+Every regional resource is in `australia-southeast2`. These are `global` because Google's API has no regional form:
+the project, IAM, API enablement and the (commented) IAM access policy. Two things are **not** confirmed to be in
+Melbourne and are open: the model the agent calls (`model_location`, an input; `policy/residency.yaml` notes
+model processing for Australia is listed against Sydney) and Cloud Logging's automatic `_Required` and `_Default`
+buckets, which are `global` and also receive audit entries (`TODO(security)`).
+
+Full prompt and response logging stays **off**. Nothing here enables it (`TODO(security)`). With the gateway off, the
+agent is not behind Agent Gateway and this code does not restrict its egress.
+
+### Create
+
+You need Terraform 1.5.0 or later, the `gcloud` CLI, and permission to create a project and link billing. Terraform
+uses your own Application Default Credentials, so no key file or token is involved.
+
+```bash
+gcloud auth application-default login
+cd deployment/terraform/demo
+cp terraform.tfvars.example terraform.tfvars   # fill in the TODO(platform_team) values; the file is git-ignored
+terraform init
+terraform fmt -check
+terraform validate
+terraform plan -out=demo.tfplan
+```
+
+Read the plan, then a person applies it:
+
+```bash
+terraform apply demo.tfplan
+```
+
+Commit `.terraform.lock.hcl` after the first `init` run with registry access (the sandbox that wrote this code could
+not reach the registry, so it has none). Do not commit state, `terraform.tfvars` or plan files.
+
+### Inspect
+
+```bash
+terraform output
+gcloud logging read 'logName:"cloudaudit.googleapis.com"' --project=PROJECT_ID \
+  --bucket=demo-audit --location=australia-southeast2 --view=_AllLogs --limit=10
+```
+
+Also check in the console, in `australia-southeast2`: the agent under Agent Runtime, the same agent in Agent Registry,
+and (if enabled) the gateways. `TODO(platform_team)`: how to call the deployed agent (the request body for `:query`)
+was not verified. The container's side of the runtime contract is `demo_agent/server.py`.
+
+### Tear down
+
+```bash
+terraform destroy
+```
+
+This deletes the project and everything in it, including the audit logs. `TODO(platform_team)`: how long Google keeps
+a deleted project recoverable was not checked here.
+
+### Cost to leave it running
+
+`TODO(platform_team)`: no figure is given. Google's pricing pages are not reachable from the sandbox that wrote this,
+so a number would be a guess. What drives the bill, from the Terraform itself: the agent scales to zero
+(`min_instances = 0`) and is capped at two small instances; Data Access logs and the audit bucket grow with use; the
+gateways (if enabled) and any model calls are charged separately. Set a budget alert on the billing account before the
+first apply.
+
+### Open items
+
+- **Q37:** whether Agent Gateway, Model Armor's features and the Gemini Enterprise app are available in
+  `australia-southeast2`. Gateway stays off, and the Gemini Enterprise app is not used, until it is answered.
+- **Not verified, needs a first apply:** that Agent Runtime builds the image from `demo_agent/` and serves the contract;
+  that the agent registers itself; that the audit sink needs no extra grant.
+- **No state backend yet:** `TODO(platform_team)`, see `versions.tf`.

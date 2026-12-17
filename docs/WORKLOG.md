@@ -5,6 +5,32 @@ anything learned that should change this plan. Never rewrite old entries; correc
 
 The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
 
+### 2026-12-17 · CP0: demo environment (written, not applied)
+- **Changed:** new `deployment/terraform/demo/` (reviewed Terraform for a sandbox project: APIs, a keyless
+  least-privilege agent service account, Data Access audit logs for `aiplatform.googleapis.com`, a regional audit log
+  bucket and sink, the Agent Runtime engine, and two Agent Gateways behind `enable_agent_gateway`, default off) and
+  `deployment/demo_agent/` (a small ADK document-processing agent, its container entrypoint and four synthetic
+  documents). Project ID, billing account and parent are variables with no default. Tests:
+  `tests/deployment/` (agent logic, config, server, and static checks on the Terraform: region, no `global`, no
+  secrets, pinned providers, only confirmed resource types). `tests/docs/test_links.py` now also checks Markdown under
+  `deployment/` (it covered only `docs/`, `README.md` and `AGENTS.md`, so the new README was not being checked).
+  `deployment/terraform/README.md` says how to create, inspect and tear down; CP5, CP6 and CP7 name the environment as
+  their live target. CP0 is `doing`, with its first box ticked.
+- **Learned:** Terraform 1.17.3 and the google, google-beta and archive providers were fetched from
+  `releases.hashicorp.com` (checksums and HashiCorp's signature verified) because the registry is not reachable
+  here. `terraform validate` caught a real error (a project name cannot contain brackets). The provider schema
+  confirms `google_vertex_ai_reasoning_engine` (Agent Runtime), `google_agent_registry_service` and
+  `google_network_services_agent_gateway`. Google's pages say supported runtimes register agents automatically, so no
+  registry resource is declared. A gateway needs `identity_type = "AGENT_IDENTITY"` with `service_account` unset, and
+  an Agent-to-Anywhere gateway denies all outbound traffic until an IAM access policy allows a registered
+  destination; that policy is a commented block because the Gemini endpoint's registry name is unknown. The brief
+  said the CP0 heading and Status line were duplicated in `docs/ROADMAP.md`; in this checkout they appear once, so
+  nothing was removed.
+- **Not changed:** `app/`, `policy/`, `evals/`, `agent-template/`, `.github/`, `site/`. Nothing was applied, and no
+  gate, threshold, golden task or existing test was changed. Open: the project, billing and apply rights, Q37
+  (gateway, model availability), the minimum model role, the global `_Default` log bucket, a cost figure and a state
+  backend (`TODO(platform_team)`, `TODO(security)`).
+
 ### 2026-12-16 · Simplify 0/5 to 5/5: story spine, vocabulary, concept map, one brand
 - **Changed (series of six PRs, all based on `simplify/00-foundation`):** PR 0 adds the story spine, vocabulary
   table, status rule, concept map and "Agents built elsewhere" to `docs/tech/CONTROL_PLANE.md`, replaces its
