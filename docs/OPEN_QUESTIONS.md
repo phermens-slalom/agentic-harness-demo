@@ -83,7 +83,7 @@ Each `TODO(owner)` means "ask the appropriate role or owner; do not invent the a
 | `docs/tech/INPUT_GUARD.md` | Confirm the Private Service Connect route for the Model Armor regional endpoint | platform team |
 | `evals/fixtures/model_armor.json` | Replace the authored fixture with responses recorded from an approved non-production template | AI governance team |
 | `policy/routing.yaml` | Confirm the repo-context caps and the deny list | AI governance team |
-| `policy/automations.yaml`, `app/harness/policy_validation/` | Confirm the automation size limits and the "at most hourly" schedule rule; decide who owns and enables automations (Q27) | AI governance team |
+| `policy/automations.yaml`, `app/harness/control_plane/policy_validation/` | Confirm the automation size limits and the "at most hourly" schedule rule; decide who owns and enables automations (Q27) | AI governance team |
 | `app/harness/ports.py` | `create_issue` and `find_open_issues` on the real GitHub client; count only issues the GitHub App opened | R2 |
 | `docs/ROADMAP.md` (R4) | Route an authenticated alert to an automation; choose the alert source (Q28) | platform team |
 | `docs/ROADMAP.md` (H5) | Name the owner of the doc-gardening automation and decide its route label (Q31) | AI governance team |

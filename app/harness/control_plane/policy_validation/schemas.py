@@ -13,9 +13,9 @@ from pydantic import (
     StrictStr,
 )
 
-POLICY_DIR = Path(__file__).resolve().parents[3] / "policy"
+POLICY_DIR = Path(__file__).resolve().parents[4] / "policy"
 TEMPLATE_WORKFLOW = (
-    Path(__file__).resolve().parents[3] / "agent-template" / ".github" / "workflows" / "agent-checks.yml"
+    Path(__file__).resolve().parents[4] / "agent-template" / ".github" / "workflows" / "agent-checks.yml"
 )
 KNOWN_WORKFLOWS = {"issue_to_merge"}
 # Every surface the workflow scans. A surface missing from input_guard.yaml is silently not scanned.

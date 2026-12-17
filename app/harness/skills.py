@@ -15,9 +15,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .control_plane.policy_validation import SkillsLock, load_policy_file
 from .models import AdapterError
 from .policy import POLICY_DIR, Routing
-from .policy_validation import SkillsLock, load_policy_file
 
 _REVISION = re.compile(r"[0-9a-f]{40}")
 

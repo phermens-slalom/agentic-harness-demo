@@ -9,9 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from .policy_validation import GoldenWorkflow as GoldenWorkflowSchema
-from .policy_validation import Raci as RaciSchema
-from .policy_validation import load_policy_file
+from .control_plane.policy_validation import GoldenWorkflow as GoldenWorkflowSchema
+from .control_plane.policy_validation import Raci as RaciSchema
+from .control_plane.policy_validation import load_policy_file
 
 POLICY_DIR = Path(__file__).resolve().parents[2] / "policy"
 ONBOARDING_STEPS = range(1, 14)  # the example 13-step onboarding journey

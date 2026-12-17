@@ -6,7 +6,7 @@ Split by concern so each part can be reviewed alone:
 - `automations`: the schemas and checks for `policy/automations*` (R8, D-18).
 - `loader`: `load_policy_file`, and `validate_policy_directory` with the cross-file checks.
 
-Everything is re-exported here, so `from harness.policy_validation import X` works as it always has.
+Everything is re-exported here, so `from harness.control_plane.policy_validation import X` works as it always has.
 """
 
 from .automations import (

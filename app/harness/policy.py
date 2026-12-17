@@ -7,11 +7,11 @@ from dataclasses import dataclass
 from fnmatch import fnmatchcase
 from pathlib import Path
 
-from .policy_validation import Capabilities as CapabilitiesSchema
-from .policy_validation import ReviewChecklist as ReviewChecklistSchema
-from .policy_validation import RiskTiers as RiskTiersSchema
-from .policy_validation import Routing as RoutingSchema
-from .policy_validation import load_policy_file
+from .control_plane.policy_validation import Capabilities as CapabilitiesSchema
+from .control_plane.policy_validation import ReviewChecklist as ReviewChecklistSchema
+from .control_plane.policy_validation import RiskTiers as RiskTiersSchema
+from .control_plane.policy_validation import Routing as RoutingSchema
+from .control_plane.policy_validation import load_policy_file
 
 POLICY_DIR = Path(__file__).resolve().parents[2] / "policy"
 

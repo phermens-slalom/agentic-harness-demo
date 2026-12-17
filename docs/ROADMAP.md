@@ -1205,7 +1205,7 @@ using fakes (no network). Update the item status and the work log.
 
 ```text
 Read docs/ROADMAP.md item R8 and decision D-18, then app/harness/automations.py, policy/automations.yaml,
-policy/automations/, app/harness/policy_validation/, ports.py, adapters/fakes.py, bootstrap/cli.py,
+policy/automations/, app/harness/control_plane/policy_validation/, ports.py, adapters/fakes.py, bootstrap/cli.py,
 .github/workflows/automations.yml and tests/app/harness/automations/. Start in plan mode.
 
 An automation may only open a GitHub issue with one agent:* route label and an automation:<name> label. Do not let it

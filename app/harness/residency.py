@@ -7,8 +7,8 @@ import re
 from collections.abc import Mapping
 from pathlib import Path
 
-from .policy_validation import Residency as ResidencySchema
-from .policy_validation import load_policy_file
+from .control_plane.policy_validation import Residency as ResidencySchema
+from .control_plane.policy_validation import load_policy_file
 
 POLICY_DIR = Path(__file__).resolve().parents[2] / "policy"
 

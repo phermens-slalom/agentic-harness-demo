@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from harness.policy_validation import RiskTiers, load_policy_file, validate_policy_directory
+from harness.control_plane.policy_validation import RiskTiers, load_policy_file, validate_policy_directory
 
 from tests.helpers import ROOT
 

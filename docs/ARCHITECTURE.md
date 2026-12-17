@@ -68,7 +68,7 @@ shared data types (`models.py`, `ports.py`) are the contract. These ports are **
 
 | Today | Layer | Notes |
 |---|---|---|
-| `policy/`, `app/harness/policy.py`, `app/harness/policy_validation/` | Control plane | Declare |
+| `policy/`, `app/harness/policy.py`, `app/harness/control_plane/policy_validation/` | Control plane | Declare |
 | `app/harness/nodes/merge_gate.py`, `tamper_check.py`, `capability_check.py`, `diff_parse.py`, `app/harness/residency.py`, `app/harness/skills.py` | Control plane | Decide |
 | `app/harness/scorers.py`, `evals/scorers/` | Control plane | Advisory only, off the decision path (D-19) |
 | `app/harness/nodes/input_guard.py` | Control plane | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
