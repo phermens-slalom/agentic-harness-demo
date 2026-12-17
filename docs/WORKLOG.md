@@ -27,7 +27,8 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   item on CP0.
   Third review round: the agent identity has a custom role with `aiplatform.endpoints.predict` only (Google's role page
   shows `roles/aiplatform.user` includes `reasoningEngines.create`, `update` and `delete`); the source archive is built
-  from an explicit allow-list (checked by planting `.env` and other files and listing the archive); an overflowing
+  from an explicit allow-list that names each file, the four documents included, with no wildcard (checked by planting
+  `.env` and `documents/credentials.txt` and listing the archive); an overflowing
   integer total is treated as invalid; the engine has two preconditions, so it is not created without a gateway or a
   recorded decision on egress, and a recorded decision on the global log buckets. Not fixed, only recorded: the
   service agent's existence in a new project, and the global log buckets themselves, which the provider cannot move.

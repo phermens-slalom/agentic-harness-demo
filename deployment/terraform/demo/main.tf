@@ -40,7 +40,15 @@ locals {
     "server.py",
     "tools.py",
   ]
-  agent_shipped  = concat(local.agent_code_files, tolist(fileset(local.agent_dir, "documents/*.txt")))
+  # The synthetic documents are named one by one too: a wildcard would ship any untracked local file (a real
+  # invoice, a credentials.txt) and the document tools would serve it. Adding a document means editing this list.
+  agent_document_files = [
+    "documents/delivery_note_incomplete.txt",
+    "documents/invoice_0001.txt",
+    "documents/invoice_0002_high_value.txt",
+    "documents/purchase_order_0001.txt",
+  ]
+  agent_shipped  = concat(local.agent_code_files, local.agent_document_files)
   agent_excluded = [for f in fileset(local.agent_dir, "**") : f if !contains(local.agent_shipped, f)]
 }
 

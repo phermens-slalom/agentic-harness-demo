@@ -168,17 +168,25 @@ class TestPinsAndResourceTypes(unittest.TestCase):
         )
         self.assertNotIn("reasoningEngines", role.group(1))
 
-    def test_source_archive_comes_from_an_explicit_allow_list(self) -> None:
+    def test_source_archive_comes_from_an_explicit_allow_list_with_no_wildcards(self) -> None:
         main = code("main.tf")
         self.assertIn("excludes = local.agent_excluded", main)
-        listed = re.search(r"agent_code_files = \[(.*?)\]", main, re.DOTALL)
-        assert listed is not None
-        files = re.findall(r'"([^"]+)"', listed.group(1))
-        self.assertEqual(files, sorted(files))
-        for name in files:
+        self.assertNotIn('fileset(local.agent_dir, "documents', main)
+        shipped: list[str] = []
+        for name in ("agent_code_files", "agent_document_files"):
+            listed = re.search(rf"{name} = \[(.*?)\]", main, re.DOTALL)
+            assert listed is not None
+            files = re.findall(r'"([^"]+)"', listed.group(1))
+            self.assertEqual(files, sorted(files))
+            self.assertNotRegex(listed.group(1), r"\.env|\*|\?")
+            shipped += files
+        for name in shipped:
             self.assertTrue((ROOT / "deployment" / "demo_agent" / name).is_file(), name)
-        self.assertNotRegex(listed.group(1), r"\.env|\*")
-        self.assertIn('fileset(local.agent_dir, "documents/*.txt")', main)
+        # Every bundled document is named, so a new one cannot be added without a reviewed Terraform change.
+        bundled = sorted(p.name for p in (ROOT / "deployment" / "demo_agent" / "documents").glob("*"))
+        self.assertEqual(
+            [f for f in shipped if f.startswith("documents/")], [f"documents/{n}" for n in bundled]
+        )
 
     def test_engine_is_blocked_without_an_egress_control_or_a_logged_decision(self) -> None:
         engine = code("main.tf")
