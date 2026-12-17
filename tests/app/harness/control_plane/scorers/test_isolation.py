@@ -82,7 +82,11 @@ class Isolation(unittest.TestCase):
         self.assertEqual(rc_off, 0)
 
     def test_workflow_and_gate_do_not_import_scorers(self):
-        files = [ROOT / "app/harness/factory/workflow.py", *sorted((ROOT / "app/harness/nodes").glob("*.py"))]
+        nodes = sorted((ROOT / "app/harness/control_plane/nodes").glob("*.py"))
+        self.assertIn(
+            "merge_gate.py", {f.name for f in nodes}, "scanned no gate nodes; was the folder moved?"
+        )
+        files = [ROOT / "app/harness/factory/workflow.py", *nodes]
         for f in files:
             for node in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
                 names = []
