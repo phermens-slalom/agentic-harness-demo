@@ -76,9 +76,11 @@ def plane_rule(pkg: str) -> list[tuple[str, str]]:
     return [
         (
             f"{pkg}.factory",
-            "The control plane never imports the reference implementation (D-20). Depend on a port in "
-            f"`{pkg}/ports.py`, take it as a parameter, and build the adapter where the workflow is wired "
-            f"(`{pkg}/factory/workflow.py`).",
+            (
+                "The control plane never imports the reference implementation (D-20). Depend on a port in "
+                f"`{pkg}/ports.py`, take it as a parameter, and build the adapter where the workflow is wired "
+                f"(`{pkg}/factory/workflow.py`)."
+            ),
         )
     ]
 
