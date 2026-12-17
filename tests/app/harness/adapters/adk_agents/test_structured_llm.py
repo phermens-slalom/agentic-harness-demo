@@ -9,11 +9,11 @@ from harness.adapters.adk_agents import (
     TriageOut,
 )
 from harness.control_plane.model_calls import ask_structured
+from harness.control_plane.residency import ResidencyError
 from harness.models import (
     AdapterError,
     AgentOutputError,
 )
-from harness.residency import ResidencyError
 from pydantic import ValidationError
 
 

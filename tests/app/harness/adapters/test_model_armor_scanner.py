@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 from harness.adapters.fakes import FixtureModelArmorClient
 from harness.adapters.model_armor_scanner import CHUNK_CHARS, ModelArmorScanner, ScannerError
-from harness.residency import ResidencyError, template_location
+from harness.control_plane.residency import ResidencyError, template_location
 
 from tests.helpers import ROOT
 

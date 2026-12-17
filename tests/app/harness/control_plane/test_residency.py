@@ -1,6 +1,6 @@
 import unittest
 
-from harness.residency import ResidencyError, assert_allowed, assert_model_backend
+from harness.control_plane.residency import ResidencyError, assert_allowed, assert_model_backend
 
 
 class ResidencyTests(unittest.TestCase):

@@ -1384,7 +1384,7 @@ work log.
         against the plan. The real Cloud Run call stays behind a port.
 
 ```text
-Read docs/ROADMAP.md item D1 and decision D-10, policy/residency.yaml, app/harness/residency.py,
+Read docs/ROADMAP.md item D1 and decision D-10, policy/residency.yaml, app/harness/control_plane/residency.py,
 adapters/copilot_builder.py, adapters/sandbox_builder.py, sandbox/ and bootstrap/spec.py.
 
 Part 1 (research, no code yet): check current GitHub docs and changelog for Copilot data residency

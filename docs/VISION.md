@@ -249,7 +249,7 @@ These rules come from [`AGENTS.md`](../AGENTS.md) and the README's ground rules.
 | Prompts and skills change behaviour, so pin and review them | `policy/skills.lock.yaml`, the control-files rule |
 | No secrets in code or traces; GitHub App and WIF, no personal tokens | `deployment/terraform/README.md`, CI, trace design |
 | Every change is a reviewed PR | The roadmap and the CI |
-| Stay in Australian regions | `policy/residency.yaml`, `app/harness/residency.py` |
+| Stay in Australian regions | `policy/residency.yaml`, `app/harness/control_plane/residency.py` |
 | Configure and prove Google's controls; do not rebuild them (proposed, D-21) | [Control plane](tech/CONTROL_PLANE.md#platform-provides-vs-we-build) |
 
 ## Where things stand

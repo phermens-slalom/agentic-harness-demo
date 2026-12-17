@@ -18,7 +18,7 @@ import re
 from collections.abc import Sequence
 from typing import Any
 
-from .. import residency
+from ..control_plane import residency
 from ..models import AdapterError, ScanVerdict
 
 # Enum values from google/cloud/modelarmor/v1/service.proto.
