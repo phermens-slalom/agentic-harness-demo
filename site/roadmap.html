@@ -135,7 +135,7 @@
       <div class="ms st-now"><b>M4</b><span>Observability and audit</span><small>O4 done · O2, O3 up (P1) · O1 taken over by CP2 · O5, O6 planned</small></div>
       <div class="ms st-now"><b>M5</b><span>Evals that measure agents</span><small>E3 in progress · E1 blocked · E4 now P1, independent</small></div>
       <div class="ms st-later"><b>M6</b><span>Golden-workflow coverage</span><small>W3 up (P1) · W2 blocked</small></div>
-      <div class="ms st-now"><b>M7</b><span>Hygiene</span><small>H1 in progress · H3, H4 done · H6 merged into CP1 · H5, H7 queued · H8 proposed</small></div>
+      <div class="ms st-now"><b>M7</b><span>Hygiene</span><small>H1 in progress · H3, H4 done · H6 done (absorbed by CP1) · H5, H7 queued · H8 proposed</small></div>
       <div class="ms st-now"><b>M8</b><span>Agent ready for pilot</span><small>A2 done · H2 next · E3 open</small></div>
       <div class="ms st-next"><b>M9</b><span>Agent intake and authoring</span><small>I1 done · I2 next · I3–I6 down (P2) · I7 blocked</small></div>
       <div class="ms st-blocked"><b>M10</b><span>Delivery process</span><small>DP1 done · rest wait on Q19–Q23</small></div>
@@ -158,9 +158,9 @@
       <article class="fcard st-next reveal">
         <span class="ribbon">NEXT · P0</span>
         <h3>Split the layers</h3><span class="code">CP1 · CP0</span>
-        <p>Separate the control plane from the reference implementation and write down the contract between them, so everything after it has one place to start. It goes first and alone in <code>app/</code>. The merge gate’s decisions must stay identical. CP0, a sandbox demo environment in Melbourne with one document-processing agent, runs beside it: it touches only <code>deployment/</code>.</p>
+        <p><strong>CP1 is done:</strong> the control plane and the reference implementation are separate packages with a contract between them, and tests keep them apart. It went first and alone in <code>app/</code>. The merge gate’s decisions must stay identical. CP0, a sandbox demo environment in Melbourne with one document-processing agent, runs beside it: it touches only <code>deployment/</code>.</p>
         <h4>Next up</h4>
-        <ul><li>The ports: decisions, evidence, policy, inventory and platform state</li><li>CP0: reviewed Terraform for a sandbox project, with the agent in Agent Registry and behind Agent Gateway (project access, billing and Q37 are <code>TODO(platform_team)</code>)</li><li>Import-boundary tests that keep the planes apart (H6 is merged into this)</li></ul>
+        <ul><li>The remaining ports: evidence, inventory and platform state (the decision and policy ports are built)</li><li>CP0: reviewed Terraform for a sandbox project, with the agent in Agent Registry and behind Agent Gateway (project access, billing and Q37 are <code>TODO(platform_team)</code>)</li><li>Done in CP1: import-boundary tests that keep the planes apart (H6 was merged into it)</li></ul>
       </article>
       <article class="fcard st-next reveal">
         <span class="ribbon">THEN · P0 AND P1</span>
@@ -201,7 +201,7 @@
   <div class="top"><span class="code">CP</span><span class="sbadge st-next">NEXT · PROPOSED</span></div>
   <h3>Control plane MVP</h3>
   <dl><div><dt>Value</dt><dd>One governance layer over every agent, however it is built: in Gemini Enterprise, with Antigravity or with this repo’s workflow. It declares what must be true, decides at each stage with plain code and no LLM, records the evidence in an insert-only ledger, and compares what is live in Agent Registry and Agent Gateway with what was approved. Google’s controls are configured and read, not rebuilt.</dd></div><div><dt>Where it is</dt><dd>Proposed (D-20 to D-23). Nothing is built: CP0 to CP9 are all to do. CP0 is a small sandbox on the Google platform with one document-processing demo agent, so the later items have something real to point at. CP1 splits the planes and adds the ports (H6 is merged into it). CP2 is the evidence ledger and CP3 the agent inventory; these, CP0 and CP1 are P0. CP4 is the stage-gate engine, CP5 the reconciler, CP6 platform evidence ingestion and CP7 the generated gateway and access policy. CP8 opens an onboarding issue for an agent built elsewhere, and CP9 opens a review issue when an access review falls due. CP4 to CP9 are P1. The merge gate keeps exactly its current behaviour as the Verify × Decide cell.</dd></div><div><dt>Waiting on</dt><dd class="wait">Owners for D-20 to D-23, who owns the agent inventory (Q38), which RACI role is each agent’s accountable owner (Q41), regional support for the governance products in Melbourne (Q37), and whether the local-choice approach to agent identity and registration still holds (Q39).</dd></div></dl>
-  <p class="refs">CP0 to CP3 P0 · CP4 to CP9 P1 · all to do</p>
+  <p class="refs">CP0 to CP3 P0 · CP4 to CP9 P1 · CP1 done, the rest to do</p>
 </article>
 <article class="msc st-done reveal" id="m0">
   <div class="top"><span class="code">M0</span><span class="sbadge st-done">DONE</span></div>
@@ -249,7 +249,7 @@
   <div class="top"><span class="code">M7</span><span class="sbadge st-now">IN PROGRESS</span></div>
   <h3>Hygiene</h3>
   <dl><div><dt>Value</dt><dd>The repo stays easy to work in. Formatting, spelling and docs links are now checked on every change.</dd></div><div><dt>Where it is</dt><dd>Last piece of H1: run the end-to-end script in CI on Linux and Windows. Three small items are queued and not started: a weekly automation that opens an issue about stale docs (H5), tests that keep the merge gate's code free of adapter and AI-model imports (H6, now merged into CP1), and checks that every technical page is listed and every finished item has a work-log entry (H7). H8 (proposed, P2, plan first, tier 3) replaces the template’s sample data and placeholders from another industry with the document-processing scenario, with evals, and never weakens a tier.</dd></div></dl>
-  <p class="refs">H1 in progress · H3, H4 done · H6 merged into CP1 · H5, H7 not started · H8 proposed</p>
+  <p class="refs">H1 in progress · H3, H4 done · H6 done (absorbed by CP1) · H5, H7 not started · H8 proposed</p>
 </article>
 <article class="msc st-now reveal" id="m8">
   <div class="top"><span class="code">M8</span><span class="sbadge st-now">IN PROGRESS</span></div>

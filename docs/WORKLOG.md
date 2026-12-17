@@ -5,6 +5,40 @@ anything learned that should change this plan. Never rewrite old entries; correc
 
 The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
 
+### 2026-12-17 · CP1, H6 · Package boundary: control plane and factory, ports, import-boundary tests
+- **Changed:** `app/harness/` is split into `control_plane/` (policy loading and validation, residency, skills, golden
+  workflow, the merge gate and detectors in `nodes/`, the input guard, the advisory scorers) and `factory/` (the
+  reference implementation: workflow, repo context, automations, adapters, bootstrap CLI), with `models.py` and
+  `ports.py` as the contract. "Factory" is the Python name for D-20's reference implementation; `agent-template/` is what
+  its bootstrap CLI renders and did not move. Each move was one `git mv` commit with its tests, import edits and doc
+  links, and the full suite stayed green after each. New: `DecisionPort` and `PolicyPort` in `ports.py`, `GateResult`
+  and `PolicySource` in `models.py`, `control_plane/decisions.py` (`MergeGateDecisions`, which calls
+  `merge_gate.decide` with the same arguments), `control_plane/policy_source.py` (`LocalPolicy`) and
+  `control_plane/model_calls.py`. `IssueToMerge` now asks the merge decision through `DecisionPort`. The scorers
+  imported `StructuredLLM`, `ask_structured`, `model_for` and `thinking_for` from an adapter; `StructuredLLM` moved to
+  `ports.py` and the helpers to `model_calls.py`, so the control plane no longer imports the factory. H6 is absorbed:
+  `tests/app/harness/test_control_plane.py`, `tests/app/harness/control_plane/nodes/test_merge_gate.py` and
+  `tests/app/harness/test_ports.py` scan imports statically (absolute, relative, inside functions, `importlib`) and
+  import the gate in a fresh interpreter. Each runs on fixtures that break the rule. Failure messages for the layout,
+  link and glossary tests now say how to fix the problem (the checks are unchanged). Four adversarial eval tasks pin
+  the moved gate paths. Docs, README, AGENTS.md layout and the site follow the new layout. CP1 and H6 are `done`.
+- **Evidence the gate is unchanged:** the eval reports from `main` and after the moves were byte-identical (`cmp`), with
+  scorers off and scripted, before the four new tasks were added. With them, the 73 earlier rows are identical and the
+  only metric that changes is the task count (73 to 77). No threshold, baseline, tier, approval or golden task was edited.
+  Tests went from 410 to 430 (new tests only; moved tests changed only in imports and in two assertions, below).
+- **Learned:** (1) The CP1 item calls `app/harness/nodes/` tier 3, but `policy/risk_tiers.yaml` has no rule for
+  `app/harness/**`, so the gate's code takes the default tier (2). The new tasks pin that; whether the control plane's
+  code joins the control-file boundary is `TODO(Security Architecture)`, not decided here. (2) The scorer isolation test
+  globbed `app/harness/nodes`, which would have matched nothing after the move and passed silently; it now asserts it
+  found `merge_gate.py`. (3) The contract imports `pydantic` for the `StructuredLLM` type variable; it imports no SDK
+  and neither plane. (4) Pinning policy to a commit SHA (D-20's `PolicyPort`) is not built: `PolicySource.commit_sha` is
+  `None` with a `TODO(AI governance team)`.
+- **Not changed:** `policy/`, thresholds, baselines, tiers, approvals, existing golden tasks, `agent-template/`,
+  `.github/`. `AGENTS.md` invariants were not weakened; the layout bullet and the path in the eval rule were updated.
+  `AuditPort`, `InventoryPort` and `PlatformStatePort` come with CP2, CP3 and CP5. The Windows `scripts/e2e.py` was not
+  run here (its imports were updated and it was syntax-checked); `docs/WORKLOG.md` and `docs/CHANGELOG.md` history was
+  left as written, except link targets.
+
 ### 2026-12-16 · Simplify 0/5 to 5/5: story spine, vocabulary, concept map, one brand
 - **Changed (series of six PRs, all based on `simplify/00-foundation`):** PR 0 adds the story spine, vocabulary
   table, status rule, concept map and "Agents built elsewhere" to `docs/tech/CONTROL_PLANE.md`, replaces its

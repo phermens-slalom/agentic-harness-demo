@@ -7,8 +7,8 @@ append-only work log is in [`WORKLOG.md`](WORKLOG.md).
 - **Scope:** `app/harness`, `policy/`, `evals/`, `agent-template/`, CI, and the repository's own infrastructure. The repo
   is becoming a governance control plane for AI agents on Gemini Enterprise Agent Platform (declare, decide, record and
   reconcile; see [Control plane](tech/CONTROL_PLANE.md)), with the reference implementation (the issue-to-merge workflow,
-  the bootstrap CLI and the agent template) beside it. The folder name `app/harness/` is historical, and CP1 reorganises
-  it. The first milestone, CP, builds the control plane's first working slice. Both are proposed (D-20 to D-22).
+  the bootstrap CLI and the agent template) beside it. The folder name `app/harness/` is historical; CP1 split it into `control_plane/`
+  and `factory/`. The first milestone, CP, builds the control plane's first working slice. Both are proposed (D-20 to D-22).
 - **Inputs, in order of precedence:** repository requirements and the illustrative, adaptable RACI policy, then prior
   architecture notes, then public platform documentation, then industry practice.
 - **Baseline:** repository snapshot reviewed on 12 Nov 2026.
@@ -84,7 +84,7 @@ rules on it.
 | D-17 | **An external process orchestrator runs the delivery process and its human steps (proposed).** It holds each idea-to-production journey as a long-running case (the delivery-process record), routes human tasks with SLAs and is the UI for non-engineers. The harness is the deterministic evidence-and-decision engine it calls and never calls an LLM. GitHub enforces merges (D-03). An orchestrator approval never replaces the merge gate or a GitHub review, must map to the same team identities, and reviewer lockout (R7) still applies. It coordinates agents and does not author them: agents built through the harness stay ADK only. | Long-running human work is a different job from the short, deterministic issue-to-merge loop. Keeping them apart keeps the gate simple and testable. | Proposed (Unassigned). Built: No (DP10, DP11; blocked on Q21, Q22) |
 | D-18 | **Automations only open issues; they never bypass routing, approvals or the gate.** A schedule or an alert may start work, but an automation's only power is to open a GitHub issue carrying one existing `agent:*` route label and an `automation:<name>` provenance label. The input guard, routing, triage, plan approval, merge gate and approvers then apply exactly as for a human issue. An automation cannot set or override a model, skills, budgets, phase, tier, approvers or any other label. Definitions live in `policy/automations.yaml` and `policy/automations/<name>.md`, so they are tier 3. Alert payloads are untrusted: only allowlisted, size-capped fields reach the issue, and they are scanned on the `alert` surface first. | Work should be able to start without a person typing an issue, but not by giving a trigger a way round the controls. The Open Factory Spec has the same limit for stage-targeting automations (SPEC section 5.4). Using the issue as the only hand-off keeps one path to review, test and audit. | Proposed (AI governance team, security team). Built: Yes, dry-run only until R2 (R8) |
 | D-19 | **Scorers are advisory and sampled; they never feed the merge gate; a scorer must agree with human outcomes before anyone relies on it.** A scorer is a written rubric that an LLM applies to a finished run, to show failure patterns and feed the learning loop (O3). A score never changes a decision, an approval, a tier, an approver or whether CI passes, and the merge gate never calls an LLM. Definitions live in `evals/scorers/<slug>/scorer.md`, so they are tier 3 (rubrics change what we measure). The model comes from config (`HARNESS_MODEL_SCORER`), scored content is untrusted, and sampling is a deterministic hash, not randomness. No threshold is set until a calibration step compares scores with human outcomes. | A rubric is an opinion. Before anyone acts on one, we need to know how often it agrees with the people who approve and reject. Keeping scores off the decision path means a wrong rubric costs a misleading chart, not a bad merge. The Open Factory Spec (SPEC.md section 5.7) defines the scorer file; its scores feed a self-improvement loop, which is the use we take. | Proposed (AI governance team). Built: Yes, scripted only; no live run (O4) |
-| D-20 | **Two planes: a governance control plane and a reference implementation, with DDRR as the control plane's operating model (proposed).** The control plane holds `policy/` as the declared source of truth, policy validation, the deterministic gate logic (merge gate, tamper and capability detectors, residency), RACI and risk tiers, the advisory scorers, and the planned evidence ledger, agent inventory, reconciler and governance metrics. The reference implementation is one way to build agents: the bootstrap CLI, `agent-template/`, the issue-to-merge workflow, the triage, plan and review ADK agents, the builder adapters, the intake agent and automations. The reference implementation sends evidence to the control plane and asks it for decisions; the control plane never imports or calls the reference implementation. At every golden-workflow stage the control plane does four things: **Declare** (reviewed policy as code), **Decide** (deterministic gates, no LLM), **Record** (a versioned evidence schema in an insert-only ledger) and **Reconcile** (compare declared state with what is live in Agent Registry and Agent Gateway, and open an issue on drift through an automation, D-18). DDRR is vocabulary for the control plane's code and docs, not a second process: the golden workflow stays the journey people take. This PR documents the split only; no code moves until CP1. See [Control plane](tech/CONTROL_PLANE.md). | A governance layer is only worth having once there are many agents, built with many tools. Separating "what must be true and the proof that it is" from "one way to build an agent" lets the control plane govern agents built in Gemini Enterprise, Antigravity or this repo's own workflow alike, and keeps the gate small and testable. | Proposed. Owner: `TODO(owner)`. Built: No (CP1) |
+| D-20 | **Two planes: a governance control plane and a reference implementation, with DDRR as the control plane's operating model (proposed).** The control plane holds `policy/` as the declared source of truth, policy validation, the deterministic gate logic (merge gate, tamper and capability detectors, residency), RACI and risk tiers, the advisory scorers, and the planned evidence ledger, agent inventory, reconciler and governance metrics. The reference implementation is one way to build agents: the bootstrap CLI, `agent-template/`, the issue-to-merge workflow, the triage, plan and review ADK agents, the builder adapters, the intake agent and automations. The reference implementation sends evidence to the control plane and asks it for decisions; the control plane never imports or calls the reference implementation. At every golden-workflow stage the control plane does four things: **Declare** (reviewed policy as code), **Decide** (deterministic gates, no LLM), **Record** (a versioned evidence schema in an insert-only ledger) and **Reconcile** (compare declared state with what is live in Agent Registry and Agent Gateway, and open an issue on drift through an automation, D-18). DDRR is vocabulary for the control plane's code and docs, not a second process: the golden workflow stays the journey people take. This PR documents the split only; no code moves until CP1. See [Control plane](tech/CONTROL_PLANE.md). | A governance layer is only worth having once there are many agents, built with many tools. Separating "what must be true and the proof that it is" from "one way to build an agent" lets the control plane govern agents built in Gemini Enterprise, Antigravity or this repo's own workflow alike, and keeps the gate small and testable. | Proposed. Owner: `TODO(owner)`. Built: Partly. The code split and its import-boundary tests are built (CP1); the ledger, inventory and reconciler are not. |
 | D-21 | **Platform-first governance: configure and prove Google's controls, do not rebuild them (proposed; the ladder's Curate rung, as in D-08).** Where Gemini Enterprise Agent Platform provides a control (Agent Identity, IAM access policies tied to Agent Registry, Agent Gateway enforcement and its dry-run, Model Armor, Cloud Audit Logs, Gemini Enterprise usage audit logs, Cloud Logging and Cloud Trace, and Antigravity's enterprise admin controls), the control plane declares its configuration as reviewed code, generates it, and collects the evidence that it is working. It is not a second console. Each claim about a product is linked to Google's documentation in [Control plane](tech/CONTROL_PLANE.md#platform-provides-vs-we-build); a claim that could not be confirmed is a `TODO(owner)` and an open question. | Building our own identity, gateway or audit store would duplicate controls Google already runs and supports, and would drift from them. What the platform does not give us is the reviewed declaration of intent per agent, the deterministic decision at each stage, and an evidence trail that joins the two. | Proposed. Owner: `TODO(owner)`. Built: No (CP6, CP7) |
 | D-22 | **A stage-gate engine across all eight golden-workflow stages, with the merge gate's behaviour unchanged as its Verify × Decide cell (proposed).** Deterministic gate decisions are generalised from the merge gate to every stage (frame, register, provision, connect, build, verify, release, operate). The merge gate keeps exactly its current rules and outputs; property tests must prove its decisions are identical before and after (CP4). The engine never calls an LLM, fails closed on missing evidence (D-01) and only decides: GitHub and the platform still enforce (D-03). | Today only Build and Verify have deterministic decisions. The other stages rely on people remembering what to check. One engine with the same fail-closed rules makes every stage reviewable the same way, without weakening the gate that already works. | Proposed. Owner: `TODO(owner)`. Built: No (CP4) |
 | D-23 | **Antigravity (its CLI) is a candidate builder beside the GitHub Copilot coding agent (proposed).** It could become the default builder if builder residency (D1, D-10) and the security team agree, and it may sidestep R2's blocker, because the Copilot issue-assignment API needs a user-to-server token. The default builder in code stays Copilot until then; nothing in `app/` changes. Antigravity's residency in `australia-southeast2` is not confirmed (Q36). | The control plane governs whatever tool built the agent, so the builder is a choice, not a commitment. A Google builder under Gemini Enterprise's admin and audit controls may fit residency and the "installation token only" rule better, but neither is confirmed. | Proposed (possible change of default). Owner: `TODO(security)`. Built: No (D1, R2) |
@@ -159,7 +159,7 @@ Boundaries that hold for every CP item:
   a `TODO(owner)` and an open question.
 - No record holds a secret, a credential, a full issue body or a sensitive tool payload. No personal tokens.
 - Reconcile is read-only. It opens an issue through an automation (R8, D-18) and never fixes anything itself.
-- Paths and package names below are indicative. CP1's plan fixes the package names, and later items use them.
+- Paths and package names below are indicative. CP1 fixed the package names: `app/harness/control_plane/` and `app/harness/factory/` (the reference implementation), with `models.py` and `ports.py` as the contract.
 
 ### CP0 · Demo environment
 - **Status:** todo · **Priority:** P0 · **Size:** M · **Depends on:** none · **Decision:** D-21 · **Regions:** Q37
@@ -201,33 +201,32 @@ or invent an owner. Update the docs in the item, the item status and the work lo
 ```
 
 ### CP1 · Package boundary
-- **Status:** todo · **Priority:** P0 · **Size:** L · **Depends on:** none · **Decision:** D-20
+- **Status:** done · **Priority:** P0 · **Size:** L · **Depends on:** none · **Decision:** D-20
 - **Model / effort:** Opus 5.5 · high · **plan first** (it moves tier 3 paths, including `app/harness/nodes/` and the policy loader, so it needs evals)
 - **Why:** Everything else in CP assumes the code is already split into a control plane (`policy/`, policy loading and
   validation, the merge gate, the tamper and capability detectors, residency, the advisory scorers) and an implementation
   plane (the workflow, the adapters, the bootstrap CLI, automations, `agent-template/`), with the shared types and ports
   as the contract between them. Today one package holds both, and only convention keeps the nodes free of adapters.
   Moving code is the riskiest step, so it goes first and alone. It also builds the import-boundary tests that
-  [H6](#h6--architecture-tests-with-remediation-messages) planned: **H6 is absorbed into CP1** (its status stays `todo`
-  until this PR merges, and it is set to `done` in the same PR).
+  [H6](#h6--architecture-tests-with-remediation-messages) planned: **H6 is absorbed into CP1** (set to `done` in the same PR).
 - **Done when:**
-  - [ ] The plan names the packages, the contract modules (`models.py`, `ports.py`) and the move order, and the PR moves the
+  - [x] The plan names the packages, the contract modules (`models.py`, `ports.py`) and the move order, and the PR moves the
         code to match [Where today's code sits](tech/CONTROL_PLANE.md#where-todays-code-sits). It introduces `DecisionPort`
         (today a direct call to `merge_gate.decide`) and `PolicyPort`. `AuditPort`, `InventoryPort` and
         `PlatformStatePort` come with CP2, CP3 and CP5.
-  - [ ] Architecture tests fail if a control plane module imports the reference implementation, in any form (absolute or
+  - [x] Architecture tests fail if a control plane module imports the reference implementation, in any form (absolute or
         relative), and if any module in `app/harness/nodes/`, `merge_gate.py` included, imports an adapter or a model SDK
         (`google.adk`, `google.genai`, or any other client that calls a model). A second test imports the merge gate in a
         fresh interpreter and fails if an adapter or SDK ends up loaded by a chain of imports. This takes over H6's boxes.
-  - [ ] Each failure message names the file and the import and says how to fix it. A fixture shows each check fails on a
+  - [x] Each failure message names the file and the import and says how to fix it. A fixture shows each check fails on a
         module that breaks the rule, so a check that scans nothing cannot pass silently.
-  - [ ] Behaviour is unchanged: every existing test and golden and adversarial eval passes with its expected outcome, the
+  - [x] Behaviour is unchanged: every existing test and golden and adversarial eval passes with its expected outcome, the
         merge gate's outputs are identical, and the moved tests mirror the new source paths (`tests/test_layout.py`).
-  - [ ] A new or updated golden or adversarial eval covers the moved gate paths, as `AGENTS.md` requires for any change under
+  - [x] A new or updated golden or adversarial eval covers the moved gate paths, as `AGENTS.md` requires for any change under
         `app/harness/nodes/` or `policy/`. Thresholds and baselines are untouched.
-  - [ ] `docs/ARCHITECTURE.md`, `README.md`, `AGENTS.md` (layout) and `docs/tech/CONTROL_PLANE.md` ("Where today's code sits")
+  - [x] `docs/ARCHITECTURE.md`, `README.md`, `AGENTS.md` (layout) and `docs/tech/CONTROL_PLANE.md` ("Where today's code sits")
         match the new layout. The boundaries are written once, in `docs/ARCHITECTURE.md`.
-  - [ ] [H6](#h6--architecture-tests-with-remediation-messages) is set to `done` in this PR, with a note that CP1 did the
+  - [x] [H6](#h6--architecture-tests-with-remediation-messages) is set to `done` in this PR, with a note that CP1 did the
         work.
 - **Can run beside:** nothing that edits `app/`, `tests/app/`, `evals/` or `policy/`. Docs-only work and items that edit only
   `agent-template/` can overlap. Run it alone in `app/`, and merge it before CP2 to CP7 start. CP0 touches only `deployment/`, so it can run beside it.
@@ -2038,11 +2037,13 @@ adversarial eval tasks. Update the docs the item lists, the item status and the 
 ```
 
 ### H6 · Architecture tests with remediation messages
-- **Status:** todo · **Priority:** P1 · **Size:** S · **Depends on:** none · **Decision:** D-20
+- **Status:** done (absorbed by CP1) · **Priority:** P1 · **Size:** S · **Depends on:** none · **Decision:** D-20
 - **Model / effort:** Sonnet 5.5 · high (the tests protect the merge gate, so lean towards more effort)
 - **Absorbed into CP1:** these import-boundary tests are part of [CP1](#cp1--package-boundary), because CP1 moves the files
   they check and adds the rule that the control plane never imports the reference implementation. Do not build H6 on its own
-  first. The item stays `todo` until CP1 is done, and the CP1 PR sets both to `done`.
+  first. CP1 did the work and set both to `done` in the same PR: the tests are `tests/app/harness/test_control_plane.py`,
+  `tests/app/harness/control_plane/nodes/test_merge_gate.py` and `tests/app/harness/test_ports.py`, sharing
+  `tests/app/harness/helpers.py`. The package is `harness.factory` where this item says `harness.adapters`.
 - **Why:** The [harness engineering post](tech/comparisons/HARNESS_ENGINEERING.md) enforces its architecture with structural
   tests and writes each lint message so it tells the agent how to fix the violation. We say the merge gate never calls an
   LLM, and keep the nodes free of adapters, but only convention holds the second rule. The one existing import-boundary
@@ -2050,19 +2051,19 @@ adversarial eval tasks. Update the docs the item lists, the item status and the 
   scorers). By inspection on 14 December 2026 no module in `app/harness/nodes/` imports an adapter or a model SDK, so the
   new tests should pass today and keep it that way.
 - **Done when:**
-  - [ ] A test parses every module in `app/harness/nodes/`, `merge_gate.py` included, and fails if it imports
+  - [x] A test parses every module in `app/harness/nodes/`, `merge_gate.py` included, and fails if it imports
         `harness.factory.adapters` in any form (absolute or relative), or a model SDK: `google.adk`, `google.genai`, and any
         other client that calls a model.
-  - [ ] A second test imports `harness.control_plane.nodes.merge_gate` in a fresh interpreter, as `test_isolation.py` does, and fails if
+  - [x] A second test imports `harness.control_plane.nodes.merge_gate` in a fresh interpreter, as `test_isolation.py` does, and fails if
         `harness.factory.adapters` or a model SDK ended up loaded by a chain of imports.
-  - [ ] Each failure message names the file and the import, and says how to fix it. For example: "`nodes/x.py` imports
+  - [x] Each failure message names the file and the import, and says how to fix it. For example: "`nodes/x.py` imports
         `harness.factory.adapters.y`. A node depends on a port in `harness/ports.py`, not an adapter: take the dependency as a
         parameter typed by the port and build the adapter where the workflow is wired."
-  - [ ] A fixture shows the checks fail on a module that breaks the rule, so a check that scans nothing cannot pass
+  - [x] A fixture shows the checks fail on a module that breaks the rule, so a check that scans nothing cannot pass
         silently.
-  - [ ] The existing structural checks (`tests/test_layout.py`, `tests/docs/test_links.py`, the glossary order test) are
+  - [x] The existing structural checks (`tests/test_layout.py`, `tests/docs/test_links.py`, the glossary order test) are
         audited: a message that names a problem without a fix gets one. What they check does not change.
-  - [ ] The boundaries are written once in `docs/ARCHITECTURE.md`, next to the note that the workflow and nodes do not
+  - [x] The boundaries are written once in `docs/ARCHITECTURE.md`, next to the note that the workflow and nodes do not
         import the scorers.
 - **Layout:** put each test where `tests/test_layout.py` expects it (for example the gate's in
   `tests/app/harness/nodes/test_merge_gate.py`, which mirrors `nodes/merge_gate.py`). A rule with no single source file to
