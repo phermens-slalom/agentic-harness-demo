@@ -19,9 +19,9 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Sequence
 
+from .control_plane.golden import GoldenWorkflow
 from .control_plane.policy import RiskPolicy, Routing
 from .control_plane.residency import ResidencyError
-from .golden import GoldenWorkflow
 from .models import AdapterError, AgentProblem, Decision, Issue, RunArtefacts, TaskOutcome, TraceEvent
 from .nodes import merge_gate
 from .nodes.input_guard import InputGuard

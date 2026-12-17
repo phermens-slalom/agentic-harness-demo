@@ -59,7 +59,7 @@ be enforced by CP1's import-boundary tests, not yet.
 | Path | Layer | What it is | Status |
 | --- | --- | --- | --- |
 | `policy/` | Control plane | `golden_workflow`, `raci`, `risk_tiers` (phases, approvers, required checks), `routing`, `residency`, `review_checklist`, `capabilities` (allowlists for new-capability detectors), `automations` (scheduled and alert-triggered issues) | built; confirm TODOs |
-| `app/harness/golden.py` | Control plane | Loads and validates stages and RACI (13 steps covered, one A per row) | built |
+| `app/harness/control_plane/golden.py` | Control plane | Loads and validates stages and RACI (13 steps covered, one A per row) | built |
 | `app/harness/workflow.py` | Reference implementation | Build/Verify graph; trace events carry the stage id | against fakes (runs end to end against scripted GitHub and builder stand-ins) |
 | `app/harness/nodes/merge_gate.py` | Control plane | Deterministic; phase-flagged auto-merge, path-derived approvers, required checks | against fakes (logic built and tested; enforced once R1 lands) |
 | `app/harness/automations.py`, `policy/automations.yaml`, `policy/automations/`, `.github/workflows/automations.yml` | Reference implementation | Automations: a schedule or an alert opens one GitHub issue with an `agent:*` label and an `automation:<name>` label, and nothing more; the rest of the loop is unchanged ([Automations](docs/tech/AUTOMATIONS.md)) | against fakes; dry-run only until R2; two disabled examples |
