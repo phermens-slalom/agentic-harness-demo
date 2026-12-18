@@ -73,3 +73,59 @@ class FailedLedgerWriteFailsClosed(unittest.TestCase):
         self.assertIn("ledger write failed", out.reason)
         self.assertNotEqual(out.decision, Decision.AUTO_MERGE)
         self.assertFalse([m for m in human.messages if "ready for review" in m])
+
+
+class EffectiveDecisionAndEveryFailure(unittest.TestCase):
+    def test_the_record_holds_the_decision_after_a_reviewer_problem_hold(self):
+        from harness.models import AgentProblem, ProblemCategory, ReviewResult
+
+        reviewer = ScriptedReviewer(
+            [ReviewResult(approved=True, problem=AgentProblem(ProblemCategory.MISSING_CONTEXT))]
+        )
+        led = MemoryLedger()
+        out, human = run([GREEN_TESTS], GateRecorder(led, "agent-1"), reviewer)
+        (rec,) = led.records
+        self.assertEqual(out.decision, Decision.HUMAN_APPROVAL)
+        self.assertEqual(rec.decision["outcome"], "human_approval")  # not the gate's own auto_merge
+        self.assertEqual(rec.decision["gate_outcome"], "auto_merge")
+        self.assertIn("reviewer reported a problem", rec.decision["reason"])
+        self.assertEqual(rec.decision["required_approvers"], out.required_approvers)
+        self.assertTrue(any("ready for review" in m for m in human.messages))
+
+    def test_a_hold_does_not_change_the_outcome_with_the_ledger_on(self):
+        from harness.models import AgentProblem, ProblemCategory, ReviewResult
+
+        def reviewer():
+            return ScriptedReviewer(
+                [ReviewResult(approved=True, problem=AgentProblem(ProblemCategory.MISSING_CONTEXT))]
+            )
+
+        off, _ = run([GREEN_TESTS], None, reviewer())
+        on, _ = run([GREEN_TESTS], GateRecorder(MemoryLedger(), "agent-1"), reviewer())
+        for field in ("decision", "tier", "reason", "required_approvers"):
+            self.assertEqual(getattr(on, field), getattr(off, field), field)
+
+    def test_a_record_that_cannot_even_be_built_escalates_with_the_type_only(self):
+        class Exploding(GateRecorder):
+            def record(self, *a, **k):
+                raise ValueError("SECRET-DETAIL from a rejected input")
+
+        out, human = run([GREEN_TESTS], Exploding(MemoryLedger(), "agent-1"))
+        self.assertEqual(out.decision, Decision.ESCALATED)
+        self.assertIn("ledger write failed (ValueError)", out.reason)
+        self.assertNotIn("SECRET-DETAIL", out.reason)
+        self.assertFalse([m for m in human.messages if "ready for review" in m])
+
+    def test_the_write_runs_off_the_event_loop_thread(self):
+        import threading
+
+        seen = []
+
+        class Spy(GateRecorder):
+            def record(self, *a, **k):
+                seen.append(threading.current_thread())
+                return super().record(*a, **k)
+
+        run([GREEN_TESTS], Spy(MemoryLedger(), "agent-1"))
+        self.assertEqual(len(seen), 1)
+        self.assertIsNot(seen[0], threading.main_thread())

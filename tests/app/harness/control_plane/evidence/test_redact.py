@@ -5,7 +5,13 @@ from pathlib import Path
 
 from harness.control_plane.evidence.gate import GateRecorder
 from harness.control_plane.evidence.jsonl import JsonlLedger
-from harness.control_plane.evidence.redact import MASK, find_leaks, redact_text, redact_value
+from harness.control_plane.evidence.redact import (
+    MASK,
+    find_leaks,
+    redact_identifier,
+    redact_text,
+    redact_value,
+)
 from harness.evidence import MAX_TEXT
 from harness.models import AuditWriteError, Decision, GateResult, Issue
 
@@ -101,3 +107,37 @@ class NoSecretIssueBodyOrToolPayloadReachesARecord(unittest.TestCase):
     def test_the_leak_message_never_repeats_the_value(self):
         (msg,) = find_leaks(record(inputs={"note": SECRETS[0]}))
         self.assertNotIn(SECRETS[0], msg)
+
+
+class ReviewFollowUps(unittest.TestCase):
+    def test_a_short_issue_body_quoted_in_free_text_is_masked(self):
+        out = redact_text("The issue says Pay $42 and nothing else.", withhold=["Pay $42"])
+        self.assertNotIn("Pay $42", out)
+
+    def test_a_secret_used_as_a_key_is_refused_and_the_message_does_not_repeat_it(self):
+        bad = record(inputs={SECRETS[0]: 1})
+        (msg,) = find_leaks(bad)
+        self.assertNotIn(SECRETS[0], msg)
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaises(AuditWriteError) as ctx:
+            JsonlLedger(Path(tmp) / "l.jsonl").write(bad)
+        self.assertNotIn(SECRETS[0], str(ctx.exception))
+        self.assertEqual(redact_value({SECRETS[0]: "v"}), {MASK: "v"})
+
+    def test_a_secret_key_in_a_value_that_fails_validation_is_not_echoed(self):
+        from pydantic import ValidationError
+
+        with self.assertRaises(ValidationError) as ctx:
+            record(inputs={SECRETS[0]: "x" * 501})
+        self.assertNotIn(SECRETS[0], str(ctx.exception))
+
+    def test_the_redactors_own_placeholder_is_accepted_but_unmasked_content_is_not(self):
+        safe = record(inputs=redact_value({"issue_body": ISSUE_BODY, "tier": 2}))
+        self.assertEqual(find_leaks(safe), [])
+        self.assertTrue(find_leaks(record(inputs={"issue_body": ISSUE_BODY})))
+        self.assertTrue(find_leaks(record(inputs={"issue_body": "[withheld: nothing to see here]"})))
+
+    def test_long_file_and_check_names_with_digits_survive_as_identifiers(self):
+        path = "svc/migrations/0042_add_customer_quote_rounding_mode_column.py"
+        self.assertEqual(redact_identifier(path), path)
+        self.assertIn(MASK, redact_identifier("svc/" + SECRETS[0] + ".py"))
+        self.assertIn(MASK, redact_text(path))  # prose keeps the stronger masking

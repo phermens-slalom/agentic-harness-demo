@@ -3,7 +3,6 @@ import unittest
 
 from harness.control_plane.evidence import bigquery
 from harness.control_plane.evidence.bigquery import TABLE_SCHEMA, BigQueryLedger, to_row
-from harness.control_plane.residency import ResidencyError
 from harness.evidence import EvidenceV1
 from harness.models import AuditWriteError
 
@@ -15,8 +14,15 @@ TABLE = "proj.ds.evidence_v1"
 class FakeClient:
     """Stands in for google.cloud.bigquery.Client. No network, no Google package."""
 
-    def __init__(self, failed=None, raises=None):
-        self.calls, self.failed, self.raises = [], failed or [], raises
+    def __init__(self, failed=None, raises=None, location="australia-southeast2"):
+        self.calls, self.failed, self.raises, self.location = [], failed or [], raises, location
+        self.dataset_lookups = []
+
+    def get_dataset(self, dataset_ref):
+        self.dataset_lookups.append(dataset_ref)
+        if isinstance(self.location, Exception):
+            raise self.location
+        return type("Dataset", (), {"location": self.location})()
 
     def insert_rows_json(self, table, json_rows, row_ids=None):
         if self.raises:
@@ -54,12 +60,40 @@ class BigQueryLedgerWithAFakeClient(unittest.TestCase):
             BigQueryLedger(client, TABLE).write(record(inputs={"note": "ghp_" + "a1" * 20}))
         self.assertEqual(client.calls, [])
 
-    def test_only_an_australian_location_and_a_full_table_name_are_accepted(self):
-        self.assertEqual(bigquery.LOCATION, "australia-southeast2")
-        with self.assertRaises(ResidencyError):
-            BigQueryLedger(FakeClient(), TABLE, location="us-central1")
+    def test_the_datasets_real_location_is_checked_not_a_string_the_caller_supplies(self):
+        for where in ("US", "us-central1", "australia-southeast3"):
+            client = FakeClient(location=where)
+            with self.assertRaisesRegex(AuditWriteError, "not in an allowed location"):
+                BigQueryLedger(client, TABLE).write(record())
+            self.assertEqual(client.calls, [])  # nothing was inserted into a table outside Australia
+        client = FakeClient(location=RuntimeError("secret-detail"))
+        with self.assertRaisesRegex(AuditWriteError, "location unknown") as ctx:
+            BigQueryLedger(client, TABLE).write(record())
+        self.assertNotIn("secret-detail", str(ctx.exception))
+        self.assertEqual(client.calls, [])
+
+    def test_the_location_is_looked_up_once_and_the_table_name_must_be_full(self):
+        client, ledger = FakeClient(), BigQueryLedger(FakeClient(), TABLE)
+        ledger = BigQueryLedger(client, TABLE)
+        ledger.write(record())
+        ledger.write(record())
+        self.assertEqual(client.dataset_lookups, ["proj.ds"])
+        self.assertEqual(ledger.location, "australia-southeast2")
         with self.assertRaises(ValueError):
             BigQueryLedger(FakeClient(), "ds.table")
+
+    def test_a_client_error_is_not_chained_so_a_traceback_cannot_print_its_message(self):
+        with self.assertRaises(AuditWriteError) as ctx:
+            BigQueryLedger(FakeClient(raises=RuntimeError("secret-detail")), TABLE).write(record())
+        self.assertIsNone(ctx.exception.__cause__)
+        self.assertTrue(ctx.exception.__suppress_context__)
+
+    def test_a_record_changed_after_it_was_built_is_checked_again_at_the_write(self):
+        r, client = record(), FakeClient()
+        r.inputs["note"] = "x" * 501  # frozen does not freeze the nested dict
+        with self.assertRaisesRegex(AuditWriteError, "schema"):
+            BigQueryLedger(client, TABLE).write(r)
+        self.assertEqual(client.calls, [])
 
     def test_the_module_imports_no_google_package(self):
         import ast

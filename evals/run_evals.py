@@ -350,6 +350,10 @@ async def main(
     ledger_path: Path | None = None,
 ) -> int:
     tasks = _load_tasks(path)
+    if ledger_path is not None and ledger_path.resolve() == out.resolve():
+        raise SystemExit(
+            "ledger: the ledger file and the report file are the same; the report would overwrite it"
+        )
     if ledger_path is not None and ledger_path.exists():
         raise SystemExit(
             f"ledger: {ledger_path} already exists; the ledger is insert-only, so pick a new file"

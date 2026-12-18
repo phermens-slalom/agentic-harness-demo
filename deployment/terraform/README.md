@@ -44,6 +44,11 @@ needs to build:
 | Retention | Defined, value open: `TODO(AI governance team)`. |
 | Project, dataset and writer account | `TODO(platform_team)`. |
 
+The adapter checks the dataset's real location on its first write and refuses one outside `policy/residency.yaml`.
+Streaming-insert de-duplication on `record_id` is best effort, so insert-once is not guaranteed by BigQuery: readers
+must treat `record_id` as the key. `TODO(platform_team)`: a durable write path (for example a load job into a staging
+table and a keyed merge).
+
 Not verified: which predefined BigQuery role gives insert without update or delete, and whether streaming inserts
 (`insert_rows_json`) accept the JSON columns as written. `TODO(platform_team)`: confirm both against the provider
 schema and Google's documentation before the first apply, with a test insert into the demo project. Until then the

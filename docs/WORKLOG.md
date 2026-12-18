@@ -23,6 +23,14 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   adapters are in the control plane. The gate's reason is the one field that could echo untrusted text, and the
   shingle-based masking is a mitigation, not a proof. A 40-character hex string in free text is masked, but a finished
   record's own hashes and commit SHAs are not treated as leaks.
+- **Review follow-up (Copilot, 20 findings, all addressed except one noted):** BigQuery now checks the dataset's real location and
+  suppresses the client exception chain; JSONL inserts are atomic across writers and a damaged file is a write error;
+  every ledger re-validates the record at the write; redaction masks short withheld copies, scans keys, accepts its own
+  placeholders and keeps long identifiers; the gate record holds the effective decision after a reviewer-problem hold
+  and the policy hash from when the recorder was built; scorer records keep the task ID and withhold plan and triage
+  text; any failure building a record escalates (type only) and the write runs off the event loop; the eval runner
+  refuses a ledger path equal to the report path; UUIDs are stored in one spelling. **Not fixed:** BigQuery's
+  insert-once guarantee (streaming de-duplication is best effort), documented with `TODO(platform_team)`.
 - **Not changed:** The gate, tiers, thresholds, baselines, golden tasks and policy files. No tracing exporter (O1) and
   no dependency on R3. No Terraform: the dataset and its insert-only IAM are described in `deployment/terraform/README.md`
   and not written or applied (`TODO(platform_team)`). `policy_sha` is null: nothing pins `policy/` to a commit, so that

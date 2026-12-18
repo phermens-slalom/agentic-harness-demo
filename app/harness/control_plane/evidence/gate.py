@@ -16,7 +16,7 @@ from ...models import BuildResult, GateResult, Issue, ReviewResult, TraceEvent
 from ...ports import AuditPort
 from ..nodes.tamper_check import find_tampering
 from ..policy import POLICY_DIR
-from .redact import redact_text
+from .redact import redact_identifier, redact_text
 
 # Tamper findings by category: the prefix of each deterministic message in `tamper_check`.
 _TAMPER_CATEGORIES = (
@@ -75,9 +75,14 @@ class GateRecorder:
         *,
         policy_commit_sha: str | None = None,
         policy_dir: Path = POLICY_DIR,
+        policy_hash_value: str | None = None,
     ) -> None:
         self._audit, self._agent_id = audit, agent_id
-        self._sha, self._dir = policy_commit_sha, policy_dir
+        self._sha = policy_commit_sha
+        # Hashed once, when the recorder is built (the workflow builds it beside the policy it loads), so every
+        # record names the policy the run started with and not whatever the files hold at write time.
+        # `TODO(AI governance team)`: a custom `RiskPolicy` built from elsewhere needs its own hash passed in.
+        self._policy_hash = policy_hash_value if policy_hash_value is not None else policy_hash(policy_dir)
 
     def build(
         self,
@@ -89,6 +94,7 @@ class GateRecorder:
         trace: Sequence[TraceEvent] = (),
         role_models: Mapping[str, str] | None = None,
         builder_id: str = "builder-agent",
+        raw_outcome: str | None = None,
     ) -> EvidenceV1:
         # Nothing the gate was shown may come back out through free text, even by accident.
         held = [issue.title, issue.body, build.diff, *build.comments, *review.blocking_findings]
@@ -99,31 +105,29 @@ class GateRecorder:
             subject=Subject(repository=issue.repo, issue_number=issue.number, pr_number=build.pr_number),
             policy_sha=self._sha,
             inputs={
-                "policy_hash": policy_hash(self._dir),
+                "policy_hash": self._policy_hash,
                 "tier": gate.tier,
-                "changed_paths": [redact_text(p, cap=200) for p in build.changed_files[:200]],
+                "changed_paths": [redact_identifier(p, cap=200) for p in build.changed_files[:200]],
                 "changed_path_count": len(build.changed_files),
                 "lines_changed": build.lines_changed,
                 "ci_green": build.ci_green,
                 "checks": {
-                    redact_text(k, cap=64): ("pass" if ok else "fail") for k, ok in build.checks.items()
+                    redact_identifier(k, cap=64): ("pass" if ok else "fail") for k, ok in build.checks.items()
                 },
                 "reviewer_approved": review.approved,
                 "guard_findings": guard_findings(trace),
                 "tamper_findings": tamper_categories(build.diff),
                 "model_ids": {
-                    str(r)[:64]: redact_text(m, cap=128) for r, m in sorted((role_models or {}).items())
+                    str(r)[:64]: redact_identifier(m, cap=128) for r, m in sorted((role_models or {}).items())
                 },
             },
             decision={
                 "outcome": gate.decision.value,
                 "reason": redact_text(gate.reason, withhold=held),
-                "required_approvers": [
-                    redact_text(a, withhold=held, cap=128) for a in gate.required_approvers
-                ],
-                "new_capabilities": [
-                    redact_text(c, withhold=held, cap=200) for c in gate.new_capabilities[:50]
-                ],
+                "required_approvers": [redact_identifier(a, cap=128) for a in gate.required_approvers],
+                "new_capabilities": [redact_identifier(c, cap=200) for c in gate.new_capabilities[:50]],
+                # Set only when a reviewer-problem hold changed the gate's own answer: what the gate said first.
+                **({"gate_outcome": raw_outcome} if raw_outcome else {}),
             },
             actors=sorted({review.reviewer_id, builder_id}),
         )
@@ -138,10 +142,18 @@ class GateRecorder:
         trace: Sequence[TraceEvent] = (),
         role_models: Mapping[str, str] | None = None,
         builder_id: str = "builder-agent",
+        raw_outcome: str | None = None,
     ) -> EvidenceV1:
         """Build and store the record. Raises `AuditWriteError` if it was not stored."""
         rec = self.build(
-            issue, build, review, gate, trace=trace, role_models=role_models, builder_id=builder_id
+            issue,
+            build,
+            review,
+            gate,
+            trace=trace,
+            role_models=role_models,
+            builder_id=builder_id,
+            raw_outcome=raw_outcome,
         )
         self._audit.write(rec)
         return rec

@@ -56,3 +56,41 @@ class JsonlLedgerIsInsertOnly(unittest.TestCase):
         with self.assertRaises(AuditWriteError) as ctx:
             JsonlLedger(blocker / "ledger.jsonl").write(record(inputs={"note": "private-detail"}))
         self.assertNotIn("private-detail", str(ctx.exception))
+
+    def test_two_ledger_objects_on_one_file_cannot_both_insert_the_same_id(self):
+        import threading
+
+        a = record()
+        results = []
+
+        def attempt():
+            try:
+                JsonlLedger(self.path).write(a)  # a new object each time: no shared in-memory lock
+                results.append("ok")
+            except AuditWriteError:
+                results.append("refused")
+
+        threads = [threading.Thread(target=attempt) for _ in range(8)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(sorted(results), ["ok"] + ["refused"] * 7)
+        self.assertEqual(len(self.ledger.read_all()), 1)
+
+    def test_a_damaged_or_unreadable_file_is_a_write_error_never_a_crash_or_a_guess(self):
+        self.ledger.write(record())
+        with self.path.open("a") as f:
+            f.write('{"record_id": "trunc')  # a half-written line
+        with self.assertRaisesRegex(AuditWriteError, "damaged"):
+            self.ledger.write(record())
+        self.path.write_text("[1, 2]\n")  # valid JSON, not a record
+        with self.assertRaisesRegex(AuditWriteError, "damaged"):
+            self.ledger.write(record())
+
+    def test_a_record_changed_after_it_was_built_is_checked_again_at_the_write(self):
+        r = record()
+        r.inputs["note"] = "x" * 501
+        with self.assertRaisesRegex(AuditWriteError, "schema"):
+            self.ledger.write(r)
+        self.assertFalse(self.path.exists() and self.path.read_text())

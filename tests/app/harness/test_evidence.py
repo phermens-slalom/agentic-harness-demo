@@ -65,3 +65,11 @@ class EvidenceV1Schema(unittest.TestCase):
     def test_a_non_json_value_is_refused(self):
         with self.assertRaises(ValidationError):
             record(inputs={"x": object()})
+
+
+class CanonicalIds(unittest.TestCase):
+    def test_every_spelling_of_a_uuid_is_stored_as_one(self):
+        raw = str(uuid.uuid4())
+        for spelling in (raw.upper(), raw.replace("-", ""), "{" + raw + "}"):
+            r = record(record_id=spelling, supersedes=spelling)
+            self.assertEqual((r.record_id, r.supersedes), (raw, raw))

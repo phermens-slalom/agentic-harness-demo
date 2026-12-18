@@ -74,3 +74,33 @@ class GateRecord(unittest.TestCase):
         for d in Decision:
             rec = GateRecorder(MemoryLedger(), "a").build(ISSUE, BUILD, REVIEW, GateResult(d, 1, "r"))
             self.assertEqual(rec.decision["outcome"], d.value)
+
+    def test_a_long_file_name_and_capability_identifiers_are_kept(self):
+        path = "svc/migrations/0042_add_customer_quote_rounding_mode_column.py"
+        build = BuildResult(
+            7, [path], 30, True, checks={"quality_gate_0042_long_check_name": True}, diff="+" + path
+        )
+        gate = GateResult(
+            Decision.HUMAN_APPROVAL, 2, f"r {path}", ["app_team"], [f"host api.vendor-example.com ({path})"]
+        )
+        rec = recorder(MemoryLedger()).build(ISSUE, build, REVIEW, gate)
+        self.assertEqual(rec.inputs["changed_paths"], [path])
+        self.assertEqual(rec.inputs["checks"], {"quality_gate_0042_long_check_name": "pass"})
+        self.assertEqual(rec.decision["new_capabilities"], [f"host api.vendor-example.com ({path})"])
+
+    def test_the_policy_hash_is_taken_when_the_recorder_is_built(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "a.yaml").write_text("x: 1\n")
+            rec = GateRecorder(MemoryLedger(), "a", policy_dir=Path(tmp))
+            first = rec.build(ISSUE, BUILD, REVIEW, GATE).inputs["policy_hash"]
+            (Path(tmp) / "a.yaml").write_text("x: 2\n")  # changed after the run began
+            self.assertEqual(rec.build(ISSUE, BUILD, REVIEW, GATE).inputs["policy_hash"], first)
+            self.assertEqual(
+                GateRecorder(MemoryLedger(), "a", policy_hash_value="f" * 64)
+                .build(ISSUE, BUILD, REVIEW, GATE)
+                .inputs["policy_hash"],
+                "f" * 64,
+            )

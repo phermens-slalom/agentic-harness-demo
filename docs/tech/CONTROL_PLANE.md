@@ -272,14 +272,25 @@ caller until the inventory exists (`TODO(CP3)`).
 `JsonlLedger` (the default, and the only one tests use) and `BigQueryLedger` (`australia-southeast2`, behind the
 `ledger` extra, with its client injected so CI never calls Google). Insert-only is enforced by IAM on the real table
 (see [`deployment/terraform/README.md`](../../deployment/terraform/README.md)) and, in the fake, by refusing a repeated
-`record_id`. Free text is redacted and capped at 500 characters before a record is built (`evidence/redact.py`), and
+`record_id` (under an exclusive file lock, so two writers cannot both insert it). The BigQuery ledger asks the client
+where the dataset really is on its first write and refuses any location `policy/residency.yaml` does not allow. Every
+ledger re-validates a fresh copy of the record at the write, because the nested lists and dicts of a frozen record can
+still be changed. Free text is redacted and capped at 500 characters before a record is built (`evidence/redact.py`), and
 each ledger re-checks the finished record and refuses one that looks like it holds a secret.
+
+**Known limit, BigQuery:** streaming-insert de-duplication on `record_id` is best effort, so BigQuery does not give the
+insert-once guarantee the JSONL fake does. Readers must treat `record_id` as the key and drop repeats. A durable
+guarantee needs a different write path, such as a load job into a staging table and a keyed merge
+(`TODO(platform_team)`).
 
 ### What a failed ledger write does
 
 - **A gate decision fails closed (D-01).** The gate decides first; the workflow then writes the record *before* it acts
   on the decision. If the write fails, the step is escalated to a person with the reason "ledger write failed", and
-  nobody is told the PR is ready. An unrecorded decision is never acted on. A healthy ledger changes nothing about the
+  nobody is told the PR is ready. An unrecorded decision is never acted on. The record holds the decision the run acts on, including a
+  reviewer-problem hold that turns a would-be merge into human approval (`decision.gate_outcome` then names the
+  gate's own answer). Any failure while building or storing it, not only a ledger error, escalates with the exception
+  type and no message. A healthy ledger changes nothing about the
   decision: a test runs the same cases with the ledger on and off and compares them.
 - **A scorer record does not block.** A score is advisory (D-19), so a failed write is counted and reported by the
   eval runner and never raised.

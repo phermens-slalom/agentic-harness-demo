@@ -16,10 +16,13 @@ import re
 from collections.abc import Iterable, Mapping
 from typing import Any
 
+from pydantic import ValidationError
+
 from ...evidence import MAX_TEXT, EvidenceV1
+from ...models import AuditWriteError
 
 MASK = "[redacted]"
-_MIN_EXACT = 8  # a shorter withheld string (a one-word title) is too common to mask on its own
+_MIN_EXACT = 4  # a withheld string shorter than this is too common to mask on its own
 _SHINGLE = 24  # a run of this many characters copied from withheld text is treated as a copy
 
 _SECRET_PATTERNS = (
@@ -124,6 +127,13 @@ def redact_text(text: str, *, withhold: Iterable[str] = (), cap: int = MAX_TEXT)
     return text[: max(cap - len(note), 0)] + note
 
 
+def redact_identifier(text: str, *, cap: int = MAX_TEXT) -> str:
+    """For paths, check names, approver names and model IDs: mask secret shapes and cap, but leave long names alone."""
+    for pattern in _SECRET_PATTERNS:
+        text = pattern.sub(MASK, text)
+    return text if len(text) <= cap else text[: cap - 3] + "..."
+
+
 def redact_value(value: Any, *, withhold: Iterable[str] = (), cap: int = MAX_TEXT) -> Any:
     """Redact every string inside a JSON-like value. A sensitive key's value is replaced by its size only."""
     held = tuple(withhold)
@@ -132,7 +142,7 @@ def redact_value(value: Any, *, withhold: Iterable[str] = (), cap: int = MAX_TEX
     if isinstance(value, Mapping):
         out: dict[str, Any] = {}
         for k, v in value.items():
-            key = str(k)[:128]
+            key = redact_identifier(str(k), cap=128)
             if key.lower() in _SENSITIVE_KEYS:
                 out[key] = f"[withheld: {len(str(v))} chars]"
             else:
@@ -145,27 +155,50 @@ def redact_value(value: Any, *, withhold: Iterable[str] = (), cap: int = MAX_TEX
     return f"[withheld: {type(value).__name__}]"
 
 
-def _strings(value: Any, path: str = "") -> Iterable[tuple[str, str]]:
+_PLACEHOLDER = re.compile(r"^\[withheld: (?:\d+ chars|\w+)\]$")
+
+
+def _scan(value: Any, path: str, found: list[str]) -> None:
     if isinstance(value, str):
-        yield path, value
+        if any(p.search(value) for p in _SECRET_PATTERNS):
+            found.append(f"{path}: looks like a secret")
     elif isinstance(value, Mapping):
-        for k, v in value.items():
-            if str(k).lower() in _SENSITIVE_KEYS and not str(v).startswith("[withheld"):
-                yield f"{path}.{k}", str(v)
-            else:
-                yield from _strings(v, f"{path}.{k}")
+        for i, (k, v) in enumerate(value.items()):
+            slot = f"{path}.<key {i}>"
+            key = str(k)
+            if any(p.search(key) for p in _SECRET_PATTERNS):  # the key itself, never echoed
+                found.append(f"{slot}: a key looks like a secret")
+            if key.lower() in _SENSITIVE_KEYS:
+                if not (isinstance(v, str) and _PLACEHOLDER.match(v)):
+                    found.append(f"{path}.{key.lower()}: a sensitive key holds content")
+                continue  # a size-only placeholder is the redactor's own safe output
+            _scan(v, f"{path}.{key}", found)
     elif isinstance(value, list | tuple):
         for i, v in enumerate(value):
-            yield from _strings(v, f"{path}[{i}]")
+            _scan(v, f"{path}[{i}]", found)
 
 
 def find_leaks(record: EvidenceV1) -> list[str]:
-    """Where in `record` a secret-looking string or sensitive key survived. Empty means clean. Never echoes the value."""
-    body = record.model_dump(mode="json")
-    found = []
-    for path, text in _strings(body):
-        if any(p.search(text) for p in _SECRET_PATTERNS):
-            found.append(f"{path}: looks like a secret")
-        elif path.split(".")[-1].lower() in _SENSITIVE_KEYS:
-            found.append(f"{path}: a sensitive key holds content")
+    """Where in `record` a secret-looking string or key, or a sensitive key holding content, survived.
+    Empty means clean. Never echoes a value or a key."""
+    found: list[str] = []
+    _scan(record.model_dump(mode="json"), "", found)
     return found
+
+
+def vet(record: EvidenceV1) -> EvidenceV1:
+    """What every ledger runs before storing. Re-validates a fresh copy, because the nested dicts and lists of a
+    frozen record can still be changed after it was built, and refuses a record that leaks.
+
+    Raises `AuditWriteError` with a message that holds no record content.
+    """
+    try:
+        fresh = EvidenceV1.model_validate(record.model_dump(mode="json"))
+    except ValidationError as exc:
+        raise AuditWriteError(
+            f"record refused: it no longer passes the evidence/v1 schema ({exc.error_count()} error(s))"
+        ) from None
+    leaks = find_leaks(fresh)
+    if leaks:
+        raise AuditWriteError("record refused: " + "; ".join(leaks))
+    return fresh

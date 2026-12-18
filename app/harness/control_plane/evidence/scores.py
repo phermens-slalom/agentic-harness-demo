@@ -15,12 +15,12 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 from ...evidence import EvidenceV1, Stage, Subject, Verb
-from ...models import AuditWriteError, TaskOutcome
+from ...models import TaskOutcome
 from ...ports import AuditPort
 from ..policy import POLICY_DIR
 from ..scorers import ScorerDefinition, ScoreResult
 from .gate import policy_hash
-from .redact import redact_text
+from .redact import redact_identifier, redact_text
 
 
 def rubric_revision(defn: ScorerDefinition) -> str:
@@ -35,12 +35,18 @@ def score_record(
     agent_id: str,
     policy_commit_sha: str | None = None,
     policy_dir: Path = POLICY_DIR,
+    policy_hash_value: str | None = None,
 ) -> EvidenceV1:
     art = outcome.artefacts
     # Anything the scorer saw is withheld from its own rationale: a model can quote the issue back.
     withhold = [outcome.issue.title, outcome.issue.body, outcome.reason]
     if art is not None:
-        withhold += [art.diff, *(art.review_findings or [])]
+        # Everything `artefact_sections` can show a scorer, so a rationale cannot carry it into the ledger.
+        withhold += [art.diff, *(art.review_findings or []), *(art.changed_files or [])]
+        if art.triage is not None:
+            withhold += [art.triage.summary, *art.triage.files]
+        if art.plan is not None:
+            withhold += [*art.plan.steps, *art.plan.acceptance_criteria, *art.plan.files]
     return EvidenceV1(
         stage=Stage.VERIFY,
         verb=Verb.RECORD,
@@ -50,7 +56,8 @@ def score_record(
         ),
         policy_sha=policy_commit_sha,
         inputs={
-            "policy_hash": policy_hash(policy_dir),
+            "policy_hash": policy_hash_value if policy_hash_value is not None else policy_hash(policy_dir),
+            "task_id": redact_identifier(result.task_id, cap=128),
             "scorer": defn.name,
             "rubric_revision": rubric_revision(defn),
             "target": result.target,
@@ -73,11 +80,14 @@ def record_scores(
 ) -> int:
     """Write one record per scored result. Returns how many were not stored (0 is the healthy case)."""
     failed = 0
+    hashed = policy_hash()  # once per call, not once per result
     for r in results:
         if r.status != "scored" or r.scorer not in definitions:
             continue  # nothing was graded, so there is no score to record
         try:
-            audit.write(score_record(r, definitions[r.scorer], outcome, agent_id=agent_id))
-        except AuditWriteError:
+            audit.write(
+                score_record(r, definitions[r.scorer], outcome, agent_id=agent_id, policy_hash_value=hashed)
+            )
+        except Exception:  # noqa: BLE001 - building or storing the record failed; a score never stops a run
             failed += 1
     return failed

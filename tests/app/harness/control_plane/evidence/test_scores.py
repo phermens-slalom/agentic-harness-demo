@@ -51,3 +51,20 @@ class ScoreRecord(unittest.TestCase):
         self.assertEqual(len(led.records), 1)
         down = MemoryLedger(fail=AuditWriteError("down"))
         self.assertEqual(record_scores(down, results, {"demo": self.defn}, self.out, agent_id="a"), 1)
+
+    def test_plan_and_triage_text_the_scorer_saw_cannot_reach_the_record(self):
+        rationale = "The plan step 'step one' and the criterion 'rounds half up' and the summary 'triage summary' are fine."
+        rec = score_record(scored(rationale), self.defn, self.out, agent_id="a")
+        for needle in ("step one", "rounds half up", "triage summary"):
+            self.assertNotIn(needle, rec.inputs["rationale"])
+
+    def test_the_task_id_is_kept_and_any_failure_to_store_a_score_is_counted_not_raised(self):
+        rec = score_record(scored(), self.defn, self.out, agent_id="a")
+        self.assertEqual(rec.inputs["task_id"], "task-1")
+        for failure in (OSError("disk"), ValueError("bad row")):
+            self.assertEqual(
+                record_scores(
+                    MemoryLedger(fail=failure), [scored()], {"demo": self.defn}, self.out, agent_id="a"
+                ),
+                1,
+            )

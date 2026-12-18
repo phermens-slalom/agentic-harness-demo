@@ -76,3 +76,23 @@ class AdversarialEvalTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LedgerFlagTests(unittest.TestCase):
+    def test_the_ledger_and_the_report_may_not_be_the_same_file(self):
+        mod = _runner()
+        path = Path(tempfile.mkdtemp()) / "same.json"
+        with self.assertRaisesRegex(SystemExit, "same"):
+            asyncio.run(mod.main("dry-run", ROOT / "evals" / "golden_tasks", path, ledger_path=path))
+        self.assertFalse(path.exists())  # nothing ran, so nothing was written
+
+    def test_an_existing_ledger_is_refused_and_a_new_one_gets_records(self):
+        mod = _runner()
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "old.jsonl").write_text("")
+        with self.assertRaisesRegex(SystemExit, "insert-only"):
+            asyncio.run(
+                mod.main(
+                    "dry-run", ROOT / "evals" / "golden_tasks", tmp / "r.json", ledger_path=tmp / "old.jsonl"
+                )
+            )

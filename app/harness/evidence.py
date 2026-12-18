@@ -81,7 +81,7 @@ def _bounded(value: Any, where: str) -> Any:
         for k, v in value.items():
             if not isinstance(k, str) or len(k) > 128:
                 raise ValueError(f"{where}: keys must be short strings")
-            _bounded(v, f"{where}.{k}")
+            _bounded(v, f"{where}.<key>")  # never the key itself: a key can be the thing that leaks
     elif value is not None and not isinstance(value, bool | int | float):
         raise ValueError(f"{where}: {type(value).__name__} is not a JSON value")
     return value
@@ -128,5 +128,5 @@ class EvidenceV1(_Strict):
     @classmethod
     def _uuid(cls, v: str | None) -> str | None:
         if v is not None:
-            uuid.UUID(v)  # raises ValueError for anything else
+            return str(uuid.UUID(v))  # one spelling per ID, so string comparisons and `supersedes` match
         return v
