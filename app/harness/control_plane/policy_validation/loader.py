@@ -12,6 +12,7 @@ from pydantic import (
 )
 
 from .automations import AutomationRegistry, validate_automations
+from .inventory import validate_inventory
 from .schemas import (
     GUARD_SURFACES,
     KNOWN_WORKFLOWS,
@@ -117,6 +118,7 @@ def validate_policy_directory(directory: Path | None = None) -> None:
         raise ValueError(f"routing references unknown workflow(s): {', '.join(unknown_targets)}")
 
     validate_automations(policy_dir, files["automations.yaml"], set(files["routing.yaml"]["routes"]))
+    validate_inventory(policy_dir, files)
 
     for row in files["raci.yaml"]["activities"]:
         accountable = [v for k, v in row.items() if k != "name" and v in ("A", "R/A")]
