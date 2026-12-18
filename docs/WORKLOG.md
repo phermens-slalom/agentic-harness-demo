@@ -53,6 +53,10 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   stop are still masked; model IDs, approvers and capabilities are no longer masked against issue text; NaN and
   infinity are refused; an automation's shadow-mode alert hit is in the trace the gate record reads; score records
   carry the run's own policy hash and commit; an eval whose gate record was not stored exits non-zero before any metric.
+- **Sixth review round (5 comments):** a ledger file with more than one hard link is refused (two names would take two
+  locks); an unterminated quoted credential is masked to the end of the text, including when the work window cuts
+  it; digit-bearing copies from a source over 5,000 characters are masked by looking up the output's tokens in the
+  source; the eval ledger is created exclusively before any task runs; guard rule IDs past the bound keep a digest.
 - **Not changed:** The gate, tiers, thresholds, baselines, golden tasks and policy files. No tracing exporter (O1) and
   no dependency on R3. No Terraform: the dataset and its insert-only IAM are described in `deployment/terraform/README.md`
   and not written or applied (`TODO(platform_team)`). `policy_sha` is null: nothing pins `policy/` to a commit, so that

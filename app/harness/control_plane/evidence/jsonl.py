@@ -60,6 +60,12 @@ class JsonlLedger:
         vetted = vet(record)  # from here on, only the vetted copy: its IDs are canonical
         line = vetted.model_dump_json()
         try:
+            if self._path.exists() and self._path.stat().st_nlink > 1:
+                # Two names for one file would take two different locks (the lock is named after the path), so
+                # concurrent writes could both pass the duplicate check. Refuse rather than guess.
+                raise AuditWriteError(
+                    "ledger file has more than one hard link; use a file with a single name"
+                )
             with _exclusive(self._lock_path):  # the duplicate check and the append are one step
                 if vetted.record_id in self._ids():
                     raise AuditWriteError(

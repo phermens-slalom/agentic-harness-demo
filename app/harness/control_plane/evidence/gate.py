@@ -58,7 +58,7 @@ def guard_findings(trace: Sequence[TraceEvent]) -> dict[str, object]:
     return {
         "blocked": sum(1 for d in hits if d.get("blocked")),
         "shadow_hits": sum(1 for d in hits if d.get("shadow")),
-        "rule_ids": rules[:50],
+        **_listed("rule_ids", rules, str),
     }
 
 

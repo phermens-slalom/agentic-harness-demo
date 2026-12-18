@@ -260,3 +260,19 @@ class FifthReviewFollowUps(unittest.TestCase):
 class _Null:
     def write(self, record, /):
         pass
+
+
+class SixthReviewFollowUps(unittest.TestCase):
+    def test_an_unterminated_quoted_credential_is_masked_to_the_end(self):
+        for text in ('password="alpha bravo charlie', "token='alpha bravo\\", 'api_key: "alpha bravo "x'):
+            out = redact_text(text)
+            self.assertNotIn("bravo", out, text)
+
+    def test_a_quoted_credential_cut_by_the_work_window_is_masked(self):
+        text = "x " * 1990 + 'password="alpha bravo charlie delta echo foxtrot'
+        self.assertNotIn("bravo", redact_text(text, cap=10_000))
+
+    def test_a_number_copied_from_a_long_source_is_masked(self):
+        body = "Background. " * 600 + "The account is 88231 and it is wrong."
+        out = redact_text("Account 88231 was charged twice", withhold=[body])
+        self.assertNotIn("88231", out)

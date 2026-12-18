@@ -134,3 +134,17 @@ class JsonlLedgerIsInsertOnly(unittest.TestCase):
         self.ledger.write(record(inputs={"note": "before\u2028after"}))
         self.ledger.write(record())  # a second write must still work
         self.assertEqual(len(self.ledger.read_all()), 2)
+
+
+class HardLinks(unittest.TestCase):
+    def test_a_ledger_file_with_two_names_is_refused(self):
+        import os
+        import tempfile
+        from pathlib import Path
+
+        tmp = Path(tempfile.mkdtemp())
+        led = JsonlLedger(tmp / "a.jsonl")
+        led.write(record())
+        os.link(tmp / "a.jsonl", tmp / "b.jsonl")
+        with self.assertRaisesRegex(AuditWriteError, "hard link"):
+            JsonlLedger(tmp / "b.jsonl").write(record())

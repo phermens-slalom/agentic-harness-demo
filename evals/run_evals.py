@@ -364,12 +364,17 @@ async def main(
         raise SystemExit(
             "ledger: the ledger file and the report file are the same; the report would overwrite it"
         )
-    if ledger_path is not None and ledger_path.exists():
-        raise SystemExit(
-            f"ledger: {ledger_path} already exists; the ledger is insert-only, so pick a new file"
-        )
-    ledger = JsonlLedger(ledger_path) if ledger_path is not None else None
     definitions, scorer_llm, scorer_model = _scorer_setup(scorers, scorer_dir)
+    if ledger_path is not None:
+        # Created exclusively, before any task runs: of two processes given the same new path, one fails here.
+        try:
+            ledger_path.parent.mkdir(parents=True, exist_ok=True)
+            ledger_path.open("x", encoding="utf-8").close()
+        except FileExistsError:
+            raise SystemExit(
+                f"ledger: {ledger_path} already exists; the ledger is insert-only, so pick a new file"
+            ) from None
+    ledger = JsonlLedger(ledger_path) if ledger_path is not None else None
     score_results: list[ScoreResult] = []
     unstored = 0
     ledger_failed: list[str] = []

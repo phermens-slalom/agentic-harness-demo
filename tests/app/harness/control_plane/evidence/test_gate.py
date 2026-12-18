@@ -1,6 +1,6 @@
 import unittest
 
-from harness.control_plane.evidence.gate import GateRecorder, policy_hash, tamper_categories
+from harness.control_plane.evidence.gate import GateRecorder, guard_findings, policy_hash, tamper_categories
 from harness.models import BuildResult, Decision, GateResult, Issue, ReviewResult, TraceEvent
 
 from tests.app.harness.control_plane.evidence.helpers import (
@@ -166,3 +166,16 @@ class LongListsAreDigestedNotDropped(unittest.TestCase):
     def test_a_short_list_carries_no_digest(self):
         rec = recorder(MemoryLedger()).build(ISSUE, BUILD, ReviewResult(True), GATE)
         self.assertNotIn("changed_paths_truncated", rec.inputs)
+
+
+class RuleIdsAreNotDroppedSilently(unittest.TestCase):
+    def test_more_rule_ids_than_the_bound_keep_a_digest(self):
+        from harness.evidence import MAX_ITEMS
+
+        hit = TraceEvent(
+            "input_guard",
+            {"blocked": False, "shadow": True, "rules": [f"r{i}" for i in range(MAX_ITEMS + 3)]},
+        )
+        found = guard_findings([hit])
+        self.assertTrue(found["rule_ids_truncated"])
+        self.assertEqual(len(str(found["rule_ids_sha256"])), 64)

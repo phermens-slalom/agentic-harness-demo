@@ -45,7 +45,7 @@ _SECRET_PATTERNS = (
     re.compile(
         r"""(?i)(?:password|passwd|pwd|secret[_-]?key|secret|token|api[_-]?key|access[_-]?key|private[_-]?key"""
         r"""|credential)s?(?![A-Za-z0-9])["']?\s*[:=]\s*"""
-        r"""(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\S+)"""
+        r"""(?:"(?:[^"\\]|\\.)*(?:"|\\?\Z)|'(?:[^'\\]|\\.)*(?:'|\\?\Z)|\S+)"""
     ),
 )
 
@@ -138,7 +138,14 @@ def _copy_spans(text: str, withhold: Iterable[str]) -> list[tuple[int, int]]:
             )
         # An identifier-like token with a digit (an account or order number) is masked wherever it appears, even
         # when it is shorter than a whole-copy match.
-        if len(source) <= _TOKEN_SOURCE_MAX:  # not for a whole diff: thousands of tokens, one search each
+        if len(source) > _TOKEN_SOURCE_MAX:
+            # A long source (a diff, a long body): take the tokens from the bounded output text and look each up in
+            # the source, so the work follows the output window and not the size of the source.
+            for m in _DIGIT_TOKEN.finditer(text):
+                tok = m.group().rstrip("._-")
+                if len(tok) >= _MIN_EXACT and any(c.isdigit() for c in tok) and tok in source:
+                    spans.append((m.start(), m.start() + len(tok)))
+        else:
             # Trailing punctuation is not part of the identifier (`88231.` at the end of a sentence).
             toks = {
                 m.group().rstrip("._-")
