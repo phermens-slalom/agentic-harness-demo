@@ -81,27 +81,38 @@ _SENSITIVE_KEYS = frozenset(
 )
 
 
-def _shingles(text: str) -> set[str]:
-    return {text[i : i + _SHINGLE] for i in range(max(len(text) - _SHINGLE + 1, 0))}
+_TOKEN_SOURCE_MAX = 5000
+_DIGIT_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._\-]{3,}")
 
 
-def _mask_copies(text: str, withhold: Iterable[str]) -> str:
-    """Mask every stretch of `text` that is copied from one of the `withhold` strings."""
+def _copy_spans(text: str, withhold: Iterable[str]) -> list[tuple[int, int]]:
+    """Spans of `text` copied from a `withhold` string. Searches the output text in the source, so nothing
+    the size of a whole diff is indexed."""
     spans: list[tuple[int, int]] = []
     for source in withhold:
-        if len(source) < _SHINGLE:
-            if len(source.strip()) >= _MIN_EXACT and source in text:
-                spans.extend((m.start(), m.end()) for m in re.finditer(re.escape(source), text))
+        if len(source.strip()) < _MIN_EXACT:
             continue
-        grams = _shingles(source)
-        spans.extend(
-            (i, i + _SHINGLE) for i in range(len(text) - _SHINGLE + 1) if text[i : i + _SHINGLE] in grams
-        )
+        if len(source) < _SHINGLE:  # a short source is masked only as a whole
+            spans.extend((m.start(), m.end()) for m in re.finditer(re.escape(source), text))
+        else:
+            spans.extend(
+                (i, i + _SHINGLE) for i in range(len(text) - _SHINGLE + 1) if text[i : i + _SHINGLE] in source
+            )
+        # An identifier-like token with a digit (an account or order number) is masked wherever it appears, even
+        # when it is shorter than a whole-copy match.
+        if len(source) <= _TOKEN_SOURCE_MAX:  # not for a whole diff: thousands of tokens, one search each
+            for tok in {
+                m.group() for m in _DIGIT_TOKEN.finditer(source) if any(c.isdigit() for c in m.group())
+            }:
+                spans.extend((m.start(), m.end()) for m in re.finditer(re.escape(tok), text))
+    return spans
+
+
+def _mask_spans(text: str, spans: list[tuple[int, int]]) -> str:
     if not spans:
         return text
-    spans.sort()
     merged: list[list[int]] = []
-    for start, end in spans:
+    for start, end in sorted(spans):
         if merged and start <= merged[-1][1]:
             merged[-1][1] = max(merged[-1][1], end)
         else:
@@ -115,12 +126,17 @@ def _mask_copies(text: str, withhold: Iterable[str]) -> str:
 
 
 def redact_text(text: str, *, withhold: Iterable[str] = (), cap: int = MAX_TEXT) -> str:
-    """Mask secrets and copies of `withhold` text, then cap the length. The result is at most `cap` characters."""
+    """Mask secrets and copies of `withhold` text, then cap the length. The result is at most `cap` characters.
+
+    Every match is found on the original text and the spans are merged before anything is masked, so masking one
+    thing (a withheld issue title that is the word `token`) cannot hide a secret from the next pattern.
+    """
     if not text:
         return ""
-    text = _mask_copies(text, withhold)
+    spans = _copy_spans(text, withhold)
     for pattern in (*_SECRET_PATTERNS, *_LOOSE_PATTERNS):
-        text = pattern.sub(MASK, text)
+        spans.extend((m.start(), m.end()) for m in pattern.finditer(text))
+    text = _mask_spans(text, spans)
     if len(text) <= cap:
         return text
     note = f"...[{len(text)} chars, cut]"
@@ -155,7 +171,9 @@ def redact_value(value: Any, *, withhold: Iterable[str] = (), cap: int = MAX_TEX
     return f"[withheld: {type(value).__name__}]"
 
 
-_PLACEHOLDER = re.compile(r"^\[withheld: (?:\d+ chars|\w+)\]$")
+_PLACEHOLDER = re.compile(
+    r"^\[withheld: \d+ chars\]$"
+)  # only the size `redact_value` writes for a sensitive key
 
 
 def _scan(value: Any, path: str, found: list[str]) -> None:
@@ -172,7 +190,7 @@ def _scan(value: Any, path: str, found: list[str]) -> None:
                 if not (isinstance(v, str) and _PLACEHOLDER.match(v)):
                     found.append(f"{path}.{key.lower()}: a sensitive key holds content")
                 continue  # a size-only placeholder is the redactor's own safe output
-            _scan(v, f"{path}.{key}", found)
+            _scan(v, slot, found)
     elif isinstance(value, list | tuple):
         for i, v in enumerate(value):
             _scan(v, f"{path}[{i}]", found)

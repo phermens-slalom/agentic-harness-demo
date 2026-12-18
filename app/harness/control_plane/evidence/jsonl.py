@@ -8,7 +8,6 @@ which is why the real ledger is a BigQuery dataset whose writer has insert right
 
 from __future__ import annotations
 
-import json
 import os
 from collections.abc import Generator
 from contextlib import contextmanager
@@ -58,12 +57,13 @@ class JsonlLedger:
         return self._path
 
     def write(self, record: EvidenceV1) -> None:
-        line = vet(record).model_dump_json()
+        vetted = vet(record)  # from here on, only the vetted copy: its IDs are canonical
+        line = vetted.model_dump_json()
         try:
             with _exclusive(self._lock_path):  # the duplicate check and the append are one step
-                if record.record_id in self._ids():
+                if vetted.record_id in self._ids():
                     raise AuditWriteError(
-                        f"record {record.record_id} already exists; the ledger is insert-only"
+                        f"record {vetted.record_id} already exists; the ledger is insert-only"
                     )
                 with self._path.open("a", encoding="utf-8", newline="\n") as f:
                     f.write(line + "\n")
@@ -83,11 +83,16 @@ class JsonlLedger:
             return [EvidenceV1.model_validate_json(line) for line in f if line.strip()]
 
     def _ids(self) -> set[str]:
-        """Every stored ID. An unreadable or damaged file is a write error, never a guess that the ID is new."""
+        """Every stored ID. Each line must be a whole, valid record that ends in a newline: an unreadable, truncated
+        or unterminated file is a write error, never a guess that the ID is new (and never a reason to append)."""
         if not self._path.exists():
             return set()
         try:
-            with self._path.open(encoding="utf-8") as f:
-                return {json.loads(line)["record_id"] for line in f if line.strip()}
-        except (ValueError, KeyError, TypeError):
-            raise AuditWriteError("ledger file is damaged: a stored line is not a record") from None
+            text = self._path.read_text(encoding="utf-8")
+            if text and not text.endswith("\n"):
+                raise ValueError("unterminated last line")
+            return {
+                EvidenceV1.model_validate_json(line).record_id for line in text.splitlines() if line.strip()
+            }
+        except ValueError:  # includes pydantic's ValidationError and UnicodeDecodeError
+            raise AuditWriteError("ledger file is damaged: a stored line is not a whole record") from None

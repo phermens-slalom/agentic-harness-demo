@@ -384,9 +384,11 @@ async def main(
     print(json.dumps(metrics, indent=2))
     _print_scorers(report["scorers"])
     if ledger is not None:
-        print(
-            f"Ledger: {len(ledger.read_all())} record(s) in {ledger_path}; {unstored} score record(s) not stored"
-        )
+        try:
+            stored = str(len(ledger.read_all()))
+        except Exception:  # noqa: BLE001 - the count is information only; a damaged file must not change the exit code
+            stored = "an unreadable number of"
+        print(f"Ledger: {stored} record(s) in {ledger_path}; {unstored} score record(s) not stored")
     failed = _failed(metrics, closed_gaps)
     if failed:
         print(f"Below threshold: {failed}")

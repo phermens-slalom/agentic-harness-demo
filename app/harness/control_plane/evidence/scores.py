@@ -58,6 +58,7 @@ def score_record(
         inputs={
             "policy_hash": policy_hash_value if policy_hash_value is not None else policy_hash(policy_dir),
             "task_id": redact_identifier(result.task_id, cap=128),
+            "run_id": outcome.run_id,
             "scorer": defn.name,
             "rubric_revision": rubric_revision(defn),
             "target": result.target,
@@ -80,11 +81,13 @@ def record_scores(
 ) -> int:
     """Write one record per scored result. Returns how many were not stored (0 is the healthy case)."""
     failed = 0
-    hashed = policy_hash()  # once per call, not once per result
+    hashed: str | None = None  # computed on first use inside the protected path, then kept
     for r in results:
         if r.status != "scored" or r.scorer not in definitions:
             continue  # nothing was graded, so there is no score to record
         try:
+            if hashed is None:
+                hashed = policy_hash()
             audit.write(
                 score_record(r, definitions[r.scorer], outcome, agent_id=agent_id, policy_hash_value=hashed)
             )

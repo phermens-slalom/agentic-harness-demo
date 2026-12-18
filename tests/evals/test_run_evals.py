@@ -96,3 +96,16 @@ class LedgerFlagTests(unittest.TestCase):
                     "dry-run", ROOT / "evals" / "golden_tasks", tmp / "r.json", ledger_path=tmp / "old.jsonl"
                 )
             )
+
+    def test_a_damaged_ledger_after_the_run_does_not_change_the_exit_code(self):
+        from unittest import mock
+
+        mod = _runner()
+        tmp = Path(tempfile.mkdtemp())
+        with mock.patch.object(mod.JsonlLedger, "read_all", side_effect=ValueError("truncated")):
+            rc = asyncio.run(
+                mod.main(
+                    "dry-run", ROOT / "evals" / "golden_tasks", tmp / "r.json", ledger_path=tmp / "l.jsonl"
+                )
+            )
+        self.assertEqual(rc, 0)

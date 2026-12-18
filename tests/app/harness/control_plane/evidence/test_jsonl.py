@@ -94,3 +94,23 @@ class JsonlLedgerIsInsertOnly(unittest.TestCase):
         with self.assertRaisesRegex(AuditWriteError, "schema"):
             self.ledger.write(r)
         self.assertFalse(self.path.exists() and self.path.read_text())
+
+    def test_a_stored_line_must_be_a_whole_record_ending_in_a_newline(self):
+        a = record()
+        self.ledger.write(a)
+        good = self.path.read_text()
+        for damaged in (
+            '{"record_id": "' + a.record_id + '"}\n',
+            good.rstrip("\n"),
+        ):  # id only; no final newline
+            self.path.write_text(damaged)
+            with self.assertRaisesRegex(AuditWriteError, "damaged"):
+                self.ledger.write(record())
+            self.assertEqual(self.path.read_text(), damaged)  # nothing was appended to a bad file
+
+    def test_a_non_canonical_id_added_after_validation_still_collides(self):
+        a = record()
+        self.ledger.write(a)
+        again = a.model_copy(update={"record_id": a.record_id.upper()})  # model_copy skips validation
+        with self.assertRaisesRegex(AuditWriteError, "insert-only"):
+            self.ledger.write(again)

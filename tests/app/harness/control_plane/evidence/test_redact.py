@@ -141,3 +141,35 @@ class ReviewFollowUps(unittest.TestCase):
         self.assertEqual(redact_identifier(path), path)
         self.assertIn(MASK, redact_identifier("svc/" + SECRETS[0] + ".py"))
         self.assertIn(MASK, redact_text(path))  # prose keeps the stronger masking
+
+
+class SecondReviewFollowUps(unittest.TestCase):
+    def test_a_withheld_title_cannot_hide_a_secret_from_the_patterns(self):
+        secret = "tok" + "en=" + "Zx9" * 8
+        out = redact_text(f"note {secret}", withhold=["token title"], cap=500)
+        self.assertNotIn("Zx9", out)
+        out = redact_text(f"note {secret}", withhold=["token"], cap=500)  # too short to count, and still safe
+        self.assertNotIn("Zx9", out)
+
+    def test_an_account_number_from_a_longer_withheld_body_is_masked_alone(self):
+        out = redact_text("account 4471-2290 is wrong", withhold=[ISSUE_BODY])
+        self.assertNotIn("4471-2290", out)
+        self.assertIn("is wrong", out)
+
+    def test_only_a_numeric_size_placeholder_is_trusted_under_a_sensitive_key(self):
+        for fake in (f"[withheld: {SECRETS[0]}]", "[withheld: abc]", "[withheld: 5 chars] extra"):
+            self.assertTrue(find_leaks(record(inputs={"issue_body": fake})), fake)
+        self.assertEqual(find_leaks(record(inputs={"issue_body": "[withheld: 40 chars]"})), [])
+
+    def test_a_secret_key_never_appears_in_a_path_even_when_its_value_also_leaks(self):
+        nested = record(inputs={SECRETS[0]: {SECRETS[1]: SECRETS[2], "issue_body": ISSUE_BODY}})
+        text = " ".join(find_leaks(nested))
+        for s in SECRETS[:3]:
+            self.assertNotIn(s, text)
+
+    def test_a_validation_error_does_not_print_the_failing_input(self):
+        from pydantic import ValidationError
+
+        with self.assertRaises(ValidationError) as ctx:
+            record(agent_id=SECRETS[0] * 20)  # over the length limit: pydantic would normally quote it
+        self.assertNotIn(SECRETS[0], str(ctx.exception))

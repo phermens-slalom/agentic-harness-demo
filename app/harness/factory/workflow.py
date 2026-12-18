@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import dataclasses
+import uuid
 from collections.abc import Sequence
 
 from ..control_plane.decisions import MergeGateDecisions
@@ -75,7 +76,7 @@ class IssueToMerge:
         self.gate_recorder = gate_recorder
 
     async def run(self, issue: Issue) -> TaskOutcome:
-        out = TaskOutcome(issue=issue, decision=Decision.IGNORED)
+        out = TaskOutcome(issue=issue, decision=Decision.IGNORED, run_id=str(uuid.uuid4()))
         # Kept for advisory scorers only (O4, D-19). Nothing below reads it back, and it is never traced.
         art = out.artefacts = RunArtefacts(issue)
 
@@ -230,6 +231,7 @@ class IssueToMerge:
                         trace=list(out.trace),
                         role_models=dict(art.role_models),
                         raw_outcome=gate.decision.value if held else None,
+                        run_id=out.run_id,
                     )
                 except AuditWriteError as e:  # its message holds no record content
                     return await self._escalate(out, trace, f"ledger write failed: {e}")

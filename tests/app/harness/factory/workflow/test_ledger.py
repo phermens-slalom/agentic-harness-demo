@@ -129,3 +129,9 @@ class EffectiveDecisionAndEveryFailure(unittest.TestCase):
         run([GREEN_TESTS], Spy(MemoryLedger(), "agent-1"))
         self.assertEqual(len(seen), 1)
         self.assertIsNot(seen[0], threading.main_thread())
+
+    def test_the_gate_record_carries_the_runs_id(self):
+        led = MemoryLedger()
+        out, _ = run([GREEN_TESTS], GateRecorder(led, "agent-1"))
+        self.assertTrue(out.run_id)
+        self.assertEqual(led.records[0].inputs["run_id"], out.run_id)

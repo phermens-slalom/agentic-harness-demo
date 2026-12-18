@@ -105,3 +105,10 @@ class BigQueryLedgerWithAFakeClient(unittest.TestCase):
 
     def test_to_row_matches_the_schema_columns(self):
         self.assertEqual(list(to_row(record())), [c for c, _ in TABLE_SCHEMA])
+
+    def test_the_insert_id_is_the_canonical_one(self):
+        client, r = FakeClient(), record()
+        BigQueryLedger(client, TABLE).write(r.model_copy(update={"record_id": r.record_id.upper()}))
+        ((_, rows, row_ids),) = client.calls
+        self.assertEqual(row_ids, [r.record_id])
+        self.assertEqual(rows[0]["record_id"], r.record_id)

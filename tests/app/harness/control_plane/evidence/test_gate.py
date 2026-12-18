@@ -104,3 +104,11 @@ class GateRecord(unittest.TestCase):
                 .inputs["policy_hash"],
                 "f" * 64,
             )
+
+    def test_previous_paths_and_the_run_id_are_recorded(self):
+        build = BuildResult(
+            7, ["src/refund.py"], 30, True, checks=dict(BUILD.checks), previous_paths=["payments/refund.py"]
+        )
+        rec = recorder(MemoryLedger()).build(ISSUE, build, REVIEW, GATE, run_id="r-1")
+        self.assertEqual(rec.inputs["previous_paths"], ["payments/refund.py"])
+        self.assertEqual(rec.inputs["run_id"], "r-1")

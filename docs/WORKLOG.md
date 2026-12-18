@@ -31,6 +31,13 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   text; any failure building a record escalates (type only) and the write runs off the event loop; the eval runner
   refuses a ledger path equal to the report path; UUIDs are stored in one spelling. **Not fixed:** BigQuery's
   insert-once guarantee (streaming de-duplication is best effort), documented with `TODO(platform_team)`.
+- **Second review round (13 comments):** the vetted record is the only one the ledgers use; JSONL checks every stored line is a
+  whole record ending in a newline; masking finds all matches on the original text before masking any; only the numeric
+  size placeholder is trusted; keys never enter error paths; validation errors hide their input; digit-bearing tokens
+  (account numbers) from withheld text are masked wherever they appear; previous paths and a per-run ID are recorded in
+  gate and score records; the writer's IAM now includes dataset-metadata read for the location check. **Open:** whether a
+  scorer's rationale should be stored at all (`TODO(AI governance team)`): it is redacted and capped as the item says, and
+  pattern matching cannot promise no artefact text survives.
 - **Not changed:** The gate, tiers, thresholds, baselines, golden tasks and policy files. No tracing exporter (O1) and
   no dependency on R3. No Terraform: the dataset and its insert-only IAM are described in `deployment/terraform/README.md`
   and not written or applied (`TODO(platform_team)`). `policy_sha` is null: nothing pins `policy/` to a commit, so that

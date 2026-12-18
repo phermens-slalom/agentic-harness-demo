@@ -300,7 +300,9 @@ guarantee needs a different write path, such as a load job into a staging table 
 ### Retention and read access
 
 Both are defined here and their values are not set. `TODO(AI governance team)`: the retention period for evidence
-records, and who may read the table (the writer service account reads nothing; readers are for CP6 and reviewers).
+records, and who may read the table (the writer service account reads dataset metadata for the location check and no rows; readers are for CP6 and
+reviewers). `TODO(AI governance team)`: whether a scorer's rationale should be stored at all. It is redacted and capped
+as the roadmap item says, but pattern matching cannot promise that no artefact text survives.
 
 ---
 

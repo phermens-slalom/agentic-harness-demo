@@ -3,9 +3,10 @@
 The client is injected, so no code path here calls Google unless a caller builds a real client and passes it. CI
 passes a fake. This module does not import `google.cloud` at all; `make_client` does, lazily, and tests never call it.
 
-Insert-only is enforced by IAM, not by this code: the writer service account gets insert rights on the table and no
-update or delete (see `deployment/terraform/README.md`). This adapter only ever calls an insert, and it has no
-method that could do anything else.
+Insert-only is enforced by IAM, not by this code: the writer service account gets insert rights on the table, read
+access to the dataset's metadata (the location check below needs it) and no read of rows, no update and no delete (see
+`deployment/terraform/README.md`). This adapter only ever reads dataset metadata and inserts a row, and it has no method
+that could do anything else.
 
 Not verified against a real table: nothing has been applied (`TODO(platform_team)`: dataset, project, service
 account). The first apply must confirm that `insert_rows_json` accepts these rows, in particular the JSON columns.
@@ -44,7 +45,7 @@ TABLE_SCHEMA: tuple[tuple[str, str], ...] = (
 
 
 class BigQueryClient(Protocol):
-    """The one call this adapter makes. `google.cloud.bigquery.Client` has it; tests pass a fake."""
+    """The two calls this adapter makes. `google.cloud.bigquery.Client` has it; tests pass a fake."""
 
     def get_dataset(self, dataset_ref: str) -> Any:
         """An object with a `.location` attribute. `google.cloud.bigquery.Client.get_dataset` has it."""
@@ -99,7 +100,7 @@ class BigQueryLedger:
         row = to_row(vet(record))
         self._check_location()
         try:
-            failed = self._client.insert_rows_json(self._table, [row], row_ids=[record.record_id])
+            failed = self._client.insert_rows_json(self._table, [row], row_ids=[row["record_id"]])
         except Exception as exc:  # noqa: BLE001 - any client failure means the record was not stored
             # `from None`: the client's own message can quote the row, and a chained traceback would print it.
             raise AuditWriteError(f"ledger insert failed ({type(exc).__name__})") from None

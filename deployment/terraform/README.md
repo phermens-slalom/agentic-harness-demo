@@ -39,7 +39,7 @@ needs to build:
 | Dataset location | `australia-southeast2` (`policy/residency.yaml`). The adapter refuses any location that policy does not allow. |
 | Table | One table per schema version, columns as `TABLE_SCHEMA` in the adapter. A new schema version is a new table. |
 | Writer | A service account used through Workload Identity Federation, never a key or a personal token. |
-| Writer's access | Insert rows into the table and nothing else: no update, no delete, no table or dataset admin. The adapter calls only an insert, and IAM is what makes insert-only true. |
+| Writer's access | Insert rows into the table, and read the dataset's metadata (`bigquery.datasets.get`, which the adapter's location check calls before its first insert). No read of rows, no update, no delete, no table or dataset admin. The adapter makes only those two calls, and IAM is what makes insert-only true. |
 | Reader's access | Defined, value open: `TODO(AI governance team)`. |
 | Retention | Defined, value open: `TODO(AI governance team)`. |
 | Project, dataset and writer account | `TODO(platform_team)`. |

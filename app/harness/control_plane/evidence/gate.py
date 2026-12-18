@@ -95,6 +95,7 @@ class GateRecorder:
         role_models: Mapping[str, str] | None = None,
         builder_id: str = "builder-agent",
         raw_outcome: str | None = None,
+        run_id: str | None = None,
     ) -> EvidenceV1:
         # Nothing the gate was shown may come back out through free text, even by accident.
         held = [issue.title, issue.body, build.diff, *build.comments, *review.blocking_findings]
@@ -106,8 +107,11 @@ class GateRecorder:
             policy_sha=self._sha,
             inputs={
                 "policy_hash": self._policy_hash,
+                "run_id": run_id,
                 "tier": gate.tier,
                 "changed_paths": [redact_identifier(p, cap=200) for p in build.changed_files[:200]],
+                # The gate tiers and picks approvers from the old paths of a rename too, so they are evidence.
+                "previous_paths": [redact_identifier(p, cap=200) for p in build.previous_paths[:200]],
                 "changed_path_count": len(build.changed_files),
                 "lines_changed": build.lines_changed,
                 "ci_green": build.ci_green,
@@ -143,6 +147,7 @@ class GateRecorder:
         role_models: Mapping[str, str] | None = None,
         builder_id: str = "builder-agent",
         raw_outcome: str | None = None,
+        run_id: str | None = None,
     ) -> EvidenceV1:
         """Build and store the record. Raises `AuditWriteError` if it was not stored."""
         rec = self.build(
@@ -154,6 +159,7 @@ class GateRecorder:
             role_models=role_models,
             builder_id=builder_id,
             raw_outcome=raw_outcome,
+            run_id=run_id,
         )
         self._audit.write(rec)
         return rec

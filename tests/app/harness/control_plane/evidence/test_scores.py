@@ -68,3 +68,13 @@ class ScoreRecord(unittest.TestCase):
                 ),
                 1,
             )
+
+    def test_a_score_record_carries_the_runs_id_and_an_unreadable_policy_is_counted(self):
+        from unittest import mock
+
+        self.out.run_id = "run-9"
+        self.assertEqual(score_record(scored(), self.defn, self.out, agent_id="a").inputs["run_id"], "run-9")
+        with mock.patch("harness.control_plane.evidence.scores.policy_hash", side_effect=OSError("gone")):
+            self.assertEqual(
+                record_scores(MemoryLedger(), [scored()], {"demo": self.defn}, self.out, agent_id="a"), 1
+            )

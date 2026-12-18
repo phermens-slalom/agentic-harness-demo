@@ -202,6 +202,8 @@ class TaskOutcome:
     trace: list[TraceEvent] = field(default_factory=list)
     # In memory only, for advisory scorers (O4). Never traced, audited or reported; it has no effect on the decision.
     artefacts: RunArtefacts | None = field(default=None, repr=False, compare=False)
+    # One per run (a UUID), put in the gate record and in every score record for the run, so they can be joined.
+    run_id: str | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True)
