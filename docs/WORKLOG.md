@@ -38,6 +38,11 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   gate and score records; the writer's IAM now includes dataset-metadata read for the location check. **Open:** whether a
   scorer's rationale should be stored at all (`TODO(AI governance team)`): it is redacted and capped as the item says, and
   pattern matching cannot promise no artefact text survives.
+- **Third review round (6 comments):** secret patterns no longer rely on `\b` (an underscore is a word character, so a token inside
+  a file name was missed); credential aliases (`api_key`, `client_secret` and others, in any spelling) are sensitive keys;
+  identifiers are masked against issue, comment and review text but not against the diff; the JSONL path is resolved, so
+  two symlinked paths share one lock; stored lines split on `\n` only. For joining records, eval gate records carry
+  `inputs.task_id` (the report rows are unchanged: a random run ID in them would make reports differ run to run).
 - **Not changed:** The gate, tiers, thresholds, baselines, golden tasks and policy files. No tracing exporter (O1) and
   no dependency on R3. No Terraform: the dataset and its insert-only IAM are described in `deployment/terraform/README.md`
   and not written or applied (`TODO(platform_team)`). `policy_sha` is null: nothing pins `policy/` to a commit, so that

@@ -49,7 +49,7 @@ class JsonlLedger:
     """Implements `harness.ports.AuditPort` over a local file."""
 
     def __init__(self, path: Path) -> None:
-        self._path = Path(path)
+        self._path = Path(os.path.realpath(path))  # one lock per real file, however it is reached (symlinks)
         self._lock_path = self._path.with_name(self._path.name + ".lock")
 
     @property
@@ -92,7 +92,7 @@ class JsonlLedger:
             if text and not text.endswith("\n"):
                 raise ValueError("unterminated last line")
             return {
-                EvidenceV1.model_validate_json(line).record_id for line in text.splitlines() if line.strip()
+                EvidenceV1.model_validate_json(line).record_id for line in text.split("\n") if line.strip()
             }
         except ValueError:  # includes pydantic's ValidationError and UnicodeDecodeError
             raise AuditWriteError("ledger file is damaged: a stored line is not a whole record") from None

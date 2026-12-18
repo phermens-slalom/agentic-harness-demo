@@ -1,7 +1,7 @@
 import unittest
 
 from harness.control_plane.evidence.gate import GateRecorder, policy_hash, tamper_categories
-from harness.models import BuildResult, Decision, GateResult, ReviewResult, TraceEvent
+from harness.models import BuildResult, Decision, GateResult, Issue, ReviewResult, TraceEvent
 
 from tests.app.harness.control_plane.evidence.helpers import (
     BUILD,
@@ -112,3 +112,18 @@ class GateRecord(unittest.TestCase):
         rec = recorder(MemoryLedger()).build(ISSUE, build, REVIEW, GATE, run_id="r-1")
         self.assertEqual(rec.inputs["previous_paths"], ["payments/refund.py"])
         self.assertEqual(rec.inputs["run_id"], "r-1")
+
+    def test_a_check_name_copied_from_the_issue_is_masked_and_a_capability_from_the_diff_is_kept(self):
+        copied = "quote_total_rounds_down_for_melbourne_accounts"
+        issue = Issue(ISSUE.repo, 42, "t", f"Please look at {copied} soon, it is urgent.", [])
+        capability = "host api.vendor-example.com (svc/clients/vendor_example_client.py)"
+        build = BuildResult(7, ["svc/a.py"], 3, True, checks={copied: True}, diff="+ " + capability)
+        gate = GateResult(Decision.HUMAN_APPROVAL, 2, "r", ["app_team"], [capability])
+        rec = recorder(MemoryLedger()).build(issue, build, REVIEW, gate)
+        self.assertNotIn("melbourne", rec.model_dump_json())
+        self.assertEqual(rec.decision["new_capabilities"], [capability])
+
+    def test_a_task_id_label_is_recorded_when_given(self):
+        rec = GateRecorder(MemoryLedger(), "a", task_id="quotes-150").build(ISSUE, BUILD, REVIEW, GATE)
+        self.assertEqual(rec.inputs["task_id"], "quotes-150")
+        self.assertNotIn("task_id", recorder(MemoryLedger()).build(ISSUE, BUILD, REVIEW, GATE).inputs)

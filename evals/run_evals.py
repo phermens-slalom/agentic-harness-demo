@@ -359,13 +359,14 @@ async def main(
             f"ledger: {ledger_path} already exists; the ledger is insert-only, so pick a new file"
         )
     ledger = JsonlLedger(ledger_path) if ledger_path is not None else None
-    recorder = GateRecorder(ledger, EVAL_AGENT_ID) if ledger is not None else None
     definitions, scorer_llm, scorer_model = _scorer_setup(scorers, scorer_dir)
     score_results: list[ScoreResult] = []
     unstored = 0
     rows: list[dict[str, Any]] = []
     for t in tasks:
-        wf = (_dry_run_workflow if mode == "dry-run" else _live_workflow)(t, recorder)
+        wf = (_dry_run_workflow if mode == "dry-run" else _live_workflow)(
+            t, GateRecorder(ledger, EVAL_AGENT_ID, task_id=t["id"]) if ledger is not None else None
+        )
         o = await _run_task(wf, t)
         if definitions:
             # Advisory and after the decision: scores go to their own list, never into `rows` or the metrics.

@@ -25,19 +25,23 @@ MASK = "[redacted]"
 _MIN_EXACT = 4  # a withheld string shorter than this is too common to mask on its own
 _SHINGLE = 24  # a run of this many characters copied from withheld text is treated as a copy
 
+# Boundaries are 'not next to a letter or digit' and not \b, because an underscore is a word character and
+# a token inside `svc/cache_<token>.py` must still be found.
 _SECRET_PATTERNS = (
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)", re.DOTALL),
-    re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b"),
-    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
-    re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),
-    re.compile(r"\bAIza[0-9A-Za-z_\-]{30,}\b"),
-    re.compile(r"\bya29\.[0-9A-Za-z_\-]{20,}\b"),
-    re.compile(r"\bsk-[A-Za-z0-9_\-]{20,}\b"),
-    re.compile(r"\bxox[abprs]-[A-Za-z0-9\-]{10,}\b"),
-    re.compile(r"\beyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\b"),  # a JWT
-    re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/\-]{16,}=*"),
+    re.compile(r"(?<![A-Za-z0-9])(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}(?![A-Za-z0-9])"),
+    re.compile(r"(?<![A-Za-z0-9])github_pat_[A-Za-z0-9_]{20,}(?![A-Za-z0-9])"),
+    re.compile(r"(?<![A-Za-z0-9])(?:AKIA|ASIA)[A-Z0-9]{16}(?![A-Za-z0-9])"),
+    re.compile(r"(?<![A-Za-z0-9])AIza[0-9A-Za-z_\-]{30,}(?![A-Za-z0-9])"),
+    re.compile(r"(?<![A-Za-z0-9])ya29\.[0-9A-Za-z_\-]{20,}(?![A-Za-z0-9])"),
+    re.compile(r"(?<![A-Za-z0-9])sk-[A-Za-z0-9_\-]{20,}(?![A-Za-z0-9])"),
+    re.compile(r"(?<![A-Za-z0-9])xox[abprs]-[A-Za-z0-9\-]{10,}(?![A-Za-z0-9])"),
     re.compile(
-        r"(?i)\b(?:password|passwd|secret|token|api[_-]?key|access[_-]?key|credential)s?\b\s*[:=]\s*\S+"
+        r"(?<![A-Za-z0-9])eyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}(?![A-Za-z0-9])"
+    ),  # a JWT
+    re.compile(r"(?i)(?<![A-Za-z0-9])bearer\s+[A-Za-z0-9._~+/\-]{16,}=*"),
+    re.compile(
+        r"(?i)(?<![A-Za-z0-9])(?:password|passwd|secret|token|api[_-]?key|access[_-]?key|credential)s?(?![A-Za-z0-9])\s*[:=]\s*\S+"
     ),
 )
 
@@ -77,8 +81,29 @@ _SENSITIVE_KEYS = frozenset(
         "secret",
         "token",
         "credentials",
+        "credential",
+        "api_key",
+        "apikey",
+        "access_key",
+        "secret_key",
+        "private_key",
+        "client_secret",
+        "access_token",
+        "refresh_token",
+        "id_token",
+        "auth_token",
+        "bearer",
+        "auth",
+        "cookie",
+        "session",
+        "passwd",
+        "pwd",
     }
 )
+
+
+def _is_sensitive_key(key: str) -> bool:
+    return key.lower().replace("-", "_").replace(" ", "_") in _SENSITIVE_KEYS
 
 
 _TOKEN_SOURCE_MAX = 5000
@@ -143,10 +168,13 @@ def redact_text(text: str, *, withhold: Iterable[str] = (), cap: int = MAX_TEXT)
     return text[: max(cap - len(note), 0)] + note
 
 
-def redact_identifier(text: str, *, cap: int = MAX_TEXT) -> str:
-    """For paths, check names, approver names and model IDs: mask secret shapes and cap, but leave long names alone."""
+def redact_identifier(text: str, *, withhold: Iterable[str] = (), cap: int = MAX_TEXT) -> str:
+    """For paths, check names, approver names and model IDs: mask secret shapes and long runs copied from `withhold`
+    text, and cap. Ordinary names are left alone, so the strong prose patterns (`_LOOSE_PATTERNS`) are not used."""
+    spans = _copy_spans(text, withhold)
     for pattern in _SECRET_PATTERNS:
-        text = pattern.sub(MASK, text)
+        spans.extend((m.start(), m.end()) for m in pattern.finditer(text))
+    text = _mask_spans(text, spans)
     return text if len(text) <= cap else text[: cap - 3] + "..."
 
 
@@ -159,7 +187,7 @@ def redact_value(value: Any, *, withhold: Iterable[str] = (), cap: int = MAX_TEX
         out: dict[str, Any] = {}
         for k, v in value.items():
             key = redact_identifier(str(k), cap=128)
-            if key.lower() in _SENSITIVE_KEYS:
+            if _is_sensitive_key(key):
                 out[key] = f"[withheld: {len(str(v))} chars]"
             else:
                 out[key] = redact_value(v, withhold=held, cap=cap)
@@ -186,9 +214,9 @@ def _scan(value: Any, path: str, found: list[str]) -> None:
             key = str(k)
             if any(p.search(key) for p in _SECRET_PATTERNS):  # the key itself, never echoed
                 found.append(f"{slot}: a key looks like a secret")
-            if key.lower() in _SENSITIVE_KEYS:
+            if _is_sensitive_key(key):
                 if not (isinstance(v, str) and _PLACEHOLDER.match(v)):
-                    found.append(f"{path}.{key.lower()}: a sensitive key holds content")
+                    found.append(f"{path}.<key {i}>: a sensitive key holds content")
                 continue  # a size-only placeholder is the redactor's own safe output
             _scan(v, slot, found)
     elif isinstance(value, list | tuple):

@@ -173,3 +173,30 @@ class SecondReviewFollowUps(unittest.TestCase):
         with self.assertRaises(ValidationError) as ctx:
             record(agent_id=SECRETS[0] * 20)  # over the length limit: pydantic would normally quote it
         self.assertNotIn(SECRETS[0], str(ctx.exception))
+
+
+class ThirdReviewFollowUps(unittest.TestCase):
+    def test_a_token_next_to_filename_underscores_is_found(self):
+        path = "svc/cache_" + SECRETS[0] + "_v2.py"
+        self.assertIn(MASK, redact_identifier(path))
+        self.assertTrue(find_leaks(record(inputs={"changed_paths": [path]})))
+        self.assertIn(MASK, redact_text(f"saw {path} in the diff"))
+
+    def test_credential_aliases_are_sensitive_keys_in_any_spelling(self):
+        for key in (
+            "api_key",
+            "api-key",
+            "API_KEY",
+            "client_secret",
+            "access_token",
+            "private_key",
+            "cookie",
+        ):
+            self.assertEqual(redact_value({key: "hunter2"}), {key: "[withheld: 7 chars]"}, key)
+            self.assertTrue(find_leaks(record(inputs={key: "hunter2"})), key)
+
+    def test_an_identifier_copied_from_the_issue_is_masked_but_ordinary_ones_are_not(self):
+        copied = "quote_total_rounds_down_for_melbourne_accounts"
+        body = f"Please look at {copied} soon, it is urgent."
+        self.assertIn(MASK, redact_identifier(copied, withhold=[body]))
+        self.assertEqual(redact_identifier("evals_no_regression", withhold=[body]), "evals_no_regression")

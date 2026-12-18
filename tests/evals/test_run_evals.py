@@ -109,3 +109,18 @@ class LedgerFlagTests(unittest.TestCase):
                 )
             )
         self.assertEqual(rc, 0)
+
+    def test_every_gate_record_names_its_eval_task(self):
+        try:
+            import sunglasses  # noqa: F401
+        except ImportError:
+            self.skipTest("sunglasses not installed (.[guard])")
+        mod = _runner()
+        tmp = Path(tempfile.mkdtemp())
+        asyncio.run(
+            mod.main("dry-run", ROOT / "evals" / "golden_tasks", tmp / "r.json", ledger_path=tmp / "l.jsonl")
+        )
+        records = mod.JsonlLedger(tmp / "l.jsonl").read_all()
+        self.assertTrue(records)
+        self.assertTrue(all(r.inputs.get("task_id") for r in records))
+        self.assertTrue(all(r.inputs.get("run_id") for r in records))

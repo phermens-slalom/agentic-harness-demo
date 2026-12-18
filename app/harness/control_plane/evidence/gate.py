@@ -76,9 +76,11 @@ class GateRecorder:
         policy_commit_sha: str | None = None,
         policy_dir: Path = POLICY_DIR,
         policy_hash_value: str | None = None,
+        task_id: str | None = None,
     ) -> None:
         self._audit, self._agent_id = audit, agent_id
         self._sha = policy_commit_sha
+        self._task_id = task_id  # an eval task's ID, so its records join to its score records
         # Hashed once, when the recorder is built (the workflow builds it beside the policy it loads), so every
         # record names the policy the run started with and not whatever the files hold at write time.
         # `TODO(AI governance team)`: a custom `RiskPolicy` built from elsewhere needs its own hash passed in.
@@ -99,6 +101,9 @@ class GateRecorder:
     ) -> EvidenceV1:
         # Nothing the gate was shown may come back out through free text, even by accident.
         held = [issue.title, issue.body, build.diff, *build.comments, *review.blocking_findings]
+        # Identifiers come from the diff and CI, so they are not masked against the diff (that would blank a
+        # capability's host and path); they are masked against what a person or attacker wrote.
+        held_ids = [issue.title, issue.body, *build.comments, *review.blocking_findings]
         return EvidenceV1(
             stage=Stage.VERIFY,
             verb=Verb.DECIDE,
@@ -108,6 +113,7 @@ class GateRecorder:
             inputs={
                 "policy_hash": self._policy_hash,
                 "run_id": run_id,
+                **({"task_id": redact_identifier(self._task_id, cap=128)} if self._task_id else {}),
                 "tier": gate.tier,
                 "changed_paths": [redact_identifier(p, cap=200) for p in build.changed_files[:200]],
                 # The gate tiers and picks approvers from the old paths of a rename too, so they are evidence.
@@ -116,20 +122,26 @@ class GateRecorder:
                 "lines_changed": build.lines_changed,
                 "ci_green": build.ci_green,
                 "checks": {
-                    redact_identifier(k, cap=64): ("pass" if ok else "fail") for k, ok in build.checks.items()
+                    redact_identifier(k, withhold=held_ids, cap=64): ("pass" if ok else "fail")
+                    for k, ok in build.checks.items()
                 },
                 "reviewer_approved": review.approved,
                 "guard_findings": guard_findings(trace),
                 "tamper_findings": tamper_categories(build.diff),
                 "model_ids": {
-                    str(r)[:64]: redact_identifier(m, cap=128) for r, m in sorted((role_models or {}).items())
+                    str(r)[:64]: redact_identifier(m, withhold=held_ids, cap=128)
+                    for r, m in sorted((role_models or {}).items())
                 },
             },
             decision={
                 "outcome": gate.decision.value,
                 "reason": redact_text(gate.reason, withhold=held),
-                "required_approvers": [redact_identifier(a, cap=128) for a in gate.required_approvers],
-                "new_capabilities": [redact_identifier(c, cap=200) for c in gate.new_capabilities[:50]],
+                "required_approvers": [
+                    redact_identifier(a, withhold=held_ids, cap=128) for a in gate.required_approvers
+                ],
+                "new_capabilities": [
+                    redact_identifier(c, withhold=held_ids, cap=200) for c in gate.new_capabilities[:50]
+                ],
                 # Set only when a reviewer-problem hold changed the gate's own answer: what the gate said first.
                 **({"gate_outcome": raw_outcome} if raw_outcome else {}),
             },

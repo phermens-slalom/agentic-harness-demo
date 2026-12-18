@@ -114,3 +114,23 @@ class JsonlLedgerIsInsertOnly(unittest.TestCase):
         again = a.model_copy(update={"record_id": a.record_id.upper()})  # model_copy skips validation
         with self.assertRaisesRegex(AuditWriteError, "insert-only"):
             self.ledger.write(again)
+
+    def test_two_paths_to_one_file_share_one_lock(self):
+        import os
+
+        self.ledger.write(record())
+        link = Path(self.dir.name) / "link.jsonl"
+        try:
+            os.symlink(self.path, link)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlinks not available here")
+        via_link = JsonlLedger(link)
+        self.assertEqual(via_link.path, self.ledger.path)
+        a = self.ledger.read_all()[0]
+        with self.assertRaisesRegex(AuditWriteError, "insert-only"):
+            via_link.write(a)
+
+    def test_a_unicode_line_separator_inside_a_record_does_not_make_the_file_look_damaged(self):
+        self.ledger.write(record(inputs={"note": "before\u2028after"}))
+        self.ledger.write(record())  # a second write must still work
+        self.assertEqual(len(self.ledger.read_all()), 2)
