@@ -1,4 +1,4 @@
-"""The contract (`models.py`, `ports.py`, `evidence.py`) imports neither plane, so both can depend on it (D-20)."""
+"""The contract (`models.py`, `ports.py`, `evidence.py`, `inventory.py`) imports neither plane, so both can depend on it (D-20)."""
 
 import tempfile
 import unittest
@@ -9,7 +9,7 @@ from tests.app.harness.helpers import SRC, contract_rule, violations, write_fixt
 
 class ContractImports(unittest.TestCase):
     def test_models_and_ports_import_neither_plane(self):
-        files = [SRC / "harness" / n for n in ("models.py", "ports.py", "evidence.py")]
+        files = [SRC / "harness" / n for n in ("models.py", "ports.py", "evidence.py", "inventory.py")]
         self.assertTrue(all(f.is_file() for f in files), "scanned nothing: were a contract module moved?")
         self.assertEqual(violations(files, SRC, contract_rule("harness")), [])
 
