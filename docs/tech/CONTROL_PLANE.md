@@ -236,8 +236,9 @@ roadmap, uses the plain words in the [vocabulary](#vocabulary). `tests/site/test
 
 ## Evidence schema (sketch)
 
-A sketch for CP2, not a decided format. One record per decision or observation, written insert-only. A record
-never holds a secret, a credential, a full issue body or a sensitive tool payload.
+Built in CP2 as `evidence/v1` (`app/harness/evidence.py`, a strict Pydantic model: an unknown field is an error). One
+record per decision or observation, written insert-only. A record never holds a secret, a credential, a full issue
+body or a sensitive tool payload. The format is still **proposed** (D-07, D-20) until the owners sign off.
 
 | Field | Type | Holds |
 |---|---|---|
@@ -248,14 +249,60 @@ never holds a secret, a credential, a full issue body or a sensitive tool payloa
 | `verb` | enum | `declare`, `decide`, `record` or `reconcile`. |
 | `agent_id` | string | The inventory ID, and the Agent Identity principal once one exists. |
 | `subject` | object | Repository, issue or PR number, commit SHA. Identifiers only. |
-| `policy_sha` | string | The commit SHA of `policy/` the decision was made against. |
+| `policy_sha` | string or null | The commit SHA of `policy/` the decision was made against. Null while policy is read from a working tree: nothing pins it to a commit yet (`PolicySource.commit_sha`, `TODO(AI governance team)`). Every gate record also holds `inputs.policy_hash`, a SHA-256 of the files under `policy/`. |
 | `inputs` | object | Check names and states, changed paths, tier, findings by category, eval report hash. |
 | `decision` | object | Outcome (for example `human_approval`), reasons, required approvers. |
 | `actors` | list | Workload identities and GitHub team names that acted. Never a personal token. |
 | `platform_refs` | list | Pointers into Cloud Audit Logs, Gemini Enterprise usage audit logs and Cloud Trace (log entry IDs, trace IDs) so CP6 can join them by agent ID, commit SHA and policy SHA. |
 | `supersedes` | string or null | A correction points to the record it corrects. Nothing is updated or deleted. |
 
-The ledger's first store is a JSONL fake; the planned adapter is BigQuery in `australia-southeast2` (CP2).
+### What is recorded today
+
+| Record | Stage and verb | Holds |
+|---|---|---|
+| One per merge-gate decision (`evidence/gate.py`) | Verify, Decide | The policy hash (and commit SHA once pinned), the tier, the outcome and reason, the required approvers, check names with pass or fail, input-guard findings (counts and rule IDs), tamper findings by category, model IDs by role, and the reviewer and builder IDs as actors. |
+| One per advisory scorer result (`evidence/scores.py`) | Verify, Record | The scorer name, the rubric revision (a hash of the rubric text), the label, the score, and the rationale size-capped and redacted. No artefact text. |
+
+`platform_refs` is empty today: O1 will put trace IDs there and CP6 the platform log IDs. `agent_id` is named by the
+caller until the inventory exists (`TODO(CP3)`).
+
+### Stores
+
+`AuditPort` (in `ports.py`) has one method, `write`. There is no update and no delete. Two answers:
+`JsonlLedger` (the default, and the only one tests use) and `BigQueryLedger` (`australia-southeast2`, behind the
+`ledger` extra, with its client injected so CI never calls Google). Insert-only is enforced by IAM on the real table
+(see [`deployment/terraform/README.md`](../../deployment/terraform/README.md)) and, in the fake, by refusing a repeated
+`record_id` (under an exclusive file lock, so two writers cannot both insert it). The BigQuery ledger asks the client
+where the dataset really is on its first write and refuses any location `policy/residency.yaml` does not allow. Every
+ledger re-validates a fresh copy of the record at the write, because the nested lists and dicts of a frozen record can
+still be changed. Free text is redacted and capped at 500 characters before a record is built (`evidence/redact.py`), and
+each ledger re-checks the finished record and refuses one that looks like it holds a secret.
+
+**Known limit, BigQuery:** streaming-insert de-duplication on `record_id` is best effort, so BigQuery does not give the
+insert-once guarantee the JSONL fake does. Readers must treat `record_id` as the key and drop repeats. A durable
+guarantee needs a different write path, such as a load job into a staging table and a keyed merge
+(`TODO(platform_team)`).
+
+### What a failed ledger write does
+
+- **A gate decision fails closed (D-01).** The gate decides first; the workflow then writes the record *before* it acts
+  on the decision. If the write fails, the step is escalated to a person with the reason "ledger write failed", and
+  nobody is told the PR is ready. An unrecorded decision is never acted on. The record holds the decision the run acts on, including a
+  reviewer-problem hold that turns a would-be merge into human approval (`decision.gate_outcome` then names the
+  gate's own answer). Any failure while building or storing it, not only a ledger error, escalates with the exception
+  type and no message. A healthy ledger changes nothing about the
+  decision: a test runs the same cases with the ledger on and off and compares them.
+- **A scorer record does not block.** A score is advisory (D-19), so a failed write is counted and reported by the
+  eval runner and never raised.
+- `TODO(AI governance team)`: confirm that blocking on a failed gate record is the intended policy, and whether an
+  escalation caused by a ledger failure needs its own record once the ledger is back.
+
+### Retention and read access
+
+Both are defined here and their values are not set. `TODO(AI governance team)`: the retention period for evidence
+records, and who may read the table (the writer service account reads dataset metadata for the location check and no rows; readers are for CP6 and
+reviewers). `TODO(AI governance team)`: whether a scorer's rationale should be stored at all. It is redacted and capped
+as the roadmap item says, but pattern matching cannot promise that no artefact text survives.
 
 ---
 

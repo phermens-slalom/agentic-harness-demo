@@ -16,7 +16,7 @@ config (`HARNESS_MODEL_SCORER`, then `HARNESS_MODEL_DEFAULT`), never from a rubr
 Scored content is untrusted, so the prompt uses the same framing as the other agents, and the call goes through
 `ask_structured` (one retry, then an error), which inherits residency and Model Armor from `AdkStructuredLLM`.
 
-TODO(O1): attach each `ScoreResult` to the audit row for the run (label, score, scorer name and rubric hash).
+Stored scores: `evidence/scores.py` (CP2) turns each scored `ScoreResult` into an evidence record. Nothing here imports it.
 TODO(O3): turn low-scoring runs into draft golden-harvest candidates.
 TODO(ai_governance): add a calibration step that compares scores with human outcomes before any threshold or
 decision uses them. No threshold is invented here.

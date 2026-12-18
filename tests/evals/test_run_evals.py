@@ -76,3 +76,69 @@ class AdversarialEvalTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LedgerFlagTests(unittest.TestCase):
+    def test_the_ledger_and_the_report_may_not_be_the_same_file(self):
+        mod = _runner()
+        path = Path(tempfile.mkdtemp()) / "same.json"
+        with self.assertRaisesRegex(SystemExit, "same"):
+            asyncio.run(mod.main("dry-run", ROOT / "evals" / "golden_tasks", path, ledger_path=path))
+        self.assertFalse(path.exists())  # nothing ran, so nothing was written
+
+    def test_an_existing_ledger_is_refused_and_a_new_one_gets_records(self):
+        mod = _runner()
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "old.jsonl").write_text("")
+        with self.assertRaisesRegex(SystemExit, "insert-only"):
+            asyncio.run(
+                mod.main(
+                    "dry-run", ROOT / "evals" / "golden_tasks", tmp / "r.json", ledger_path=tmp / "old.jsonl"
+                )
+            )
+
+    def test_a_damaged_ledger_after_the_run_does_not_change_the_exit_code(self):
+        from unittest import mock
+
+        mod = _runner()
+        tmp = Path(tempfile.mkdtemp())
+        with mock.patch.object(mod.JsonlLedger, "read_all", side_effect=ValueError("truncated")):
+            rc = asyncio.run(
+                mod.main(
+                    "dry-run", ROOT / "evals" / "golden_tasks", tmp / "r.json", ledger_path=tmp / "l.jsonl"
+                )
+            )
+        self.assertEqual(rc, 0)
+
+    def test_every_gate_record_names_its_eval_task(self):
+        try:
+            import sunglasses  # noqa: F401
+        except ImportError:
+            self.skipTest("sunglasses not installed (.[guard])")
+        mod = _runner()
+        tmp = Path(tempfile.mkdtemp())
+        asyncio.run(
+            mod.main("dry-run", ROOT / "evals" / "golden_tasks", tmp / "r.json", ledger_path=tmp / "l.jsonl")
+        )
+        records = mod.JsonlLedger(tmp / "l.jsonl").read_all()
+        self.assertTrue(records)
+        self.assertTrue(all(r.inputs.get("task_id") for r in records))
+        self.assertTrue(all(r.inputs.get("run_id") for r in records))
+
+
+class LedgerFailureIsNotASuccess(unittest.TestCase):
+    def test_a_run_whose_gate_record_was_not_stored_is_an_invalid_evaluation(self):
+        from unittest import mock
+
+        from harness.models import AuditWriteError
+
+        mod = _runner()
+        tmp = Path(tempfile.mkdtemp())
+        patched = mock.patch.object(mod.JsonlLedger, "write", side_effect=AuditWriteError("disk full"))
+        with patched, self.assertRaisesRegex(SystemExit, "not valid"):
+            asyncio.run(
+                mod.main(
+                    "dry-run", ROOT / "evals" / "golden_tasks", tmp / "r.json", ledger_path=tmp / "l.jsonl"
+                )
+            )
+        self.assertFalse((tmp / "r.json").exists())

@@ -28,6 +28,33 @@ service-account keys or personal tokens in the workflow.
 
 [Agent Registry](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) entries and [Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) and [IAM access policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern) will be generated as code and reviewed as PRs here (CP7, proposed; see the [roadmap](../../docs/ROADMAP.md)). For the plane split and the platform table, see the [control plane](../../docs/tech/CONTROL_PLANE.md).
 
+## Evidence ledger dataset (CP2)
+
+Planned, not written: no Terraform here creates it, and nothing has been applied. The control plane's `BigQueryLedger`
+(`app/harness/control_plane/evidence/bigquery.py`) writes `evidence/v1` records to one table. What the platform team
+needs to build:
+
+| What | Value |
+|---|---|
+| Dataset location | `australia-southeast2` (`policy/residency.yaml`). The adapter refuses any location that policy does not allow. |
+| Table | One table per schema version, columns as `TABLE_SCHEMA` in the adapter. A new schema version is a new table. |
+| Writer | A service account used through Workload Identity Federation, never a key or a personal token. |
+| Writer's access | Insert rows into the table, and read the dataset's metadata (`bigquery.datasets.get`, which the adapter's location check calls before its first insert). No read of rows, no update, no delete, no table or dataset admin. The adapter makes only those two calls, and IAM is what makes insert-only true. |
+| Reader's access | Defined, value open: `TODO(AI governance team)`. |
+| Retention | Defined, value open: `TODO(AI governance team)`. |
+| Project, dataset and writer account | `TODO(platform_team)`. |
+
+The adapter checks the dataset's real location on its first write and refuses one outside `policy/residency.yaml`.
+Streaming-insert de-duplication on `record_id` is best effort, so insert-once is not guaranteed by BigQuery: readers
+must treat `record_id` as the key. `TODO(platform_team)`: a durable write path (for example a load job into a staging
+table and a keyed merge).
+
+Not verified: which predefined BigQuery role gives insert without update or delete, and whether streaming inserts
+(`insert_rows_json`) accept the JSON columns as written. `TODO(platform_team)`: confirm both against the provider
+schema and Google's documentation before the first apply, with a test insert into the demo project. Until then the
+adapter is tested only against a fake client. CP6 will join this table to platform logs by agent ID, commit SHA and
+policy SHA.
+
 ## Demo environment (CP0)
 
 `demo/` is reviewed Terraform for a sandbox Google Cloud project with one neutral demo agent in it: the

@@ -5,6 +5,65 @@ anything learned that should change this plan. Never rewrite old entries; correc
 
 The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
 
+### 2026-12-18 · CP2 · Evidence schema v1 and insert-only ledger (item stays `doing`)
+- **Changed:** New contract module `app/harness/evidence.py` (the strict `evidence/v1` Pydantic model, `extra="forbid"`, frozen,
+  free text capped at 500 characters) and `AuditPort` in `ports.py`, with `AuditWriteError` in `models.py`. New package
+  `control_plane/evidence/`: `jsonl.py` (the default fake; refuses a repeated `record_id`, has no update or delete),
+  `bigquery.py` (an adapter over an injected client, behind the new `ledger` extra, location checked against
+  `policy/residency.yaml`; it imports no Google package), `redact.py` (secret patterns, masking of text copied from
+  withheld content, size cap, sensitive keys, and `find_leaks`, which every ledger runs before storing), `gate.py` and
+  `scores.py` (the two record builders). `IssueToMerge` takes an optional `gate_recorder` and writes the record after the
+  gate decides and before anything acts on it; a failed write escalates (D-01). `evals/run_evals.py --ledger PATH`
+  records every gate decision and scored scorer result to a new JSONL file. Tests cover the schema, insert-only
+  behaviour, the fake BigQuery client, redaction (a secret, an issue body and a tool payload fed in; none stored), the
+  gate and score records, and the gate decision being identical with the ledger on and off.
+- **Learned:** The first draft of the leak test failed: the gate's `reason` can carry text from the issue, so the recorder
+  now withholds the issue, diff, comments and review findings from every free-text field it writes. `AuditPort` sits in
+  `ports.py` (the contract, as CP1 did for `DecisionPort`), not inside `control_plane/`, so both planes can use it; the
+  adapters are in the control plane. The gate's reason is the one field that could echo untrusted text, and the
+  shingle-based masking is a mitigation, not a proof. A 40-character hex string in free text is masked, but a finished
+  record's own hashes and commit SHAs are not treated as leaks.
+- **Review follow-up (Copilot, 20 findings, all addressed except one noted):** BigQuery now checks the dataset's real location and
+  suppresses the client exception chain; JSONL inserts are atomic across writers and a damaged file is a write error;
+  every ledger re-validates the record at the write; redaction masks short withheld copies, scans keys, accepts its own
+  placeholders and keeps long identifiers; the gate record holds the effective decision after a reviewer-problem hold
+  and the policy hash from when the recorder was built; scorer records keep the task ID and withhold plan and triage
+  text; any failure building a record escalates (type only) and the write runs off the event loop; the eval runner
+  refuses a ledger path equal to the report path; UUIDs are stored in one spelling. **Not fixed:** BigQuery's
+  insert-once guarantee (streaming de-duplication is best effort), documented with `TODO(platform_team)`.
+- **Second review round (13 comments):** the vetted record is the only one the ledgers use; JSONL checks every stored line is a
+  whole record ending in a newline; masking finds all matches on the original text before masking any; only the numeric
+  size placeholder is trusted; keys never enter error paths; validation errors hide their input; digit-bearing tokens
+  (account numbers) from withheld text are masked wherever they appear; previous paths and a per-run ID are recorded in
+  gate and score records; the writer's IAM now includes dataset-metadata read for the location check. **Open:** whether a
+  scorer's rationale should be stored at all (`TODO(AI governance team)`): it is redacted and capped as the item says, and
+  pattern matching cannot promise no artefact text survives.
+- **Third review round (6 comments):** secret patterns no longer rely on `\b` (an underscore is a word character, so a token inside
+  a file name was missed); credential aliases (`api_key`, `client_secret` and others, in any spelling) are sensitive keys;
+  identifiers are masked against issue, comment and review text but not against the diff; the JSONL path is resolved, so
+  two symlinked paths share one lock; stored lines split on `\n` only. For joining records, eval gate records carry
+  `inputs.task_id` (the report rows are unchanged: a random run ID in them would make reports differ run to run).
+- **Fourth review round (4 comments):** checks are stored as a list of `{name, state}` entries, so a check named `auth` is a name and
+  not a payload key and two names cannot overwrite each other; quoted credential assignments (`"password": "x y"`) are
+  masked and refused; credential keys are compared with every separator removed, so `accessToken` matches `access_token`.
+  **Not done:** masking changed and previous paths against the issue text (see the PR thread; `TODO(security)`).
+- **Fifth review round (11 comments):** lists over the bound (now 1000) keep a SHA-256 digest of the whole list and
+  a `*_truncated` flag instead of failing the record or dropping paths silently; `secretKey`/`secret_key` and escaped
+  quotes inside quoted values are masked; text is searched in a bounded window; copied numbers followed by a full
+  stop are still masked; model IDs, approvers and capabilities are no longer masked against issue text; NaN and
+  infinity are refused; an automation's shadow-mode alert hit is in the trace the gate record reads; score records
+  carry the run's own policy hash and commit; an eval whose gate record was not stored exits non-zero before any metric.
+- **Sixth review round (5 comments):** a ledger file with more than one hard link is refused (two names would take two
+  locks); an unterminated quoted credential is masked to the end of the text, including when the work window cuts
+  it; digit-bearing copies from a source over 5,000 characters are masked by looking up the output's tokens in the
+  source; the eval ledger is created exclusively before any task runs; guard rule IDs past the bound keep a digest.
+- **Not changed:** The gate, tiers, thresholds, baselines, golden tasks and policy files. No tracing exporter (O1) and
+  no dependency on R3. No Terraform: the dataset and its insert-only IAM are described in `deployment/terraform/README.md`
+  and not written or applied (`TODO(platform_team)`). `policy_sha` is null: nothing pins `policy/` to a commit, so that
+  one "Done when" box stays open and CP2 stays `doing`. Retention, read access and confirming fail-closed are
+  `TODO(AI governance team)`. The BigQuery adapter has never touched a real table: whether `insert_rows_json` accepts
+  the JSON columns as written is unverified. The `ledger` extra is a version range, not an exact pin.
+
 ### 2026-12-17 · CP1, H6 · Package boundary: control plane and factory, ports, import-boundary tests
 - **Changed:** `app/harness/` is split into `control_plane/` (policy loading and validation, residency, skills, golden
   workflow, the merge gate and detectors in `nodes/`, the input guard, the advisory scorers) and `factory/` (the

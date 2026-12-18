@@ -17,14 +17,26 @@ Workflow API in `adk web` against the version you pin.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
+import uuid
 from collections.abc import Sequence
 
 from ..control_plane.decisions import MergeGateDecisions
+from ..control_plane.evidence.gate import GateRecorder
 from ..control_plane.golden import GoldenWorkflow
 from ..control_plane.nodes.input_guard import InputGuard
 from ..control_plane.policy import RiskPolicy, Routing
 from ..control_plane.residency import ResidencyError
-from ..models import AdapterError, AgentProblem, Decision, Issue, RunArtefacts, TaskOutcome, TraceEvent
+from ..models import (
+    AdapterError,
+    AgentProblem,
+    AuditWriteError,
+    Decision,
+    Issue,
+    RunArtefacts,
+    TaskOutcome,
+    TraceEvent,
+)
 from ..ports import Builder, DecisionPort, GitHubPort, HumanGate, Planner, Reviewer, Triager
 from .repo_context import build_repo_context
 
@@ -45,6 +57,7 @@ class IssueToMerge:
         egress_hosts: Sequence[str] = (),
         repo: GitHubPort | None = None,
         decisions: DecisionPort | None = None,
+        gate_recorder: GateRecorder | None = None,
     ):
         self.triager, self.planner, self.builder = triager, planner, builder
         self.reviewer, self.human = reviewer, human
@@ -59,9 +72,15 @@ class IssueToMerge:
         self.golden = golden or GoldenWorkflow.load()
         # "May this merge?" is asked of the control plane through DecisionPort (D-20).
         self.decisions: DecisionPort = MergeGateDecisions(self.policy) if decisions is None else decisions
+        # None = no ledger (the default). With one, each gate decision is recorded before anything acts on it (CP2).
+        self.gate_recorder = gate_recorder
 
-    async def run(self, issue: Issue) -> TaskOutcome:
-        out = TaskOutcome(issue=issue, decision=Decision.IGNORED)
+    async def run(self, issue: Issue, *, trace_prefix: Sequence[TraceEvent] = ()) -> TaskOutcome:
+        """`trace_prefix` holds events from before the workflow started (an automation's shadow-mode alert hit), so
+        they are in the trace the gate record is built from."""
+        out = TaskOutcome(
+            issue=issue, decision=Decision.IGNORED, run_id=str(uuid.uuid4()), trace=list(trace_prefix)
+        )
         # Kept for advisory scorers only (O4, D-19). Nothing below reads it back, and it is never traced.
         art = out.artefacts = RunArtefacts(issue)
 
@@ -190,6 +209,38 @@ class IssueToMerge:
                 gate = self.decisions.decide(build, review, egress_hosts=self.egress_hosts)
             except AdapterError as e:  # fail closed: no decision means a person decides
                 return await self._escalate(out, trace, f"merge decision failed: {e}")
+            # The decision the run acts on is the gate's, unless a reviewer that reported a problem holds a
+            # would-be merge for a person. The ledger records that effective decision.
+            effective, held = gate, False
+            if reviewer_problem and gate.decision is Decision.AUTO_MERGE:
+                # A reviewer that said it could not judge properly must not be the last word on a merge.
+                held = True
+                effective = dataclasses.replace(
+                    gate,
+                    decision=Decision.HUMAN_APPROVAL,
+                    reason=f"{gate.reason}; reviewer reported a problem: {reviewer_problem.category.value}",
+                    required_approvers=[
+                        *self.policy.base_approvers,
+                        *(a for a in gate.required_approvers if a not in self.policy.base_approvers),
+                    ],
+                )
+            if self.gate_recorder is not None:
+                try:  # record first, then act: a decision that cannot be recorded is not acted on (D-01)
+                    await asyncio.to_thread(
+                        self.gate_recorder.record,
+                        issue,
+                        build,
+                        review,
+                        effective,
+                        trace=list(out.trace),
+                        role_models=dict(art.role_models),
+                        raw_outcome=gate.decision.value if held else None,
+                        run_id=out.run_id,
+                    )
+                except AuditWriteError as e:  # its message holds no record content
+                    return await self._escalate(out, trace, f"ledger write failed: {e}")
+                except Exception as e:  # noqa: BLE001 - building the record failed; the type only, never the message
+                    return await self._escalate(out, trace, f"ledger write failed ({type(e).__name__})")
             out.decision, out.tier, out.reason = gate.decision, gate.tier, gate.reason
             out.required_approvers = gate.required_approvers
             trace(
@@ -200,14 +251,9 @@ class IssueToMerge:
                 approvers=gate.required_approvers,
                 new_capabilities=gate.new_capabilities,
             )
-            if reviewer_problem and gate.decision is Decision.AUTO_MERGE:
-                # A reviewer that said it could not judge properly must not be the last word on a merge.
-                out.decision = Decision.HUMAN_APPROVAL
-                out.reason = f"{gate.reason}; reviewer reported a problem: {reviewer_problem.category.value}"
-                out.required_approvers = [
-                    *self.policy.base_approvers,
-                    *(a for a in gate.required_approvers if a not in self.policy.base_approvers),
-                ]
+            if held and reviewer_problem:
+                out.decision, out.reason = effective.decision, effective.reason
+                out.required_approvers = effective.required_approvers
                 trace(
                     "problem_hold",
                     role="reviewer",

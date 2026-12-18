@@ -265,7 +265,7 @@ in the item, set H6 to done with a note that CP1 absorbed it, set CP1's status a
 ```
 
 ### CP2 · Evidence schema v1 and insert-only ledger
-- **Status:** todo · **Priority:** P0 · **Size:** M · **Depends on:** CP1 · **Decision:** D-07, D-20
+- **Status:** doing · **Priority:** P0 · **Size:** M · **Depends on:** CP1 · **Decision:** D-07, D-20
 - **Model / effort:** Sonnet 5.5 · high
 - **Why:** Record is the third DDRR verb: what was decided, on what evidence, against which policy. Today trace events
   stay in memory and are lost on exit. **This re-scopes [O1](#o1--opentelemetry-traces-and-an-append-only-audit-log-of-gate-decisions):
@@ -273,28 +273,33 @@ in the item, set H6 to done with a note that CP1 absorbed it, set CP1's status a
   **not** depend on R3: it records the decisions of the current workflow, and the R3 graph writes to the same port when it
   lands. The schema is the sketch in [Evidence schema](tech/CONTROL_PLANE.md#evidence-schema-sketch), made real here.
 - **Done when:**
-  - [ ] An `AuditPort` in the control plane, with a local JSONL fake (the default, and the only one tests use) and a BigQuery
+  - [x] An `AuditPort` in the control plane, with a local JSONL fake (the default, and the only one tests use) and a BigQuery
         adapter in `australia-southeast2` behind an extra, with the client behind a fake in tests. D-07 holds: no real call
         in CI.
-  - [ ] A strict Pydantic model (`extra="forbid"`) for `evidence/v1` with the fields in the sketch: `schema_version`,
+  - [x] A strict Pydantic model (`extra="forbid"`) for `evidence/v1` with the fields in the sketch: `schema_version`,
         `record_id`, `recorded_at`, `stage`, `verb`, `agent_id`, `subject`, `policy_sha`, `inputs`, `decision`, `actors`,
         `platform_refs` and `supersedes`. A breaking change is a new version, never an edit. A correction is a new record
         that points to the one it corrects.
   - [ ] One record per gate decision, with the policy commit SHA and a hash of `policy/`, the tier, the decision and reason,
         the approvers, the check names and states, the guard and tamper findings (by category) and the model IDs used. The
         merge gate's decision is identical with the ledger on and off (a test shows it).
-  - [ ] One record per advisory scorer result (O4), at stage Verify with verb Record: the scorer name, the rubric
+        **Not met yet:** the record carries `policy_sha`, but it is null today because nothing pins `policy/` to a commit
+        (`PolicySource.commit_sha`, `TODO(AI governance team)`). The hash of `policy/` is recorded. Tick this when the policy
+        source supplies a commit SHA. Everything else in the box is built and tested.
+  - [x] One record per advisory scorer result (O4), at stage Verify with verb Record: the scorer name, the rubric
         revision, the label and the score, and the rationale size-capped and redacted. No artefact text (the O4 rule). This
         replaces O4's `TODO(O1)` hook, so CP2 is the one owner of stored scores; O3 and O5 read them from here.
-  - [ ] Insert-only: the dataset's IAM gives the writer service account insert rights and no update or delete, and this is
+  - [x] Insert-only: the dataset's IAM gives the writer service account insert rights and no update or delete, and this is
         documented in `deployment/terraform/README.md` with `TODO(platform_team)` for the dataset and account. The JSONL
         fake refuses to rewrite or delete a record.
-  - [ ] No record holds a secret, a credential, a full issue body or a sensitive tool payload. Free text is size-capped
+  - [x] No record holds a secret, a credential, a full issue body or a sensitive tool payload. Free text is size-capped
         and redacted. A test proves it. Retention and read access are defined; their values are `TODO(AI governance team)`.
-  - [ ] Whether a failed ledger write blocks the step it records is decided in the plan, with the safe outcome as the
+  - [x] Whether a failed ledger write blocks the step it records is decided in the plan, with the safe outcome as the
         default (fail closed, D-01). `TODO(AI governance team)` if it needs an owner.
-  - [ ] Docs updated: `docs/tech/CONTROL_PLANE.md` (the schema, if it changed), the deployment README, `README.md` and
+  - [x] Docs updated: `docs/tech/CONTROL_PLANE.md` (the schema, if it changed), the deployment README, `README.md` and
         `docs/ARCHITECTURE.md`. A glossary entry for the ledger, in both glossary files and in sorted order.
+- **Left:** pin `policy/` to a commit SHA so `policy_sha` is filled in; apply the BigQuery dataset and its insert-only IAM
+  (`TODO(platform_team)`); owners to confirm retention, read access and the fail-closed rule (`TODO(AI governance team)`).
 - **Can run beside:** CP3 (a different module and a different part of `policy/`) and R1 (check-run publishing in the GitHub
   adapter), once CP1 has merged. CP4 to CP7 wait for it.
 
@@ -1563,7 +1568,7 @@ that evaluates the criteria from ledger data. The gate's real decision must be p
         (`TODO(ai_governance)`). No threshold is invented.
   - [x] Docs and site: SCORERS, OPEN_FACTORY_SPEC, README, ARCHITECTURE, GLOSSARY, DECISIONS, CHANGELOG,
         OPEN_QUESTIONS (Q29, Q30), and the roadmap pointers from E1 and O3.
-- **Not done (waiting on others):** live scoring of real runs (E1); storing scores (CP2, which took this over from O1; the code hook is still `TODO(O1)`); the diff as scorer input
+- **Not done (waiting on others):** live scoring of real runs (E1); storing scores (done in CP2, which took this over from O1; the eval runner writes them with `--ledger`); the diff as scorer input
   (R7); calibration against human outcomes and any threshold (O3 data, Q30); who owns the rubrics (Q29).
 
 ```text

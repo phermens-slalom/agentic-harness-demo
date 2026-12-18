@@ -11,6 +11,7 @@ from typing import Any, Protocol, TypeVar
 
 from pydantic import BaseModel
 
+from .evidence import EvidenceV1
 from .models import (
     BuildResult,
     GateResult,
@@ -137,3 +138,14 @@ class PolicyPort(Protocol):
     def document(self, name: str) -> Mapping[str, Any]:
         """One validated policy file by name, for example `risk_tiers.yaml`. Raises KeyError for an unknown name."""
         ...
+
+
+class AuditPort(Protocol):
+    """Control plane -> ledger: write one evidence record, insert-only (CP2, D-07).
+
+    There is no update and no delete: a correction is a new record whose `supersedes` points at the old one.
+    Raises `AuditWriteError` when the record was not stored; the caller decides what that blocks (D-01: a gate
+    decision fails closed).
+    """
+
+    def write(self, record: EvidenceV1, /) -> None: ...

@@ -55,13 +55,13 @@ are onboarded, Reconcile is their only control (see
 ### The contract between the layers
 
 The reference implementation sends evidence and asks for decisions. The control plane answers and records. The
-shared data types (`models.py`, `ports.py`) are the contract. `DecisionPort` and `PolicyPort` are built (CP1); the rest
+shared data types (`models.py`, `ports.py`) are the contract. `DecisionPort` and `PolicyPort` are built (CP1), and `AuditPort` is built against fakes (CP2); the rest
 are **proposed**.
 
 | Port | Direction | What crosses it | Today |
 |---|---|---|---|
 | `DecisionPort` | implementation to control | "Stage *s*, these facts: what is the decision and who must approve?" | Built (CP1): `MergeGateDecisions` calls `merge_gate.decide`, and `IssueToMerge` asks through the port |
-| `AuditPort` | implementation to control | A versioned evidence record, written insert-only (CP2) | Trace events stay in memory |
+| `AuditPort` | implementation to control | A versioned evidence record (`evidence/v1`), written insert-only (CP2) | Built against fakes (CP2): `JsonlLedger` and `BigQueryLedger` (not applied). The workflow writes one record per gate decision before it acts, and fails closed if the write fails. Trace events still stay in memory (O1). |
 | `PolicyPort` | control, read-only | The declared policy at a pinned commit SHA | Built (CP1): `LocalPolicy` reads `policy/`. Nothing pins it to a commit yet (`TODO(AI governance team)`). |
 | `InventoryPort` | control, read-only | One agent's accountability record (CP3) | proposed (CP3) |
 | `PlatformStatePort` | Google platform to control, read-only | What is live in Agent Registry and Agent Gateway, for Reconcile (CP5) | proposed (CP5) |
@@ -74,7 +74,7 @@ are **proposed**.
 | `app/harness/control_plane/nodes/merge_gate.py`, `tamper_check.py`, `capability_check.py`, `diff_parse.py`, `app/harness/control_plane/residency.py`, `app/harness/control_plane/skills.py` | Control plane | Decide |
 | `app/harness/control_plane/scorers.py`, `evals/scorers/` | Control plane | Advisory only, off the decision path (D-19) |
 | `app/harness/control_plane/nodes/input_guard.py` | Control plane | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
-| `app/harness/models.py`, `app/harness/ports.py` | Contract | Shared types and ports |
+| `app/harness/models.py`, `app/harness/ports.py`, `app/harness/evidence.py` | Contract | Shared types, ports and the `evidence/v1` record |
 | `app/harness/factory/workflow.py`, `app/harness/factory/repo_context.py`, `app/harness/factory/adapters/`, `app/harness/factory/bootstrap/`, `app/harness/factory/automations.py`, `agent-template/` | Reference implementation | Automations stay the one way Reconcile raises work (D-18) |
 | `evals/`, `tests/` | Control plane and reference implementation | They prove both behave |
 
@@ -87,7 +87,7 @@ and each test runs against fixtures that break the rule, so a check that scans n
 |---|---|
 | The control plane (`control_plane/`) never imports the reference implementation (`factory/`), in any form: absolute, relative, lazy or `importlib`. It does not load it through a chain of imports either. | `tests/app/harness/test_control_plane.py` |
 | No module in `control_plane/nodes/`, `merge_gate.py` included, imports an adapter or a model SDK (`google.*`, `vertexai`, `anthropic`, `openai` and other clients that call a model), directly or through a chain of imports. | `tests/app/harness/control_plane/nodes/test_merge_gate.py` |
-| The contract (`models.py`, `ports.py`) imports neither plane. | `tests/app/harness/test_ports.py` |
+| The contract (`models.py`, `ports.py`, `evidence.py`) imports neither plane. | `tests/app/harness/test_ports.py` |
 | The workflow and the nodes do not import the advisory scorers (D-19). | `tests/app/harness/control_plane/scorers/test_isolation.py` |
 
 The shared scanner is `tests/app/harness/helpers.py`. A dependency a node needs is a port in `ports.py`, taken as a
@@ -100,7 +100,7 @@ what the factory's bootstrap CLI renders into each new agent repository; it is a
 default tier (2), not tier 3. `TODO(Security Architecture)`: decide whether the control plane's code belongs in the
 control-file boundary. The `adv-gate-*moved*` golden tasks pin today's outcome.
 
-**What is added after CP1 (all proposed).** The evidence ledger (CP2, P0), the agent inventory (CP3, P0), the
+**What is added after CP1.** The evidence ledger is built against fakes (CP2); the rest is proposed: the agent inventory (CP3, P0), the
 stage-gate engine (CP4), the reconciler (CP5), platform evidence ingestion (CP6) and generated Agent Registry,
 Agent Gateway and access policy (CP7). See [Proposed, not built](#proposed-not-built).
 
@@ -233,7 +233,7 @@ How they connect:
 
 ```ascii
  app/harness/
- ├─ models.py  ports.py          THE CONTRACT: plain types, and the slots (Protocols) both planes use
+ ├─ models.py  ports.py  evidence.py   THE CONTRACT: plain types, and the slots (Protocols) both planes use
  │
  ├─ control_plane/               CONTROL PLANE: never imports factory/
  │    policy.py  policy_validation/  golden.py  residency.py  skills.py     Declare: load and check policy/
@@ -502,7 +502,7 @@ These appear in the roadmap and in comments, but not as working code.
 | Generated-project preflight command and acceptance test | H2 |
 | Template based on existing reference agent template | W2 (blocked) |
 | Split into control and implementation packages, with the five ports and import-boundary tests | CP1 (D-20, proposed) |
-| Evidence schema and insert-only ledger (JSONL fake first, BigQuery adapter later) | CP2 (takes over O1's audit log) |
+| Applying the BigQuery ledger dataset and its insert-only IAM (the schema, ledger code and fakes are built) | CP2 (takes over O1's audit log); `TODO(platform_team)` |
 | Agent inventory with an accountable owner, RACI, risk tier and classification | CP3 (owner: Q38) |
 | Stage-gate engine for all eight stages, merge gate unchanged as Verify × Decide | CP4 (D-22, proposed) |
 | Reconciler: inventory and declarations compared with Agent Registry and Agent Gateway; drift opens an issue | CP5 |
