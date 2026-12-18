@@ -215,12 +215,12 @@ confirmed (Q37). Whether other adjacent technologies are in scope is for the own
 
 ## What each top-level folder holds
 
-Layer is where the folder sits in the [split into three layers](tech/CONTROL_PLANE.md#where-todays-code-sits). Nothing has
-moved yet. Splitting the package, and reorganising the `app/harness/` folder name, is CP1 (proposed).
+Layer is where the folder sits in the [split into three layers](tech/CONTROL_PLANE.md#where-todays-code-sits). The code
+is split (CP1): `app/harness/control_plane/` and `app/harness/factory/`, with the shared types and ports between them.
 
 | Folder or file | Layer | Holds | Why it exists |
 |---|---|---|---|
-| `app/harness/` | Control plane and reference implementation (split planned, CP1) | The Python code: workflow, merge gate, detectors, adapters, bootstrap CLI | Runs the issue-to-merge loop and the bootstrap |
+| `app/harness/` | Control plane (`control_plane/`) and reference implementation (`factory/`) | The Python code: workflow, merge gate, detectors, adapters, bootstrap CLI | Runs the issue-to-merge loop and the bootstrap |
 | `policy/` | Control plane | YAML rules: stages, roles, risk tiers, routing, regions, checklist, guard, allowlists, skills lock | The rules live as data so people can review them |
 | `evals/` | Control plane and reference implementation | Golden tasks and the runner | Proves the checks still behave correctly when anything changes |
 | `agent-template/` | Reference implementation | The starting repo for a new agent | Every agent starts with the same safe setup |
@@ -242,14 +242,14 @@ These rules come from [`AGENTS.md`](../AGENTS.md) and the README's ground rules.
 
 | Rule | Where it shows up |
 |---|---|
-| The merge gate never calls an LLM | `app/harness/nodes/merge_gate.py` |
+| The merge gate never calls an LLM | `app/harness/control_plane/nodes/merge_gate.py` |
 | Google ADK is the only agent framework | The adapters, the template, and a check that rejects other frameworks |
 | Never weaken a gate, threshold or golden task to pass a test | `evals/` and `AGENTS.md` |
 | Policy and node changes need an eval | `policy/` and `evals/golden_tasks/` |
 | Prompts and skills change behaviour, so pin and review them | `policy/skills.lock.yaml`, the control-files rule |
 | No secrets in code or traces; GitHub App and WIF, no personal tokens | `deployment/terraform/README.md`, CI, trace design |
 | Every change is a reviewed PR | The roadmap and the CI |
-| Stay in Australian regions | `policy/residency.yaml`, `app/harness/residency.py` |
+| Stay in Australian regions | `policy/residency.yaml`, `app/harness/control_plane/residency.py` |
 | Configure and prove Google's controls; do not rebuild them (proposed, D-21) | [Control plane](tech/CONTROL_PLANE.md#platform-provides-vs-we-build) |
 
 ## Where things stand
@@ -261,9 +261,9 @@ The roadmap ([`ROADMAP.md`](ROADMAP.md)) is the source of truth. In short:
 - **Against fakes (logic built and tested; not yet live):** the merge gate (enforced once R1 lands), the tamper and
   new-capability detectors, the input guard, the issue-to-merge workflow and the ADK adapters, and the `AgentRequest`
   form and offline parser (the hosted access lookup is I7).
-- **Control plane, proposed:** the split into three layers and its import-boundary tests (CP1, P0), the evidence ledger
+- **Control plane, proposed:** the split into three layers (decisions D-20 to D-23), the evidence ledger
   (CP2, P0), the agent inventory (CP3, P0), the stage-gate engine (CP4), the reconciler (CP5), platform evidence
-  ingestion (CP6) and generated Agent Registry, Agent Gateway and access policy (CP7). No code has moved yet, and
+  ingestion (CP6) and generated Agent Registry, Agent Gateway and access policy (CP7). The code split and its import-boundary tests are built (CP1), and
   nothing is configured on Google's platform by this repo. D-20 to D-23 are proposed.
 - **Phase:** the policy ships at **phase 1**: a person reviews every agent PR. Moving to a later phase
   needs agreed criteria. The roadmap has a draft (O3, proposed); owner assignment remains unresolved (Q10).

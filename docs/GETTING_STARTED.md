@@ -116,7 +116,7 @@ how to run them live; it needs an approved Google Cloud project.
 |---|---|
 | Change who approves what | `policy/risk_tiers.yaml` (needs an eval, see [Contributing](CONTRIBUTING.md)) |
 | Add or change an allowed region | `policy/residency.yaml` |
-| See the gate's rules | `app/harness/nodes/merge_gate.py` |
+| See the gate's rules | `app/harness/control_plane/nodes/merge_gate.py` |
 | Add a test case for the gate | `evals/golden_tasks/` |
 | Change what new agents start with | `agent-template/` |
 

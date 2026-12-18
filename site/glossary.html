@@ -132,7 +132,7 @@
 <tr><td><strong>Golden set</strong></td><td>In a generated agent: example cases for the agent&#x27;s own behaviour.</td></tr>
 <tr><td><strong>Golden task</strong></td><td>A saved example case used to test this repo. It says what the right outcome is.</td></tr>
 <tr><td><strong>Golden workflow</strong></td><td>The one standard way an agent reaches production. It has eight stages: frame, register, provision, connect, build, verify, release, operate. The control plane applies DDRR at every stage. Defined in <code>policy/golden_workflow.yaml</code>.</td></tr>
-<tr><td><strong>Harness</strong></td><td>The project&#x27;s old name. Say Agent Control Plane, or the control plane. "Harness" stays only in folder and code names such as <code>app/harness/</code>, which CP1 reorganises.</td></tr>
+<tr><td><strong>Harness</strong></td><td>The project&#x27;s old name. Say Agent Control Plane, or the control plane. "Harness" stays only in folder and code names such as <code>app/harness/</code>, which CP1 split into <code>control_plane/</code> and <code>factory/</code>.</td></tr>
 <tr><td><strong>Holdout</strong></td><td>Secret test cases the coding agent never sees. Described in the template; the runner is still to be built (E3).</td></tr>
 <tr><td><strong>Implementation plane</strong></td><td>The formal name for the reference implementation, used once in the concept map in <code>docs/tech/CONTROL_PLANE.md</code>. In prose, say reference implementation.</td></tr>
 <tr><td><strong>Intake agent</strong></td><td>Planned (M9). An agent that would interview the requester on the issue and open a PR for the agent they need. It only raises PRs and never approves or merges.</td></tr>
@@ -172,7 +172,7 @@
 </tbody></table></div>
 </section>
 <section class="gl-sec" id="the-gate-and-its-outcomes"><h2>The gate and its outcomes</h2>
-<p>The <strong>merge gate</strong> (<a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/app/harness/nodes/merge_gate.py"><code>merge_gate.py</code></a>) is plain code. It never calls an LLM.</p>
+<p>The <strong>merge gate</strong> (<a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/app/harness/control_plane/nodes/merge_gate.py"><code>merge_gate.py</code></a>) is plain code. It never calls an LLM.</p>
 <div class="table-scroll"><table class="gl" data-cols="2"><thead><tr><th>Outcome</th><th>Plain English</th></tr></thead><tbody>
 <tr><td><code>auto_merge</code></td><td>The change may merge without a person. Only for tier 1, only at phase 3 or 4, and only if nothing new was detected.</td></tr>
 <tr><td><code>escalated</code></td><td>Something is wrong or unknown (failed or missing check, tampering, a blocked input). A person must look.</td></tr>

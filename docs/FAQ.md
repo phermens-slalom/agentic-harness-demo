@@ -92,7 +92,7 @@ Only the locations in `policy/residency.yaml` are allowed. `global` is never all
 No. Never weaken a gate, approval, threshold, baseline or golden task to make a test pass. Fix the cause. See [Contributing](CONTRIBUTING.md).
 
 **Do I need an eval for every change?**
-For anything under `policy/` or `app/harness/nodes/`, yes: a new or updated golden or adversarial task in `evals/golden_tasks/`.
+For anything under `policy/` or `app/harness/control_plane/nodes/`, yes: a new or updated golden or adversarial task in `evals/golden_tasks/`.
 
 **Where do instructions for generated agents live?**
 `agent-template/AGENTS.md`. The root `AGENTS.md` is for agents working on this repo.

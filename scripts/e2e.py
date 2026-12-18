@@ -259,7 +259,7 @@ def s10_commands(st: Stage, live_evals: bool) -> None:
                 str(VENV_PY),
                 "-c",
                 (
-                    "import sys; from harness.residency import assert_allowed; "
+                    "import sys; from harness.control_plane.residency import assert_allowed; "
                     "assert_allowed(sys.argv[1]); assert_allowed(sys.argv[2])"
                 ),
                 model_region,

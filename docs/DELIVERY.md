@@ -14,7 +14,7 @@ is. Where something is not built, this page says so and gives the roadmap ID. Ne
 | What it is | The software controls: merge gate, risk tiers, input guard, evals, detectors, residency, secret handling | The path a person follows from idea to production, in **lanes**, each with **exit requirements** |
 | Who uses it | Nobody "uses" it. It runs on every change and decides. | Personas: product manager, application engineer, AI governance, security, platform and architecture ([Personas](PERSONAS.md)) |
 | Entry point | Pull requests and the `agentic-bootstrap` CLI | Proposed: an external process orchestrator for non-engineers. The issue form and the CLI remain. See [Who runs the process](#who-runs-the-process). |
-| Changes by | Reviewed PRs to `policy/` and `app/harness/` (a folder name CP1 reorganises) | Reviewed PRs to this page, then to policy once the owner agrees (D-16, Q20) |
+| Changes by | Reviewed PRs to `policy/` and `app/harness/` | Reviewed PRs to this page, then to policy once the owner agrees (D-16, Q20) |
 | Status | Policy files and the bootstrap are built; the merge gate, input guard and workflow are against fakes (the gate's logic is built and tested; it is enforced once R1 lands). The real GitHub client is blocked (R2). | Proposed (a design only) |
 
 The merge gate stays as it is. The delivery process sits on top and says *when* a piece of work may move on. The
@@ -171,7 +171,7 @@ check (D-03, R1, blocked by R2). The roadmap ID is the work that would finish it
 |---|---|---|
 | Security sign-off | Path-driven: `security` must approve control files with `ai_governance`, IAM config, sensitive domains and agent steering files (tier 3 rules in `policy/risk_tiers.yaml`). The security team members and escalation process are unknown (Q19). A lane-level sign-off for an MVP is not a gate rule. | **proposed**: path-driven approvals are against fakes; lane sign-off is DP2, DP10. People: Q19 |
 | Runbooks | Review checklist item: runbook and alert changes included when behaviour or dependencies change. The template runbook is a placeholder. | **proposed**: the checklist item is against fakes; the placeholder check is W3 |
-| Egress approved | (1) `app/harness/nodes/capability_check.py` adds approvers for new hosts it finds in diffs. It is regex-based and only adds approvers. (2) `app/harness/workflow.py` has a `TODO(AI governance team)` to read the spec's declared `egress_hosts` at run time (R2, R6). Until then every non-allowlisted host is treated as undeclared. (3) Network-level egress (the `connect` stage tfvars PR) is not built (W1). | **proposed**: the host detector is against fakes; the rest is R2, R6, W1 |
+| Egress approved | (1) `app/harness/control_plane/nodes/capability_check.py` adds approvers for new hosts it finds in diffs. It is regex-based and only adds approvers. (2) `app/harness/factory/workflow.py` has a `TODO(AI governance team)` to read the spec's declared `egress_hosts` at run time (R2, R6). Until then every non-allowlisted host is treated as undeclared. (3) Network-level egress (the `connect` stage tfvars PR) is not built (W1). | **proposed**: the host detector is against fakes; the rest is R2, R6, W1 |
 | Production approval | `production-deploy` is tier 3 and needs `product_owner` and `architecture`. Never auto-merged. Deployment itself is manual. | **against fakes** for matching paths (enforced once R1 lands). Release stage automation is proposed: W3 |
 
 Register, provision and connect also happen in this lane. `agentic-bootstrap plan` lists the PRs but writes no

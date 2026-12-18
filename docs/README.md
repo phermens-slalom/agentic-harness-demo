@@ -4,7 +4,7 @@ Start here. Pick the path that matches why you are reading.
 
 This repo is becoming a governance control plane for AI agents on Gemini Enterprise Agent Platform, built with ADK. Its three pillars
 are governance, observability, and auditability and accountability. The split into three layers (the Google platform, the control plane and the
-reference implementation) is **proposed** (D-20 to D-23), and no code has moved yet. The canonical description is
+reference implementation) is **proposed** (D-20 to D-23), and the code split (CP1) is built. The canonical description is
 [Control plane](tech/CONTROL_PLANE.md). The other docs summarise it and link back to it.
 
 ## Reading paths

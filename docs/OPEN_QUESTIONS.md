@@ -83,16 +83,16 @@ Each `TODO(owner)` means "ask the appropriate role or owner; do not invent the a
 | `docs/tech/INPUT_GUARD.md` | Confirm the Private Service Connect route for the Model Armor regional endpoint | platform team |
 | `evals/fixtures/model_armor.json` | Replace the authored fixture with responses recorded from an approved non-production template | AI governance team |
 | `policy/routing.yaml` | Confirm the repo-context caps and the deny list | AI governance team |
-| `policy/automations.yaml`, `app/harness/policy_validation/` | Confirm the automation size limits and the "at most hourly" schedule rule; decide who owns and enables automations (Q27) | AI governance team |
+| `policy/automations.yaml`, `app/harness/control_plane/policy_validation/` | Confirm the automation size limits and the "at most hourly" schedule rule; decide who owns and enables automations (Q27) | AI governance team |
 | `app/harness/ports.py` | `create_issue` and `find_open_issues` on the real GitHub client; count only issues the GitHub App opened | R2 |
 | `docs/ROADMAP.md` (R4) | Route an authenticated alert to an automation; choose the alert source (Q28) | platform team |
 | `docs/ROADMAP.md` (H5) | Name the owner of the doc-gardening automation and decide its route label (Q31) | AI governance team |
-| `app/harness/scorers.py` | Attach scores to the audit row (O1); turn low scores into golden-harvest candidates (O3); add the diff once the reviewer sees it (R7) | O1, O3, R7 |
-| `app/harness/scorers.py` | Add a calibration step comparing scores with human outcomes before any threshold is set (Q30) | AI governance team |
+| `app/harness/control_plane/scorers.py` | Attach scores to the audit row (O1); turn low scores into golden-harvest candidates (O3); add the diff once the reviewer sees it (R7) | O1, O3, R7 |
+| `app/harness/control_plane/scorers.py` | Add a calibration step comparing scores with human outcomes before any threshold is set (Q30) | AI governance team |
 | `policy/routing.yaml`, `policy/skills.lock.yaml` | Name the real skills, their source and the approved revision | AI governance team (Q7) |
-| `app/harness/workflow.py` | Read the spec's `egress_hosts` at run time once the GitHub client can read repo files | AI governance team |
-| `app/harness/adapters/copilot_builder.py` | Confirm the exact `custom_agent` identifier the API expects | verify when R2 is built |
-| `app/harness/adapters/adk_agents.py` | Give the reviewer the diff | R7 |
+| `app/harness/factory/workflow.py` | Read the spec's `egress_hosts` at run time once the GitHub client can read repo files | AI governance team |
+| `app/harness/factory/adapters/copilot_builder.py` | Confirm the exact `custom_agent` identifier the API expects | verify when R2 is built |
+| `app/harness/factory/adapters/adk_agents.py` | Give the reviewer the diff | R7 |
 | `deployment/terraform/README.md` | Confirm the landing-zone claim mapping, repository identity, service-account name and minimum Vertex role for WIF | platform team |
 | `agent-template/.github/workflows/copilot-setup-steps.yml` | Install from an approved package source and pin `google-agents-cli` | security team |
 | `agent-template/.github/workflows/agent-checks.yml` | Wire `evals_no_regression` through WIF and `agents-cli eval run` | verify |

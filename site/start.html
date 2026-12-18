@@ -123,11 +123,11 @@ $ python scripts/e2e.py --keep   <span class="c"># leave the generated agent in 
           <tbody>
             <tr><td>Who approves what</td><td><code>policy/risk_tiers.yaml</code> (needs an eval)</td></tr>
             <tr><td>Allowed regions</td><td><code>policy/residency.yaml</code></td></tr>
-            <tr><td>The gate’s rules</td><td><code>app/harness/nodes/merge_gate.py</code></td></tr>
+            <tr><td>The gate’s rules</td><td><code>app/harness/control_plane/nodes/merge_gate.py</code></td></tr>
             <tr><td>A test case for the gate</td><td><code>evals/golden_tasks/</code></td></tr>
             <tr><td>What new agents start with</td><td><code>agent-template/</code></td></tr>
           </tbody></table></div>
-        <p style="margin-top:14px;font-size:15px;color:var(--muted)">Folder names such as <code>app/harness/</code> stay until CP1 reorganises them. Never weaken a gate, approval, threshold, baseline or golden task to make a test pass. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/CONTRIBUTING.md">Contributing</a>.</p>
+        <p style="margin-top:14px;font-size:15px;color:var(--muted)">Folder names such as <code>app/harness/</code> hold two packages, <code>control_plane/</code> and <code>factory/</code>. Never weaken a gate, approval, threshold, baseline or golden task to make a test pass. See <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/CONTRIBUTING.md">Contributing</a>.</p>
       </div>
     </div>
     <p class="src">Source: <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/docs/GETTING_STARTED.md">docs/GETTING_STARTED.md</a>, <a href="https://github.com/phermens-slalom/agentic-harness-demo/blob/main/README.md">README</a>. The six checks and the three bootstrap stages were run against this repo on 26 November 2026. Prefix <code>agentic-bootstrap</code> with <code>uv run</code> if the virtual environment is not active.</p>

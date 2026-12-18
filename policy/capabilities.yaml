@@ -1,4 +1,4 @@
-# Allowlists for the new-capability detectors in app/harness/nodes/capability_check.py.
+# Allowlists for the new-capability detectors in app/harness/control_plane/nodes/capability_check.py.
 # A detector fires on a *newly added* model, host, region, data store, dependency or tool/protocol
 # integration that is not listed here. A hit only adds approvers: it never auto-approves a change
 # and never blocks one. Reviewed by Security Architecture, not by an LLM.

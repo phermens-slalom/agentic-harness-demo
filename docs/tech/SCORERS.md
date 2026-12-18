@@ -1,7 +1,7 @@
 # Scorers
 
 How an advisory scorer grades a finished run, and what it can and cannot do. Built in [O4](../ROADMAP.md#o4--advisory-scorers-for-finished-runs)
-under decision D-19. Code: `app/harness/scorers.py`. Rubrics: `evals/scorers/<slug>/scorer.md`.
+under decision D-19. Code: `app/harness/control_plane/scorers.py`. Rubrics: `evals/scorers/<slug>/scorer.md`.
 
 ## What a scorer is
 

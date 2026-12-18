@@ -103,7 +103,7 @@ Other team words you will see:
 | **Golden set** | In a generated agent: example cases for the agent's own behaviour. |
 | **Golden task** | A saved example case used to test this repo. It says what the right outcome is. |
 | **Golden workflow** | The one standard way an agent reaches production. It has eight stages: frame, register, provision, connect, build, verify, release, operate. The control plane applies DDRR at every stage. Defined in `policy/golden_workflow.yaml`. |
-| **Harness** | The project's old name. Say Agent Control Plane, or the control plane. "Harness" stays only in folder and code names such as `app/harness/`, which CP1 reorganises. |
+| **Harness** | The project's old name. Say Agent Control Plane, or the control plane. "Harness" stays only in folder and code names such as `app/harness/`, which CP1 split into `control_plane/` and `factory/`. |
 | **Holdout** | Secret test cases the coding agent never sees. Described in the template; the runner is still to be built (E3). |
 | **Implementation plane** | The formal name for the reference implementation, used once in the concept map in `docs/tech/CONTROL_PLANE.md`. In prose, say reference implementation. |
 | **Intake agent** | Planned (M9). An agent that would interview the requester on the issue and open a PR for the agent they need. It only raises PRs and never approves or merges. |
@@ -146,7 +146,7 @@ Other team words you will see:
 
 ## The gate and its outcomes
 
-The **merge gate** ([`merge_gate.py`](../app/harness/nodes/merge_gate.py)) is plain code. It never calls an LLM.
+The **merge gate** ([`merge_gate.py`](../app/harness/control_plane/nodes/merge_gate.py)) is plain code. It never calls an LLM.
 
 | Outcome | Plain English |
 |---|---|

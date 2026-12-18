@@ -23,8 +23,8 @@ bootstrap CLI and the agent template. The golden workflow (eight stages, from id
 journey people take, and the control plane governs each stage of it. Evals gate changes to both. Humans stay accountable; `policy/raci.yaml` is an illustrative, adaptable starting point for
 roles and responsibilities.
 
-**Status.** The split into three layers and the platform-first approach are **proposed** (D-20 to D-23), and no code
-has moved. Built: the policy files and their validation, and the bootstrap CLI. The merge gate is against fakes
+**Status.** The split into three layers and the platform-first approach are **proposed** (D-20 to D-23), and the code
+split (CP1) is built. Built: the policy files and their validation, and the bootstrap CLI. The merge gate is against fakes
 (logic built and tested; enforced once R1 lands), as are the input guard and the issue-to-merge workflow. Proposed: the evidence ledger, the agent inventory, the stage-gate engine, the
 reconciler, platform evidence ingestion and generated platform policy (the CP items in
 [`docs/ROADMAP.md`](docs/ROADMAP.md)). See [`docs/CHANGELOG.md`](docs/CHANGELOG.md) for what changed and
@@ -52,27 +52,28 @@ A visual overview lives in [`site/`](site) and deploys to GitHub Pages; see [Pro
 ## Layout
 
 Layer is where the path sits in the proposed split into three layers ([Control plane](docs/tech/CONTROL_PLANE.md#where-todays-code-sits)).
-Code has not moved; splitting it is CP1, which also reorganises the `app/harness/` folder name. `app/harness/workflow.py` and the other implementation files call the
-control plane's checks today, so the rule that the control plane never depends on the reference implementation will
-be enforced by CP1's import-boundary tests, not yet.
+The code is split into `app/harness/control_plane/` and `app/harness/factory/` (the reference implementation), with
+`app/harness/models.py` and `app/harness/ports.py` as the contract. `app/harness/factory/workflow.py` and the other
+implementation files call the control plane through those ports. Import-boundary tests enforce that the control plane
+never depends on the reference implementation ([Boundaries](docs/ARCHITECTURE.md#boundaries)).
 
 | Path | Layer | What it is | Status |
 | --- | --- | --- | --- |
 | `policy/` | Control plane | `golden_workflow`, `raci`, `risk_tiers` (phases, approvers, required checks), `routing`, `residency`, `review_checklist`, `capabilities` (allowlists for new-capability detectors), `automations` (scheduled and alert-triggered issues) | built; confirm TODOs |
-| `app/harness/golden.py` | Control plane | Loads and validates stages and RACI (13 steps covered, one A per row) | built |
-| `app/harness/workflow.py` | Reference implementation | Build/Verify graph; trace events carry the stage id | against fakes (runs end to end against scripted GitHub and builder stand-ins) |
-| `app/harness/nodes/merge_gate.py` | Control plane | Deterministic; phase-flagged auto-merge, path-derived approvers, required checks | against fakes (logic built and tested; enforced once R1 lands) |
-| `app/harness/automations.py`, `policy/automations.yaml`, `policy/automations/`, `.github/workflows/automations.yml` | Reference implementation | Automations: a schedule or an alert opens one GitHub issue with an `agent:*` label and an `automation:<name>` label, and nothing more; the rest of the loop is unchanged ([Automations](docs/tech/AUTOMATIONS.md)) | against fakes; dry-run only until R2; two disabled examples |
-| `app/harness/scorers.py`, `evals/scorers/` | Control plane | Advisory scorers: sampled, rubric-based LLM graders of finished runs. A score never changes a decision or the gate ([Scorers](docs/tech/SCORERS.md)) | against fakes (a fake model; no live run) |
-| `app/harness/nodes/capability_check.py` | Control plane | Deterministic detectors for new models, hosts, regions, data stores, dependencies and tool/protocol integrations; they add approvers, never approve or block | against fakes (part of the merge gate; enforced once R1 lands) |
-| `app/harness/adapters/model_armor_scanner.py`, `composite_scanner.py` | Reference implementation (adapters behind the control plane's `InputScanner` port) | Model Armor (primary) and Sunglasses scanners behind the input guard; blocked if either blocks | against fakes (a recorded fixture; not run live) |
-| `app/harness/residency.py` | Control plane | Fails closed on `global` or non-Australian locations | built |
-| `app/harness/bootstrap/` | Reference implementation | `agentic-bootstrap new / check / plan` (template, policy checks in `security_harness.py`, Terraform PR plan) | built (`plan` lists the PRs; it does not write Terraform) |
-| `app/harness/bootstrap/agent_request.py`, `.github/ISSUE_TEMPLATE/agent-request.yml` | Reference implementation | The `AgentRequest` issue form and an offline parser that makes an untrusted draft; it grants nothing | against fakes (works offline; the hosted access lookup is I7) |
-| `app/harness/adapters/copilot_builder.py` | Reference implementation | Default builder over a `GitHubPort` | against fakes (logic tested; the real GitHub client is R2) |
-| `app/harness/adapters/adk_agents.py` | Reference implementation | ADK + Gemini triage/plan/review: Pydantic `output_schema`, one retry then escalate, reused runner, residency fail-closed | against fakes (a live run needs Gemini Enterprise Agent Platform) |
-| `app/harness/nodes/repo_context.py`, `app/harness/skills.py` | Control plane and reference implementation (`repo_context.py` is reference implementation, `skills.py` is control plane) | Read-only, capped, guard-scanned repo context; skills only from a pinned revision (`policy/skills.lock.yaml`) | against fakes (part of the issue-to-merge workflow) |
-| `app/harness/adapters/sandbox_builder.py`, `sandbox/` | Reference implementation | Optional Cloud Run Job builder | proposed: a stub in the code, not the default |
+| `app/harness/control_plane/golden.py` | Control plane | Loads and validates stages and RACI (13 steps covered, one A per row) | built |
+| `app/harness/factory/workflow.py` | Reference implementation | Build/Verify graph; trace events carry the stage id | against fakes (runs end to end against scripted GitHub and builder stand-ins) |
+| `app/harness/control_plane/nodes/merge_gate.py` | Control plane | Deterministic; phase-flagged auto-merge, path-derived approvers, required checks | against fakes (logic built and tested; enforced once R1 lands) |
+| `app/harness/factory/automations.py`, `policy/automations.yaml`, `policy/automations/`, `.github/workflows/automations.yml` | Reference implementation | Automations: a schedule or an alert opens one GitHub issue with an `agent:*` label and an `automation:<name>` label, and nothing more; the rest of the loop is unchanged ([Automations](docs/tech/AUTOMATIONS.md)) | against fakes; dry-run only until R2; two disabled examples |
+| `app/harness/control_plane/scorers.py`, `evals/scorers/` | Control plane | Advisory scorers: sampled, rubric-based LLM graders of finished runs. A score never changes a decision or the gate ([Scorers](docs/tech/SCORERS.md)) | against fakes (a fake model; no live run) |
+| `app/harness/control_plane/nodes/capability_check.py` | Control plane | Deterministic detectors for new models, hosts, regions, data stores, dependencies and tool/protocol integrations; they add approvers, never approve or block | against fakes (part of the merge gate; enforced once R1 lands) |
+| `app/harness/factory/adapters/model_armor_scanner.py`, `composite_scanner.py` | Reference implementation (adapters behind the control plane's `InputScanner` port) | Model Armor (primary) and Sunglasses scanners behind the input guard; blocked if either blocks | against fakes (a recorded fixture; not run live) |
+| `app/harness/control_plane/residency.py` | Control plane | Fails closed on `global` or non-Australian locations | built |
+| `app/harness/factory/bootstrap/` | Reference implementation | `agentic-bootstrap new / check / plan` (template, policy checks in `security_harness.py`, Terraform PR plan) | built (`plan` lists the PRs; it does not write Terraform) |
+| `app/harness/factory/bootstrap/agent_request.py`, `.github/ISSUE_TEMPLATE/agent-request.yml` | Reference implementation | The `AgentRequest` issue form and an offline parser that makes an untrusted draft; it grants nothing | against fakes (works offline; the hosted access lookup is I7) |
+| `app/harness/factory/adapters/copilot_builder.py` | Reference implementation | Default builder over a `GitHubPort` | against fakes (logic tested; the real GitHub client is R2) |
+| `app/harness/factory/adapters/adk_agents.py` | Reference implementation | ADK + Gemini triage/plan/review: Pydantic `output_schema`, one retry then escalate, reused runner, residency fail-closed | against fakes (a live run needs Gemini Enterprise Agent Platform) |
+| `app/harness/factory/repo_context.py`, `app/harness/control_plane/skills.py` | Control plane and reference implementation (`repo_context.py` is reference implementation, `skills.py` is control plane) | Read-only, capped, guard-scanned repo context; skills only from a pinned revision (`policy/skills.lock.yaml`) | against fakes (part of the issue-to-merge workflow) |
+| `app/harness/factory/adapters/sandbox_builder.py`, `sandbox/` | Reference implementation | Optional Cloud Run Job builder | proposed: a stub in the code, not the default |
 | `agent-template/` | Reference implementation | Source for stage 1 and what each agent repo receives | built (a starter) |
 | `evals/` | Control plane and reference implementation | Golden tasks and an adversarial set, the runner, and metrics (decision, tier and approver accuracy, injection detection, adversarial auto-merge). `--scorers off\|scripted\|live` adds advisory scorer results to the report; they never fail the run | against fakes (dry run; live scorers not run) |
 | `site/` | Not code | Static project site for GitHub Pages (no build step); published by `.github/workflows/pages.yml` | built |
@@ -146,6 +147,6 @@ and CP3 are P0, with CP0 (the demo environment) beside CP1. Everything in it is 
 - Every prompt, model, skill or policy change goes through `evals/` before merge.
 - Every change is a PR; no console changes. No personal tokens: GitHub App + Workload Identity Federation only.
 - Google ADK is the only agent framework.
-- The control plane governs an agent whatever tool built it, and it never depends on the reference implementation (D-20, proposed; CP1 will add the tests that enforce it).
+- The control plane governs an agent whatever tool built it, and it never depends on the reference implementation (D-20, proposed; CP1 added the tests that enforce it).
 - Use Google's controls and configure them as reviewed code; do not rebuild them or add a second console (D-21, proposed).
 - DDRR complements the golden workflow. It does not replace it, and it adds no LLM to a decision.

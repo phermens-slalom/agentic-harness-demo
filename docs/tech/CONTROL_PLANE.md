@@ -6,8 +6,9 @@ The canonical description of **Agent Control Plane**: what it is, the words we u
 part. Its three pillars are **governance**, **observability** and **auditability and accountability**. Every
 other doc and the site copy from this page. Where they disagree, the [roadmap](../ROADMAP.md) wins, then this page.
 
-Everything here is **proposed** ([D-20](../ROADMAP.md#decisions) to [D-23](../ROADMAP.md#decisions)). No code
-has moved. The split is documented now so later work (CP1 onwards) has one place to start from.
+Everything here is **proposed** ([D-20](../ROADMAP.md#decisions) to [D-23](../ROADMAP.md#decisions)), except the code
+split, which CP1 built: the code now sits in `app/harness/control_plane/` and `app/harness/factory/`, and tests enforce
+the boundary. Later work (CP2 onwards) builds on it.
 
 The project site's [How it works](../../site/how.html) page shows this page's content for readers who do not open
 the repo. Keep the two in step.
@@ -50,7 +51,7 @@ retired terms it lists.
 
 | Use only | Retire or restrict |
 |---|---|
-| "Agent Control Plane", or "the control plane" | "Agentic Harness", or "the harness", as the product name. "Harness" stays only in folder and code names such as `app/harness/`, which CP1 reorganises |
+| "Agent Control Plane", or "the control plane" | "Agentic Harness", or "the harness", as the product name. "Harness" stays only in folder and code names such as `app/harness/`, which CP1 reorganised |
 | reference implementation | "implementation plane" in prose (the [concept map](#concept-map) gives it once, as the formal name), and "harness" for this layer |
 | golden workflow, stage | "golden path", "paved road" |
 | Declare, Decide, Record, Reconcile (DDRR) | Any other set of verbs |
@@ -137,27 +138,29 @@ records. It never imports, calls or waits on the reference implementation, so it
 was built. Agents built elsewhere do not use these ports: they enter through Reconcile (see
 [Agents built elsewhere](#agents-built-elsewhere)).
 
-| Port (planned, CP1) | Direction | What crosses it |
+| Port | Direction | What crosses it |
 |---|---|---|
-| `DecisionPort` | reference implementation → control plane | "Stage *s*, these facts: what is the decision and who must approve?" Today this is a direct call to `merge_gate.decide`. |
+| `DecisionPort` | reference implementation → control plane | "Stage *s*, these facts: what is the decision and who must approve?" Built (CP1): `MergeGateDecisions` calls `merge_gate.decide`, and the workflow asks through the port. |
 | `AuditPort` | reference implementation → control plane | A versioned evidence record, written insert-only (CP2). Today trace events stay in memory. |
-| `PolicyPort` | control plane, read-only | The declared policy at a pinned commit SHA. Today `policy.py` loads it. |
+| `PolicyPort` | control plane, read-only | The declared policy at a pinned commit SHA. Built (CP1): `LocalPolicy` reads `policy/`. Nothing pins a commit yet (`TODO(AI governance team)`). |
 | `InventoryPort` | control plane, read-only | One agent's accountability record. Proposed (CP3). |
 | `PlatformStatePort` | control plane ← Google platform, read-only | What is actually live in Agent Registry and Agent Gateway, for Reconcile. Proposed (CP5). |
 
-The shared data types (`models.py`, `ports.py`) form the contract. The `app/harness/` folder name is a code name, kept until CP1 reorganises the code. How the code is split into packages, and the
-import-boundary tests that keep it split, are CP1. See [Architecture](../ARCHITECTURE.md) for today's layout.
+The shared data types (`models.py`, `ports.py`) form the contract. The `app/harness/` folder name is a code name. The control
+plane is `app/harness/control_plane/` and the reference implementation is `app/harness/factory/` ("factory" builds and
+runs agents; `agent-template/` is what it renders into each new agent repository). Import-boundary tests keep them
+apart: see [Boundaries](../ARCHITECTURE.md#boundaries).
 
 ### Where today's code sits
 
 | Today | Layer | Notes |
 |---|---|---|
-| `policy/`, `app/harness/policy.py`, `app/harness/policy_validation/` | Control plane | Declare |
-| `app/harness/nodes/merge_gate.py`, `tamper_check.py`, `capability_check.py`, `diff_parse.py`, `app/harness/residency.py`, `app/harness/skills.py` | Control plane | Decide |
-| `app/harness/scorers.py`, `evals/scorers/` | Control plane | Advisory only, off the decision path (D-19) |
-| `app/harness/nodes/input_guard.py` | Control plane | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
+| `policy/`, `app/harness/control_plane/policy.py`, `app/harness/control_plane/policy_validation/` | Control plane | Declare |
+| `app/harness/control_plane/nodes/merge_gate.py`, `tamper_check.py`, `capability_check.py`, `diff_parse.py`, `app/harness/control_plane/residency.py`, `app/harness/control_plane/skills.py` | Control plane | Decide |
+| `app/harness/control_plane/scorers.py`, `evals/scorers/` | Control plane | Advisory only, off the decision path (D-19) |
+| `app/harness/control_plane/nodes/input_guard.py` | Control plane | A Decide check run inside the workflow; the scanners are adapters behind `InputScanner` |
 | `app/harness/models.py`, `app/harness/ports.py` | Contract | Shared types and ports |
-| `app/harness/workflow.py`, `app/harness/nodes/repo_context.py`, `app/harness/adapters/`, `app/harness/bootstrap/`, `app/harness/automations.py`, `agent-template/` | Reference implementation | Automations stay the one way Reconcile raises work (D-18) |
+| `app/harness/factory/workflow.py`, `app/harness/factory/repo_context.py`, `app/harness/factory/adapters/`, `app/harness/factory/bootstrap/`, `app/harness/factory/automations.py`, `agent-template/` | Reference implementation | Automations stay the one way Reconcile raises work (D-18) |
 | `evals/`, `tests/` | Control plane and reference implementation | They prove both behave |
 
 ---
