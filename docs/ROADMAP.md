@@ -316,23 +316,23 @@ the docs in the item, the item status and the work log.
 ```
 
 ### CP3 · Agent inventory and accountability record
-- **Status:** todo · **Priority:** P0 · **Size:** M · **Depends on:** CP1 · **Decision:** D-20
+- **Status:** blocked · **Priority:** P0 · **Size:** M · **Depends on:** CP1 · **Decision:** D-20
 - **Model / effort:** Opus 5.5 · high · **plan first** (the inventory is declared policy, so it is tier 3)
 - **Why:** An agent that nobody is accountable for cannot be governed, however good the gates are. The inventory is the
   control plane's "Declare" for each agent: one schema-validated record of who is accountable and what the agent may be and
   do. Reconcile (CP5) compares it with what is live, and the stage gates (CP4) refuse to proceed without it.
 - **Done when:**
-  - [ ] A strict schema (`extra="forbid"`) and one YAML file per agent, with: the accountable owner (which RACI role holds
+  - [x] A strict schema (`extra="forbid"`) and one YAML file per agent, with: the accountable owner (which RACI role holds
         that responsibility is open: [Q41](OPEN_QUESTIONS.md)), the RACI, the risk tier,
         the lane or phase, the data classification, the allowed models, the allowed hosts and tools, the eval baseline,
         the region and the access-review dates. Where the files live is decided in the plan, with a
         `TODO(owner)` if it needs an owner.
-  - [ ] Cross-file checks in the style of G7: the owner and RACI roles exist in `policy/raci.yaml`, the tier is a known tier,
+  - [x] Cross-file checks in the style of G7: the owner and RACI roles exist in `policy/raci.yaml`, the tier is a known tier,
         the region is in `policy/residency.yaml`, and hosts, models and tools are within `policy/capabilities.yaml`. An
         entry with no accountable owner fails validation.
-  - [ ] An `InventoryPort` (read-only) with a fake and a loader. The lane is a declaration reviewed as tier 3: it never sets
+  - [x] An `InventoryPort` (read-only) with a fake and a loader. The lane is a declaration reviewed as tier 3: it never sets
         an approver, and D-16 stays DP8.
-  - [ ] A field for the agent's platform identity exists but stays empty until Q39 is answered. This item does not choose how
+  - [x] A field for the agent's platform identity exists but stays empty until Q39 is answered. This item does not choose how
         agent identity and registration work.
   - [ ] **`TODO(owner)`:** who owns the inventory, who may change it and who approves a change are Q38 (nobody is assigned).
         Which RACI role is each agent's accountable owner is Q41: `policy/raci.yaml` has no such role today, so this item
@@ -341,8 +341,15 @@ the docs in the item, the item status and the work log.
         validator and fixtures (which are expected to fail on the placeholder owner), and no real inventory entry is accepted. How the local-choice
         approach to identity and registration relates to Agent Identity and Agent Registry is Q39, for the platform and
         security teams.
-  - [ ] Bad-file fixtures prove validation fails. A golden or adversarial eval shows a PR that adds or edits an inventory
+  - [x] Bad-file fixtures prove validation fails. A golden or adversarial eval shows a PR that adds or edits an inventory
         entry is tier 3 and never auto-merges (`policy/` changes need one).
+- **Built (blocked, not done):** the files live in `policy/inventory/<agent_id>.yaml`, which `policy/**` already makes tier 3.
+  Schema: `app/harness/inventory.py`. Checks: `app/harness/control_plane/policy_validation/inventory.py`. Port, loader and
+  fake: `InventoryPort` in `app/harness/ports.py`, `app/harness/control_plane/inventory.py`. Fixtures:
+  `tests/fixtures/inventory_bad/`. Eval: `evals/golden_tasks/adversarial_inventory.yaml`. No real entry exists. What is left:
+  Q38 (owner and approver), Q41 (the accountable-owner role; the accepted set is empty, so every entry fails today) and Q39
+  (`platform_identity`). Also `TODO(Security Architecture)`: `policy/capabilities.yaml` has no tool allowlist, so any declared tool
+  fails; and `TODO(owner)`: there is no data-classification list, so that field is checked only for being present.
 - **Can run beside:** CP2 and R1, once CP1 has merged. It shares no module with CP2: CP2 adds the ledger, CP3 adds the
   inventory. CP4, CP5 and CP7 wait for it.
 

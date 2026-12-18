@@ -143,7 +143,7 @@ was built. Agents built elsewhere do not use these ports: they enter through Rec
 | `DecisionPort` | reference implementation → control plane | "Stage *s*, these facts: what is the decision and who must approve?" Built (CP1): `MergeGateDecisions` calls `merge_gate.decide`, and the workflow asks through the port. |
 | `AuditPort` | reference implementation → control plane | A versioned evidence record, written insert-only (CP2). Today trace events stay in memory. |
 | `PolicyPort` | control plane, read-only | The declared policy at a pinned commit SHA. Built (CP1): `LocalPolicy` reads `policy/`. Nothing pins a commit yet (`TODO(AI governance team)`). |
-| `InventoryPort` | control plane, read-only | One agent's accountability record. Proposed (CP3). |
+| `InventoryPort` | control plane, read-only | One agent's accountability record, read-only. Built (CP3): `LocalInventory` and the `InMemoryInventory` fake. The schema and validator are built, but no entry is accepted until Q38 and Q41 are answered, so the inventory is empty. |
 | `PlatformStatePort` | control plane ← Google platform, read-only | What is actually live in Agent Registry and Agent Gateway, for Reconcile. Proposed (CP5). |
 
 The shared data types (`models.py`, `ports.py`) form the contract. The `app/harness/` folder name is a code name. The control

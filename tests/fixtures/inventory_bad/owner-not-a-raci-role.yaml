@@ -1,0 +1,18 @@
+# Bad fixture: must fail validation. Not an inventory entry.
+schema_version: inventory/v1
+agent_id: owner-not-a-raci-role
+accountable_owner: agent_owner
+raci:
+  agent_owner: R/A
+risk_tier: 2
+lane: prototype
+data_classification: fixture-only
+allowed_models: []
+allowed_hosts:
+- example.com
+allowed_tools: []
+eval_baseline: evals/baseline/example-agent.json
+region: australia-southeast1
+access_review:
+  last_review: 2026-01-01
+  next_review: 2026-07-01

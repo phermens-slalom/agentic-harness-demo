@@ -78,7 +78,7 @@ Other team words you will see:
 |---|---|
 | **Agent** | An AI program that can use tools and make choices. This repo has agents that plan and review. The generated agent repos hold the agents that the app teams build. |
 | **Agent Control Plane** | This project: a governance control plane for AI agents on Gemini Enterprise Agent Platform. It declares the rules as code, decides with plain code, records the evidence and reconciles what is live against what was approved. |
-| **Agent inventory** | Planned (CP3). One reviewed record per agent: its accountable owner, RACI, risk tier, lane, data classification, allowed models, hosts and tools, eval baseline and region. |
+| **Agent inventory** | Schema, validator and read-only port built; no entries yet, as the accountable-owner role is open (CP3, Q41). One reviewed record per agent: its accountable owner, RACI, risk tier, lane, data classification, allowed models, hosts and tools, eval baseline and region. |
 | **AgentRequest** | A GitHub issue, raised with the issue form, that asks for a new agent. This repo turns it into an untrusted draft (a Mission Brief, a review-only spec and a list of missing fields). A draft grants nothing. |
 | **Allowed regions** | `australia-southeast1` (Sydney) and `australia-southeast2` (Melbourne), listed in [`policy/residency.yaml`](../policy/residency.yaml). |
 | **Baseline** | The last accepted eval results. A new PR may not do worse than it. |

@@ -1,0 +1,20 @@
+# Bad fixture: agent_id differs from file name.
+schema_version: inventory/v1
+agent_id: some-other-agent
+accountable_owner: app_team
+raci:
+  app_team: R/A
+  ai_governance: C
+  security: I
+risk_tier: 2
+lane: prototype
+data_classification: fixture-only
+allowed_models: []
+allowed_hosts:
+- example.com
+allowed_tools: []
+eval_baseline: evals/baseline/example-agent.json
+region: australia-southeast1
+access_review:
+  last_review: 2026-01-01
+  next_review: 2026-07-01

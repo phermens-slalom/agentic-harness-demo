@@ -12,6 +12,7 @@ from typing import Any, Protocol, TypeVar
 from pydantic import BaseModel
 
 from .evidence import EvidenceV1
+from .inventory import AgentInventoryEntry
 from .models import (
     BuildResult,
     GateResult,
@@ -149,3 +150,19 @@ class AuditPort(Protocol):
     """
 
     def write(self, record: EvidenceV1, /) -> None: ...
+
+
+class InventoryPort(Protocol):
+    """The declared agent inventory, read-only (CP3). The control plane implements it; callers never write it.
+
+    A change to an entry is a reviewed, tier-3 PR to `policy/inventory/`. Nothing here sets an approver: the
+    merge gate does not read the inventory, and the lane is a declaration only (D-16 stays DP8).
+    """
+
+    def get(self, agent_id: str) -> AgentInventoryEntry | None:
+        """One agent's validated record, or None when the agent has no entry."""
+        ...
+
+    def list_ids(self) -> Sequence[str]:
+        """The agent ids with an entry, sorted."""
+        ...

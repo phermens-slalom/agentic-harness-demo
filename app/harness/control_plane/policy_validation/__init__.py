@@ -4,6 +4,7 @@ Split by concern so each part can be reviewed alone:
 
 - `schemas`: the shared `StrictModel`, constants, and the schemas for the core policy files.
 - `automations`: the schemas and checks for `policy/automations*` (R8, D-18).
+- `inventory`: the cross-file checks for `policy/inventory/<agent_id>.yaml` (CP3).
 - `loader`: `load_policy_file`, and `validate_policy_directory` with the cross-file checks.
 
 Everything is re-exported here, so `from harness.control_plane.policy_validation import X` works as it always has.
@@ -27,6 +28,14 @@ from .automations import (
     placeholder_fields,
     validate_automations,
     validate_cron,
+)
+from .inventory import (
+    ACCOUNTABLE_OWNER_ROLES,
+    INVENTORY_DIRNAME,
+    check_inventory_entry,
+    known_tiers,
+    load_inventory_entry,
+    validate_inventory,
 )
 from .loader import SCHEMAS, load_policy_file, validate_policy_directory
 from .schemas import (
@@ -58,6 +67,7 @@ from .schemas import (
 )
 
 __all__ = [
+    "ACCOUNTABLE_OWNER_ROLES",
     "ALERT_FIELD",
     "ALERT_PLACEHOLDER",
     "ALERT_SOURCE",
@@ -65,6 +75,7 @@ __all__ = [
     "AUTOMATION_SLUG",
     "FORBIDDEN_OVERRIDES",
     "GUARD_SURFACES",
+    "INVENTORY_DIRNAME",
     "KNOWN_WORKFLOWS",
     "PLACEHOLDER",
     "POLICY_DIR",
@@ -97,10 +108,14 @@ __all__ = [
     "SkillsLock",
     "StrictModel",
     "WorkflowStage",
+    "check_inventory_entry",
+    "known_tiers",
+    "load_inventory_entry",
     "load_policy_file",
     "parse_automation_template",
     "placeholder_fields",
     "validate_automations",
     "validate_cron",
+    "validate_inventory",
     "validate_policy_directory",
 ]

@@ -87,7 +87,7 @@ and each test runs against fixtures that break the rule, so a check that scans n
 |---|---|
 | The control plane (`control_plane/`) never imports the reference implementation (`factory/`), in any form: absolute, relative, lazy or `importlib`. It does not load it through a chain of imports either. | `tests/app/harness/test_control_plane.py` |
 | No module in `control_plane/nodes/`, `merge_gate.py` included, imports an adapter or a model SDK (`google.*`, `vertexai`, `anthropic`, `openai` and other clients that call a model), directly or through a chain of imports. | `tests/app/harness/control_plane/nodes/test_merge_gate.py` |
-| The contract (`models.py`, `ports.py`, `evidence.py`) imports neither plane. | `tests/app/harness/test_ports.py` |
+| The contract (`models.py`, `ports.py`, `evidence.py`, `inventory.py`) imports neither plane. | `tests/app/harness/test_ports.py` |
 | The workflow and the nodes do not import the advisory scorers (D-19). | `tests/app/harness/control_plane/scorers/test_isolation.py` |
 
 The shared scanner is `tests/app/harness/helpers.py`. A dependency a node needs is a port in `ports.py`, taken as a
