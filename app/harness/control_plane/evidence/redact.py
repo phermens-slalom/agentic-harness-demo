@@ -40,11 +40,12 @@ _SECRET_PATTERNS = (
         r"(?<![A-Za-z0-9])eyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}(?![A-Za-z0-9])"
     ),  # a JWT
     re.compile(r"(?i)(?<![A-Za-z0-9])bearer\s+[A-Za-z0-9._~+/\-]{16,}=*"),
-    # A credential name, an optional closing quote, `:` or `=`, then a quoted value (spaces allowed) or a bare one.
-    # No boundary before the name, so `accessToken` and `client_secret` are found too.
+    # A credential name, an optional closing quote, `:` or `=`, then a quoted value (spaces and escaped quotes
+    # allowed) or a bare one. No boundary before the name, so `accessToken` and `client_secret` are found too.
     re.compile(
-        r"""(?i)(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|credential)s?"""
-        r"""(?![A-Za-z0-9])["']?\s*[:=]\s*(?:"[^"]*"|'[^']*'|\S+)"""
+        r"""(?i)(?:password|passwd|pwd|secret[_-]?key|secret|token|api[_-]?key|access[_-]?key|private[_-]?key"""
+        r"""|credential)s?(?![A-Za-z0-9])["']?\s*[:=]\s*"""
+        r"""(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\S+)"""
     ),
 )
 
@@ -118,6 +119,7 @@ def _is_sensitive_key(key: str) -> bool:
 
 
 _TOKEN_SOURCE_MAX = 5000
+_WORK_MAX = 4000  # the most text `redact_text` searches
 _DIGIT_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._\-]{3,}")
 
 
@@ -137,9 +139,13 @@ def _copy_spans(text: str, withhold: Iterable[str]) -> list[tuple[int, int]]:
         # An identifier-like token with a digit (an account or order number) is masked wherever it appears, even
         # when it is shorter than a whole-copy match.
         if len(source) <= _TOKEN_SOURCE_MAX:  # not for a whole diff: thousands of tokens, one search each
-            for tok in {
-                m.group() for m in _DIGIT_TOKEN.finditer(source) if any(c.isdigit() for c in m.group())
-            }:
+            # Trailing punctuation is not part of the identifier (`88231.` at the end of a sentence).
+            toks = {
+                m.group().rstrip("._-")
+                for m in _DIGIT_TOKEN.finditer(source)
+                if any(c.isdigit() for c in m.group())
+            }
+            for tok in (t for t in toks if len(t) >= _MIN_EXACT):
                 spans.extend((m.start(), m.end()) for m in re.finditer(re.escape(tok), text))
     return spans
 
@@ -169,13 +175,17 @@ def redact_text(text: str, *, withhold: Iterable[str] = (), cap: int = MAX_TEXT)
     """
     if not text:
         return ""
+    seen = len(text)
+    # Only the front of the text can survive the cap, so only that much is searched: the work stays bounded however
+    # long the text is. Anything past the window is dropped, never pulled forward by a mask.
+    text = text[:_WORK_MAX]
     spans = _copy_spans(text, withhold)
     for pattern in (*_SECRET_PATTERNS, *_LOOSE_PATTERNS):
         spans.extend((m.start(), m.end()) for m in pattern.finditer(text))
     text = _mask_spans(text, spans)
-    if len(text) <= cap:
+    if len(text) <= cap and seen <= _WORK_MAX:
         return text
-    note = f"...[{len(text)} chars, cut]"
+    note = f"...[{seen} chars, cut]"
     return text[: max(cap - len(note), 0)] + note
 
 

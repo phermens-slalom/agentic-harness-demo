@@ -78,3 +78,15 @@ class ScoreRecord(unittest.TestCase):
             self.assertEqual(
                 record_scores(MemoryLedger(), [scored()], {"demo": self.defn}, self.out, agent_id="a"), 1
             )
+
+
+class ScoresUseTheRunsPolicy(unittest.TestCase):
+    def test_the_given_hash_and_commit_are_recorded(self):
+        led = MemoryLedger()
+        failed = record_scores(
+            led, [scored()], {"demo": parse(BASE)}, finished_outcome(body=BODY),
+            agent_id="a", policy_hash_value="h" * 64, policy_commit_sha="c" * 40,
+        )  # fmt: skip
+        self.assertEqual(failed, 0)
+        self.assertEqual(led.records[0].inputs["policy_hash"], "h" * 64)
+        self.assertEqual(led.records[0].policy_sha, "c" * 40)

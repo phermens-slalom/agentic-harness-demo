@@ -47,6 +47,12 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   not a payload key and two names cannot overwrite each other; quoted credential assignments (`"password": "x y"`) are
   masked and refused; credential keys are compared with every separator removed, so `accessToken` matches `access_token`.
   **Not done:** masking changed and previous paths against the issue text (see the PR thread; `TODO(security)`).
+- **Fifth review round (11 comments):** lists over the bound (now 1000) keep a SHA-256 digest of the whole list and
+  a `*_truncated` flag instead of failing the record or dropping paths silently; `secretKey`/`secret_key` and escaped
+  quotes inside quoted values are masked; text is searched in a bounded window; copied numbers followed by a full
+  stop are still masked; model IDs, approvers and capabilities are no longer masked against issue text; NaN and
+  infinity are refused; an automation's shadow-mode alert hit is in the trace the gate record reads; score records
+  carry the run's own policy hash and commit; an eval whose gate record was not stored exits non-zero before any metric.
 - **Not changed:** The gate, tiers, thresholds, baselines, golden tasks and policy files. No tracing exporter (O1) and
   no dependency on R3. No Terraform: the dataset and its insert-only IAM are described in `deployment/terraform/README.md`
   and not written or applied (`TODO(platform_team)`). `policy_sha` is null: nothing pins `policy/` to a commit, so that

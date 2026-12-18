@@ -148,3 +148,21 @@ class GateRecord(unittest.TestCase):
         self.assertEqual(sorted(c["name"] for c in stored.inputs["checks"]), sorted(names))
         self.assertEqual({c["name"]: c["state"] for c in stored.inputs["checks"]}["auth"], "fail")
         self.assertEqual(led.records, [])
+
+
+class LongListsAreDigestedNotDropped(unittest.TestCase):
+    def test_a_long_path_list_keeps_a_digest_and_says_it_was_cut(self):
+        from harness.evidence import MAX_ITEMS
+
+        paths = [f"svc/f{i}.py" for i in range(MAX_ITEMS + 5)]
+        build = BuildResult(7, paths, 30, True, checks={f"check-{i}": True for i in range(MAX_ITEMS + 5)})
+        rec = recorder(MemoryLedger()).build(ISSUE, build, ReviewResult(True), GATE)
+        self.assertEqual(len(rec.inputs["changed_paths"]), MAX_ITEMS)
+        self.assertTrue(rec.inputs["changed_paths_truncated"])
+        self.assertEqual(len(rec.inputs["changed_paths_sha256"]), 64)
+        self.assertEqual(rec.inputs["changed_path_count"], MAX_ITEMS + 5)
+        self.assertTrue(rec.inputs["checks_truncated"])  # many checks no longer fail the record
+
+    def test_a_short_list_carries_no_digest(self):
+        rec = recorder(MemoryLedger()).build(ISSUE, BUILD, ReviewResult(True), GATE)
+        self.assertNotIn("changed_paths_truncated", rec.inputs)

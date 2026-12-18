@@ -124,3 +124,21 @@ class LedgerFlagTests(unittest.TestCase):
         self.assertTrue(records)
         self.assertTrue(all(r.inputs.get("task_id") for r in records))
         self.assertTrue(all(r.inputs.get("run_id") for r in records))
+
+
+class LedgerFailureIsNotASuccess(unittest.TestCase):
+    def test_a_run_whose_gate_record_was_not_stored_is_an_invalid_evaluation(self):
+        from unittest import mock
+
+        from harness.models import AuditWriteError
+
+        mod = _runner()
+        tmp = Path(tempfile.mkdtemp())
+        patched = mock.patch.object(mod.JsonlLedger, "write", side_effect=AuditWriteError("disk full"))
+        with patched, self.assertRaisesRegex(SystemExit, "not valid"):
+            asyncio.run(
+                mod.main(
+                    "dry-run", ROOT / "evals" / "golden_tasks", tmp / "r.json", ledger_path=tmp / "l.jsonl"
+                )
+            )
+        self.assertFalse((tmp / "r.json").exists())

@@ -78,10 +78,12 @@ def record_scores(
     outcome: TaskOutcome,
     *,
     agent_id: str,
+    policy_hash_value: str | None = None,
+    policy_commit_sha: str | None = None,
 ) -> int:
     """Write one record per scored result. Returns how many were not stored (0 is the healthy case)."""
     failed = 0
-    hashed: str | None = None  # computed on first use inside the protected path, then kept
+    hashed = policy_hash_value  # given (the run's own), or computed on first use inside the protected path, then kept
     for r in results:
         if r.status != "scored" or r.scorer not in definitions:
             continue  # nothing was graded, so there is no score to record
@@ -89,7 +91,14 @@ def record_scores(
             if hashed is None:
                 hashed = policy_hash()
             audit.write(
-                score_record(r, definitions[r.scorer], outcome, agent_id=agent_id, policy_hash_value=hashed)
+                score_record(
+                    r,
+                    definitions[r.scorer],
+                    outcome,
+                    agent_id=agent_id,
+                    policy_commit_sha=policy_commit_sha,
+                    policy_hash_value=hashed,
+                )
             )
         except Exception:  # noqa: BLE001 - building or storing the record failed; a score never stops a run
             failed += 1

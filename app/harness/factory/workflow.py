@@ -75,8 +75,12 @@ class IssueToMerge:
         # None = no ledger (the default). With one, each gate decision is recorded before anything acts on it (CP2).
         self.gate_recorder = gate_recorder
 
-    async def run(self, issue: Issue) -> TaskOutcome:
-        out = TaskOutcome(issue=issue, decision=Decision.IGNORED, run_id=str(uuid.uuid4()))
+    async def run(self, issue: Issue, *, trace_prefix: Sequence[TraceEvent] = ()) -> TaskOutcome:
+        """`trace_prefix` holds events from before the workflow started (an automation's shadow-mode alert hit), so
+        they are in the trace the gate record is built from."""
+        out = TaskOutcome(
+            issue=issue, decision=Decision.IGNORED, run_id=str(uuid.uuid4()), trace=list(trace_prefix)
+        )
         # Kept for advisory scorers only (O4, D-19). Nothing below reads it back, and it is never traced.
         art = out.artefacts = RunArtefacts(issue)
 

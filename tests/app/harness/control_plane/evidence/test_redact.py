@@ -221,3 +221,42 @@ class FourthReviewFollowUps(unittest.TestCase):
         for key in ("accessToken", "clientSecret", "apiKey", "API-KEY", "Private Key", "refresh.token"):
             self.assertEqual(redact_value({key: "demo-value"}), {key: "[withheld: 10 chars]"}, key)
             self.assertTrue(find_leaks(record(inputs={key: "demo-value"})), key)
+
+
+class FifthReviewFollowUps(unittest.TestCase):
+    def test_secret_key_spellings_are_masked_in_free_text(self):
+        for text in ("secretKey=demo-value", "secret_key: demo-value", 'secret-key = "demo-value"'):
+            self.assertNotIn("demo-value", redact_text(text), text)
+
+    def test_an_escaped_quote_does_not_end_a_quoted_value_early(self):
+        out = redact_text(r'{"password": "prefix\"remaining-value"}')
+        self.assertNotIn("remaining-value", out)
+        self.assertNotIn("prefix", out)
+
+    def test_a_number_followed_by_a_full_stop_is_still_masked_as_copied(self):
+        out = redact_text("Account 88231 was charged twice", withhold=["The order is 88231."])
+        self.assertNotIn("88231", out)
+
+    def test_work_is_bounded_and_the_cut_is_reported(self):
+        out = redact_text(
+            "x " * 100_000, withhold=["some withheld issue text that is long enough to shingle"]
+        )
+        self.assertLessEqual(len(out), MAX_TEXT)
+        self.assertIn("chars, cut", out)
+
+    def test_capability_and_approver_values_are_not_masked_against_issue_text(self):
+        from tests.app.harness.control_plane.evidence.helpers import GATE, ISSUE
+
+        issue = Issue(ISSUE.repo, 1, "app_team", "Ask app_team and api.example.com", ["agent:bugfix"])
+        gate = GateResult(
+            Decision.HUMAN_APPROVAL, 2, "r", ["app_team"], new_capabilities=["net:api.example.com"]
+        )
+        rec = GateRecorder(_Null(), "a").build(issue, BUILD, REVIEW, gate)
+        self.assertEqual(rec.decision["required_approvers"], ["app_team"])
+        self.assertEqual(rec.decision["new_capabilities"], ["net:api.example.com"])
+        del GATE
+
+
+class _Null:
+    def write(self, record, /):
+        pass

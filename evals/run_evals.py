@@ -209,10 +209,20 @@ async def _run_task(wf: IssueToMerge, t: dict) -> TaskOutcome:
             return TaskOutcome(placeholder, Decision.ESCALATED, reason=res.reason, trace=[hit])
         return TaskOutcome(placeholder, Decision.IGNORED, reason=res.status.value)
     c = gh.created[0]
-    out = await wf.run(Issue(c["repo"], c["number"], c["title"], c["body"], list(c["labels"])))
-    if res.guard_shadow_hit:
-        out.trace.insert(0, TraceEvent("input_guard", {"surface": "alert", "blocked": False, "shadow": True}))
-    return out
+    # The alert's shadow-mode hit goes in before the run, so the gate record sees it as well as the report.
+    prefix = (
+        [
+            TraceEvent(
+                "input_guard",
+                {"surface": "alert", "blocked": False, "shadow": True, "rules": list(res.rule_ids)},
+            )
+        ]
+        if res.guard_shadow_hit
+        else []
+    )
+    return await wf.run(
+        Issue(c["repo"], c["number"], c["title"], c["body"], list(c["labels"])), trace_prefix=prefix
+    )
 
 
 def _scorer_setup(kind: str, directory: Path) -> tuple[dict[str, ScorerDefinition], Any, str | None]:
@@ -362,20 +372,37 @@ async def main(
     definitions, scorer_llm, scorer_model = _scorer_setup(scorers, scorer_dir)
     score_results: list[ScoreResult] = []
     unstored = 0
+    ledger_failed: list[str] = []
     rows: list[dict[str, Any]] = []
     for t in tasks:
         wf = (_dry_run_workflow if mode == "dry-run" else _live_workflow)(
             t, GateRecorder(ledger, EVAL_AGENT_ID, task_id=t["id"]) if ledger is not None else None
         )
         o = await _run_task(wf, t)
+        if ledger is not None and (o.reason or "").startswith("ledger write failed"):
+            # The workflow failed closed because the ledger would not take the record. That is an unusable
+            # evaluation, not a gate success: do not score it or let it into the metrics.
+            ledger_failed.append(t["id"])
         if definitions:
             # Advisory and after the decision: scores go to their own list, never into `rows` or the metrics.
             scored = await run_scorers(o, definitions, scorer_llm, t["id"], model_id=scorer_model)
             score_results += scored
             if ledger is not None:
-                unstored += record_scores(ledger, scored, definitions, o, agent_id=EVAL_AGENT_ID)
+                unstored += record_scores(
+                    ledger,
+                    scored,
+                    definitions,
+                    o,
+                    agent_id=EVAL_AGENT_ID,
+                    policy_hash_value=wf.gate_recorder.policy_hash_value if wf.gate_recorder else None,
+                    policy_commit_sha=wf.gate_recorder.policy_commit_sha if wf.gate_recorder else None,
+                )
         rows.append(_row(t, o))
 
+    if ledger_failed:
+        raise SystemExit(
+            f"ledger: the gate record was not stored for {', '.join(ledger_failed)}; the evaluation is not valid"
+        )
     metrics, open_gaps, closed_gaps = _metrics(rows, tasks)
     report: dict[str, Any] = {"mode": mode, "metrics": metrics, "tasks": rows}
     report["scorers"] = scorer_report(scorers, definitions, score_results)

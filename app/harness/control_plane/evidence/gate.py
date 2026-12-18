@@ -8,10 +8,11 @@ store the record, `record` raises `AuditWriteError` and the workflow escalates i
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
-from ...evidence import EvidenceV1, Stage, Subject, Verb
+from ...evidence import MAX_ITEMS, EvidenceV1, Stage, Subject, Verb
 from ...models import BuildResult, GateResult, Issue, ReviewResult, TraceEvent
 from ...ports import AuditPort
 from ..nodes.tamper_check import find_tampering
@@ -61,6 +62,18 @@ def guard_findings(trace: Sequence[TraceEvent]) -> dict[str, object]:
     }
 
 
+def _listed(name: str, items: Sequence[Any], one: Callable[[Any], Any] | None = None) -> dict[str, Any]:
+    """A list for a record. Past `MAX_ITEMS` the record keeps the first `MAX_ITEMS`, says it was cut and carries a
+    digest of the whole list, so a long list is still tied to what the gate saw (it is never dropped silently)."""
+    make = one if one is not None else (lambda p: redact_identifier(p, cap=200))
+    out: dict[str, Any] = {name: [make(i) for i in items[:MAX_ITEMS]]}
+    if len(items) > MAX_ITEMS:
+        digest = hashlib.sha256("\n".join(repr(i) for i in items).encode()).hexdigest()
+        out[f"{name}_truncated"] = True
+        out[f"{name}_sha256"] = digest
+    return out
+
+
 class GateRecorder:
     """Writes the record for one gate decision to an `AuditPort`.
 
@@ -85,6 +98,15 @@ class GateRecorder:
         # record names the policy the run started with and not whatever the files hold at write time.
         # `TODO(AI governance team)`: a custom `RiskPolicy` built from elsewhere needs its own hash passed in.
         self._policy_hash = policy_hash_value if policy_hash_value is not None else policy_hash(policy_dir)
+
+    @property
+    def policy_hash_value(self) -> str:
+        """The hash of `policy/` taken when this recorder was built."""
+        return self._policy_hash
+
+    @property
+    def policy_commit_sha(self) -> str | None:
+        return self._sha
 
     def build(
         self,
@@ -115,38 +137,34 @@ class GateRecorder:
                 "run_id": run_id,
                 **({"task_id": redact_identifier(self._task_id, cap=128)} if self._task_id else {}),
                 "tier": gate.tier,
-                "changed_paths": [redact_identifier(p, cap=200) for p in build.changed_files[:200]],
+                **_listed("changed_paths", build.changed_files),
                 # The gate tiers and picks approvers from the old paths of a rename too, so they are evidence.
-                "previous_paths": [redact_identifier(p, cap=200) for p in build.previous_paths[:200]],
+                **_listed("previous_paths", build.previous_paths),
                 "changed_path_count": len(build.changed_files),
                 "lines_changed": build.lines_changed,
                 "ci_green": build.ci_green,
                 # A list, not a dict keyed by name: a check named `auth` is a name here and not a payload key, and two
                 # names that redact alike cannot overwrite each other's state.
-                "checks": [
-                    {
-                        "name": redact_identifier(k, withhold=held_ids, cap=64),
-                        "state": "pass" if ok else "fail",
-                    }
-                    for k, ok in sorted(build.checks.items())
-                ],
+                **_listed(
+                    "checks",
+                    sorted(build.checks.items()),
+                    lambda kv: {
+                        "name": redact_identifier(kv[0], withhold=held_ids, cap=64),
+                        "state": "pass" if kv[1] else "fail",
+                    },
+                ),
                 "reviewer_approved": review.approved,
                 "guard_findings": guard_findings(trace),
                 "tamper_findings": tamper_categories(build.diff),
                 "model_ids": {
-                    str(r)[:64]: redact_identifier(m, withhold=held_ids, cap=128)
-                    for r, m in sorted((role_models or {}).items())
+                    str(r)[:64]: redact_identifier(m, cap=128) for r, m in sorted((role_models or {}).items())
                 },
             },
             decision={
                 "outcome": gate.decision.value,
                 "reason": redact_text(gate.reason, withhold=held),
-                "required_approvers": [
-                    redact_identifier(a, withhold=held_ids, cap=128) for a in gate.required_approvers
-                ],
-                "new_capabilities": [
-                    redact_identifier(c, withhold=held_ids, cap=200) for c in gate.new_capabilities[:50]
-                ],
+                "required_approvers": [redact_identifier(a, cap=128) for a in gate.required_approvers],
+                "new_capabilities": [redact_identifier(c, cap=200) for c in gate.new_capabilities[:50]],
                 # Set only when a reviewer-problem hold changed the gate's own answer: what the gate said first.
                 **({"gate_outcome": raw_outcome} if raw_outcome else {}),
             },

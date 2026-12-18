@@ -13,6 +13,7 @@ Free text is capped here (`MAX_TEXT`) as a last line of defence. Redaction happe
 
 from __future__ import annotations
 
+import math
 import uuid
 from datetime import UTC, datetime
 from enum import Enum
@@ -22,7 +23,9 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 SCHEMA_VERSION = "evidence/v1"
 MAX_TEXT = 500  # longest free-text string in a record. A starting value, not an agreed limit.
-MAX_ITEMS = 200  # longest list in a record
+MAX_ITEMS = (
+    1000  # longest list in a record. A starting value; a longer list is summarised by a digest, not dropped.
+)
 
 
 class Stage(str, Enum):
@@ -83,6 +86,8 @@ def _bounded(value: Any, where: str) -> Any:
             if not isinstance(k, str) or len(k) > 128:
                 raise ValueError(f"{where}: keys must be short strings")
             _bounded(v, f"{where}.<key>")  # never the key itself: a key can be the thing that leaks
+    elif isinstance(value, float) and not math.isfinite(value):
+        raise ValueError(f"{where}: NaN and infinity are not JSON values")
     elif value is not None and not isinstance(value, bool | int | float):
         raise ValueError(f"{where}: {type(value).__name__} is not a JSON value")
     return value

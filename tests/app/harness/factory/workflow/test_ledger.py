@@ -135,3 +135,25 @@ class EffectiveDecisionAndEveryFailure(unittest.TestCase):
         out, _ = run([GREEN_TESTS], GateRecorder(led, "agent-1"))
         self.assertTrue(out.run_id)
         self.assertEqual(led.records[0].inputs["run_id"], out.run_id)
+
+
+class TracePrefix(unittest.TestCase):
+    def test_events_from_before_the_run_are_in_the_trace_the_gate_record_reads(self):
+        from harness.models import TraceEvent
+
+        led = MemoryLedger()
+        wf = IssueToMerge(
+            triager=FakeTriager("s"),
+            planner=FakePlanner(),
+            builder=ScriptedBuilder([GREEN_TESTS] * 3),
+            reviewer=ScriptedReviewer(),
+            human=RecordingHuman(),
+            policy=RiskPolicy.load(phase=3),
+            gate_recorder=GateRecorder(led, "agent-1"),
+        )
+        hit = TraceEvent(
+            "input_guard", {"surface": "alert", "blocked": False, "shadow": True, "rules": ["r-1"]}
+        )
+        out = asyncio.run(wf.run(ISSUE, trace_prefix=[hit]))
+        self.assertIs(out.trace[0], hit)
+        self.assertEqual(led.records[0].inputs["guard_findings"]["rule_ids"], ["r-1"])

@@ -73,3 +73,11 @@ class CanonicalIds(unittest.TestCase):
         for spelling in (raw.upper(), raw.replace("-", ""), "{" + raw + "}"):
             r = record(record_id=spelling, supersedes=spelling)
             self.assertEqual((r.record_id, r.supersedes), (raw, raw))
+
+
+class NonFiniteNumbers(unittest.TestCase):
+    def test_nan_and_infinity_are_refused_anywhere_in_a_record(self):
+        for bad in (float("nan"), float("inf"), float("-inf")):
+            for field in ({"inputs": {"a": bad}}, {"decision": {"a": [{"b": bad}]}}):
+                with self.assertRaises(ValidationError):
+                    record(**field)
