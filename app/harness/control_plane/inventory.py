@@ -18,6 +18,11 @@ from .policy_validation import ACCOUNTABLE_OWNER_ROLES, SCHEMAS, load_policy_fil
 INVENTORY_REFERENCES = ("raci.yaml", "risk_tiers.yaml", "residency.yaml", "capabilities.yaml")
 
 
+def _copy(entry: AgentInventoryEntry | None) -> AgentInventoryEntry | None:
+    """A deep copy, so changing a returned list or mapping never changes what the next read returns."""
+    return entry.model_copy(deep=True) if entry is not None else None
+
+
 class LocalInventory:
     """Implements `harness.ports.InventoryPort` over a policy directory's `inventory/` folder."""
 
@@ -28,7 +33,7 @@ class LocalInventory:
         self._entries = validate_inventory(directory, files, accountable_roles=accountable_roles)
 
     def get(self, agent_id: str) -> AgentInventoryEntry | None:
-        return self._entries.get(agent_id)
+        return _copy(self._entries.get(agent_id))
 
     def list_ids(self) -> list[str]:
         return sorted(self._entries)
@@ -37,18 +42,18 @@ class LocalInventory:
 class InMemoryInventory:
     """A fake `InventoryPort` for tests and for the stage gates and reconciler (CP4, CP5) before they read files.
 
-    It does not validate: build it from entries a test has already checked. It copies the mapping it is given, so a
-    caller cannot change what it returns.
+    It does not validate: build it from entries a test has already checked. It deep-copies the entries it is given and
+    the ones it returns, so a caller cannot change what a later read returns.
     """
 
     def __init__(
         self, entries: Mapping[str, AgentInventoryEntry] | Iterable[AgentInventoryEntry] = ()
     ) -> None:
         items = entries.values() if isinstance(entries, Mapping) else entries
-        self._entries = {entry.agent_id: entry for entry in items}
+        self._entries = {entry.agent_id: entry.model_copy(deep=True) for entry in items}
 
     def get(self, agent_id: str) -> AgentInventoryEntry | None:
-        return self._entries.get(agent_id)
+        return _copy(self._entries.get(agent_id))
 
     def list_ids(self) -> list[str]:
         return sorted(self._entries)

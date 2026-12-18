@@ -57,6 +57,32 @@ class InventoryPortTests(unittest.TestCase):
         for name in ("put", "add", "set", "write", "delete", "update"):
             self.assertFalse(hasattr(fake, name))
 
+    def test_changing_a_returned_entry_does_not_change_the_next_read(self):
+        original = load_inventory_entry(SHAPE)
+        fake = InMemoryInventory([original])
+        got = fake.get("example-agent")
+        assert got is not None
+        got.allowed_hosts.append("evil.example.invalid")
+        got.raci["security"] = "A"
+        again = fake.get("example-agent")
+        self.assertEqual(again, original)
+        original.allowed_hosts.append("evil.example.invalid")
+        self.assertEqual(fake.get("example-agent"), load_inventory_entry(SHAPE))
+
+    def test_local_inventory_returns_copies(self):
+        with tempfile.TemporaryDirectory() as temp:
+            policy = Path(temp) / "policy"
+            shutil.copytree(ROOT / "policy", policy)
+            (policy / "inventory").mkdir(exist_ok=True)
+            shutil.copy(SHAPE, policy / "inventory" / "example-agent.yaml")
+            inventory = LocalInventory(policy, accountable_roles={"app_team"})
+            got = inventory.get("example-agent")
+            assert got is not None
+            got.allowed_hosts.append("evil.example.invalid")
+            again = inventory.get("example-agent")
+            assert again is not None
+            self.assertEqual(again.allowed_hosts, ["example.com"])
+
     def test_entries_are_immutable(self):
         entry = load_inventory_entry(SHAPE)
         with self.assertRaises(Exception):  # noqa: B017 (pydantic ValidationError on a frozen model)

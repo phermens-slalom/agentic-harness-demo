@@ -115,6 +115,16 @@ class InventoryValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, r"\.yaml extension"):
                 validate_policy_directory(policy)
 
+    def test_an_iterator_of_roles_is_used_for_every_entry(self):
+        with tempfile.TemporaryDirectory() as temp:
+            policy = _policy_copy(temp)
+            (policy / "inventory").mkdir(exist_ok=True)
+            for name in ("example-agent", "second-agent"):
+                text = SHAPE.read_text().replace("example-agent", name)
+                (policy / "inventory" / f"{name}.yaml").write_text(text)
+            entries = validate_inventory(policy, _files(), accountable_roles=iter(["app_team"]))
+            self.assertEqual(sorted(entries), ["example-agent", "second-agent"])
+
     def test_validate_inventory_returns_entries_when_roles_are_injected(self):
         with tempfile.TemporaryDirectory() as temp:
             policy = _policy_copy(temp)

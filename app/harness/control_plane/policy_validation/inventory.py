@@ -69,6 +69,7 @@ def check_inventory_entry(
     """Check one entry against the other policy files. Raises ValueError on the first problem."""
     where = where or f"inventory {entry.agent_id}"
     roles = set(files["raci.yaml"]["roles"])
+    accepted = frozenset(accountable_roles)
     owner = entry.accountable_owner
 
     if _is_placeholder(owner):
@@ -78,7 +79,7 @@ def check_inventory_entry(
         )
     if owner not in roles:
         raise ValueError(f"{where}: policy references unknown RACI role(s): {owner}")
-    if owner not in set(accountable_roles):
+    if owner not in accepted:
         raise ValueError(
             f"{where}: accountable_owner {owner!r} is not an agreed accountable-owner role. "
             "Which RACI role holds that responsibility is Q41 and is not answered"
@@ -143,6 +144,8 @@ def validate_inventory(
 ) -> dict[str, AgentInventoryEntry]:
     """Validate every `policy/inventory/*.yaml` entry. An empty or missing directory is valid (no entries)."""
     entries: dict[str, AgentInventoryEntry] = {}
+    # Materialise once: an iterator would be used up by the first entry and fail every later one.
+    accepted = frozenset(accountable_roles)
     inventory_dir = policy_dir / INVENTORY_DIRNAME
     if not inventory_dir.is_dir():
         return entries
@@ -152,6 +155,6 @@ def validate_inventory(
         if path.suffix != ".yaml":
             continue
         entry = load_inventory_entry(path)
-        check_inventory_entry(entry, files, accountable_roles=accountable_roles, where=str(path))
+        check_inventory_entry(entry, files, accountable_roles=accepted, where=str(path))
         entries[entry.agent_id] = entry
     return entries
