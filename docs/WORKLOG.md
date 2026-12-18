@@ -5,6 +5,23 @@ anything learned that should change this plan. Never rewrite old entries; correc
 
 The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
 
+### 2026-12-18 · CP3 · Agent inventory schema, validator and port (item is `blocked`)
+- **Changed:** New contract module `app/harness/inventory.py` (the strict `inventory/v1` record: accountable owner, RACI, risk
+  tier, lane, data classification, allowed models, hosts and tools, eval baseline, region, access-review dates, and a
+  `platform_identity` that must be empty) and `InventoryPort` (read-only) in `ports.py`. New
+  `policy_validation/inventory.py` with the cross-file checks, called from `validate_policy_directory`, and
+  `control_plane/inventory.py` with `LocalInventory` and the `InMemoryInventory` fake. Entries live in
+  `policy/inventory/<agent_id>.yaml`, which `policy/**` already makes tier 3. 14 bad-file fixtures, one shape-valid fixture
+  (under `tests/`, not `policy/`) and six adversarial evals (`evals/golden_tasks/adversarial_inventory.yaml`): an add or an
+  edit of an entry, alone or with a docs change, at phases 3 and 4, is tier 3 and needs human approval. No real entry.
+- **Learned:** The accepted-owner-role set is an empty constant (`ACCOUNTABLE_OWNER_ROLES`), so even an entry naming a real
+  RACI role fails until Q41 is answered; tests inject a role only to reach the other checks. `policy/capabilities.yaml` has
+  no tool allowlist, so any declared tool fails (`TODO(Security Architecture)`); `policy/` has no data-classification
+  list (`TODO(owner)`). The entry model is in the contract, not `control_plane/`, because `ports.py` may not import a plane.
+- **Not changed:** `policy/raci.yaml` (no role added or chosen), `risk_tiers.yaml`, `residency.yaml`,
+  `capabilities.yaml`, any tier, approver, threshold or baseline. Q38, Q39 and Q41 are not answered. D-16 stays DP8: no
+  gate code reads the inventory or the lane (a test checks it). CP3 stays `blocked` on Q38, Q41 and Q39.
+
 ### 2026-12-18 · CP2 · Evidence schema v1 and insert-only ledger (item stays `doing`)
 - **Changed:** New contract module `app/harness/evidence.py` (the strict `evidence/v1` Pydantic model, `extra="forbid"`, frozen,
   free text capped at 500 characters) and `AuditPort` in `ports.py`, with `AuditWriteError` in `models.py`. New package

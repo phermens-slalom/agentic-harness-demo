@@ -8,6 +8,12 @@ attested releases are planned (S5).
 
 ## 2026-12-18
 
+- **The agent inventory has a schema, a validator and a read-only port, but no entries (CP3, `blocked`).** Each agent gets one
+  file in `policy/inventory/`. Validation fails closed: a placeholder owner, a role not in `policy/raci.yaml`, or any owner at
+  all (nobody has said which RACI role is the accountable owner, Q41) fails, so no real entry is accepted yet. Adding or editing
+  an entry is tier 3 and never auto-merges; six new adversarial evals check it. The platform-identity field exists and must be empty (Q39). No RACI role, tier,
+  approver or threshold changed.
+
 - **The evidence ledger is built against fakes (CP2, still `doing`).** The control plane now has an `evidence/v1` record, an `AuditPort`, an insert-only local JSONL ledger and a BigQuery adapter that has never been applied or run against a real table. Each merge-gate decision is written as one record before anything acts on it, and each advisory scorer result as one record; free text is redacted and capped, and tests prove a secret, an issue body and a tool payload do not reach a record. If the ledger cannot store a gate record, the step is escalated to a person, never merged (D-01). The gate's decision is the same with the ledger on or off. `evals/run_evals.py --ledger PATH` writes the records. No policy, threshold, golden task or gate logic changed. Open: `policy_sha` is empty until policy is pinned to a commit; the dataset and its insert-only IAM are not written; retention, read access and the fail-closed rule need the AI governance team (`TODO(AI governance team)`).
 
 ## 2026-12-17
