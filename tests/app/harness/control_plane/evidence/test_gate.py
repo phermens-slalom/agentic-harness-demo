@@ -43,7 +43,9 @@ class GateRecord(unittest.TestCase):
             {"repository": ISSUE.repo, "issue_number": 42, "pr_number": 7, "commit_sha": None},
         )
         self.assertEqual(rec.inputs["tier"], 2)
-        self.assertEqual(rec.inputs["checks"], {"lint": "pass", "tests": "fail"})
+        self.assertEqual(
+            rec.inputs["checks"], [{"name": "lint", "state": "pass"}, {"name": "tests", "state": "fail"}]
+        )
         self.assertEqual(rec.inputs["policy_hash"], policy_hash())
         self.assertEqual(rec.inputs["guard_findings"], {"blocked": 0, "shadow_hits": 1, "rule_ids": ["r1"]})
         self.assertEqual(rec.inputs["tamper_findings"], {"deleted_test_file": 1})
@@ -85,7 +87,9 @@ class GateRecord(unittest.TestCase):
         )
         rec = recorder(MemoryLedger()).build(ISSUE, build, REVIEW, gate)
         self.assertEqual(rec.inputs["changed_paths"], [path])
-        self.assertEqual(rec.inputs["checks"], {"quality_gate_0042_long_check_name": "pass"})
+        self.assertEqual(
+            rec.inputs["checks"], [{"name": "quality_gate_0042_long_check_name", "state": "pass"}]
+        )
         self.assertEqual(rec.decision["new_capabilities"], [f"host api.vendor-example.com ({path})"])
 
     def test_the_policy_hash_is_taken_when_the_recorder_is_built(self):
@@ -127,3 +131,20 @@ class GateRecord(unittest.TestCase):
         rec = GateRecorder(MemoryLedger(), "a", task_id="quotes-150").build(ISSUE, BUILD, REVIEW, GATE)
         self.assertEqual(rec.inputs["task_id"], "quotes-150")
         self.assertNotIn("task_id", recorder(MemoryLedger()).build(ISSUE, BUILD, REVIEW, GATE).inputs)
+
+    def test_checks_named_like_payload_keys_are_accepted_and_none_overwrites_another(self):
+        names = ["auth", "session", "token", "secret", "cookie"]
+        build = BuildResult(7, ["svc/a.py"], 3, True, checks={n: n != "auth" for n in names})
+        led = MemoryLedger()
+        import tempfile
+        from pathlib import Path
+
+        from harness.control_plane.evidence.jsonl import JsonlLedger
+
+        with tempfile.TemporaryDirectory() as tmp:
+            real = JsonlLedger(Path(tmp) / "l.jsonl")
+            GateRecorder(real, "a").record(ISSUE, build, REVIEW, GATE)  # a healthy ledger must accept it
+            (stored,) = real.read_all()
+        self.assertEqual(sorted(c["name"] for c in stored.inputs["checks"]), sorted(names))
+        self.assertEqual({c["name"]: c["state"] for c in stored.inputs["checks"]}["auth"], "fail")
+        self.assertEqual(led.records, [])

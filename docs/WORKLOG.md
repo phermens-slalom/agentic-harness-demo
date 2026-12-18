@@ -43,6 +43,10 @@ The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
   identifiers are masked against issue, comment and review text but not against the diff; the JSONL path is resolved, so
   two symlinked paths share one lock; stored lines split on `\n` only. For joining records, eval gate records carry
   `inputs.task_id` (the report rows are unchanged: a random run ID in them would make reports differ run to run).
+- **Fourth review round (4 comments):** checks are stored as a list of `{name, state}` entries, so a check named `auth` is a name and
+  not a payload key and two names cannot overwrite each other; quoted credential assignments (`"password": "x y"`) are
+  masked and refused; credential keys are compared with every separator removed, so `accessToken` matches `access_token`.
+  **Not done:** masking changed and previous paths against the issue text (see the PR thread; `TODO(security)`).
 - **Not changed:** The gate, tiers, thresholds, baselines, golden tasks and policy files. No tracing exporter (O1) and
   no dependency on R3. No Terraform: the dataset and its insert-only IAM are described in `deployment/terraform/README.md`
   and not written or applied (`TODO(platform_team)`). `policy_sha` is null: nothing pins `policy/` to a commit, so that

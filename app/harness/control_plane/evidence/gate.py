@@ -121,10 +121,15 @@ class GateRecorder:
                 "changed_path_count": len(build.changed_files),
                 "lines_changed": build.lines_changed,
                 "ci_green": build.ci_green,
-                "checks": {
-                    redact_identifier(k, withhold=held_ids, cap=64): ("pass" if ok else "fail")
-                    for k, ok in build.checks.items()
-                },
+                # A list, not a dict keyed by name: a check named `auth` is a name here and not a payload key, and two
+                # names that redact alike cannot overwrite each other's state.
+                "checks": [
+                    {
+                        "name": redact_identifier(k, withhold=held_ids, cap=64),
+                        "state": "pass" if ok else "fail",
+                    }
+                    for k, ok in sorted(build.checks.items())
+                ],
                 "reviewer_approved": review.approved,
                 "guard_findings": guard_findings(trace),
                 "tamper_findings": tamper_categories(build.diff),

@@ -200,3 +200,24 @@ class ThirdReviewFollowUps(unittest.TestCase):
         body = f"Please look at {copied} soon, it is urgent."
         self.assertIn(MASK, redact_identifier(copied, withhold=[body]))
         self.assertEqual(redact_identifier("evals_no_regression", withhold=[body]), "evals_no_regression")
+
+
+class FourthReviewFollowUps(unittest.TestCase):
+    def test_quoted_credential_assignments_are_masked_and_refused(self):
+        for text in (
+            '{"password": "demo-value"}',
+            "{'api_key': 'demo-value'}",
+            '{"client_secret": "a value with spaces"}',
+            'accessToken: "demo-value"',
+            "token='two words here'",
+        ):
+            out = redact_text(text)
+            self.assertNotIn("demo-value", out, text)
+            self.assertNotIn("with spaces", out, text)
+            self.assertNotIn("two words", out, text)
+            self.assertTrue(find_leaks(record(inputs={"note": text})), text)
+
+    def test_camel_case_and_other_spellings_of_a_credential_key_are_sensitive(self):
+        for key in ("accessToken", "clientSecret", "apiKey", "API-KEY", "Private Key", "refresh.token"):
+            self.assertEqual(redact_value({key: "demo-value"}), {key: "[withheld: 10 chars]"}, key)
+            self.assertTrue(find_leaks(record(inputs={key: "demo-value"})), key)

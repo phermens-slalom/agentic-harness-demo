@@ -40,8 +40,11 @@ _SECRET_PATTERNS = (
         r"(?<![A-Za-z0-9])eyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}(?![A-Za-z0-9])"
     ),  # a JWT
     re.compile(r"(?i)(?<![A-Za-z0-9])bearer\s+[A-Za-z0-9._~+/\-]{16,}=*"),
+    # A credential name, an optional closing quote, `:` or `=`, then a quoted value (spaces allowed) or a bare one.
+    # No boundary before the name, so `accessToken` and `client_secret` are found too.
     re.compile(
-        r"(?i)(?<![A-Za-z0-9])(?:password|passwd|secret|token|api[_-]?key|access[_-]?key|credential)s?(?![A-Za-z0-9])\s*[:=]\s*\S+"
+        r"""(?i)(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|credential)s?"""
+        r"""(?![A-Za-z0-9])["']?\s*[:=]\s*(?:"[^"]*"|'[^']*'|\S+)"""
     ),
 )
 
@@ -102,8 +105,16 @@ _SENSITIVE_KEYS = frozenset(
 )
 
 
+def _flat(key: str) -> str:
+    """Lower case with every separator removed, so `api_key`, `api-key`, `API KEY` and `apiKey` compare equal."""
+    return re.sub(r"[\s_\-.]", "", key).lower()
+
+
+_SENSITIVE_FLAT = frozenset(_flat(k) for k in _SENSITIVE_KEYS)
+
+
 def _is_sensitive_key(key: str) -> bool:
-    return key.lower().replace("-", "_").replace(" ", "_") in _SENSITIVE_KEYS
+    return _flat(key) in _SENSITIVE_FLAT
 
 
 _TOKEN_SOURCE_MAX = 5000
