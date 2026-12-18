@@ -20,6 +20,7 @@ import asyncio
 from collections.abc import Sequence
 
 from ..control_plane.decisions import MergeGateDecisions
+from ..control_plane.evidence.gate import GateRecorder
 from ..control_plane.golden import GoldenWorkflow
 from ..control_plane.nodes.input_guard import InputGuard
 from ..control_plane.policy import RiskPolicy, Routing
@@ -45,6 +46,7 @@ class IssueToMerge:
         egress_hosts: Sequence[str] = (),
         repo: GitHubPort | None = None,
         decisions: DecisionPort | None = None,
+        gate_recorder: GateRecorder | None = None,
     ):
         self.triager, self.planner, self.builder = triager, planner, builder
         self.reviewer, self.human = reviewer, human
@@ -59,6 +61,8 @@ class IssueToMerge:
         self.golden = golden or GoldenWorkflow.load()
         # "May this merge?" is asked of the control plane through DecisionPort (D-20).
         self.decisions: DecisionPort = MergeGateDecisions(self.policy) if decisions is None else decisions
+        # None = no ledger (the default). With one, each gate decision is recorded before anything acts on it (CP2).
+        self.gate_recorder = gate_recorder
 
     async def run(self, issue: Issue) -> TaskOutcome:
         out = TaskOutcome(issue=issue, decision=Decision.IGNORED)
@@ -190,6 +194,13 @@ class IssueToMerge:
                 gate = self.decisions.decide(build, review, egress_hosts=self.egress_hosts)
             except AdapterError as e:  # fail closed: no decision means a person decides
                 return await self._escalate(out, trace, f"merge decision failed: {e}")
+            if self.gate_recorder is not None:
+                try:  # record first, then act: a decision that cannot be recorded is not acted on (D-01)
+                    self.gate_recorder.record(
+                        issue, build, review, gate, trace=out.trace, role_models=art.role_models
+                    )
+                except AdapterError as e:  # AuditWriteError is one: fail closed, a person decides
+                    return await self._escalate(out, trace, f"ledger write failed: {e}")
             out.decision, out.tier, out.reason = gate.decision, gate.tier, gate.reason
             out.required_approvers = gate.required_approvers
             trace(

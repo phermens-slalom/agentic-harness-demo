@@ -124,7 +124,7 @@
 <tr><td><strong>Egress host</strong></td><td>A website or service that an agent is allowed to call out to. The spec lists exact host names only.</td></tr>
 <tr><td><strong>Escalate</strong></td><td>Stop and hand the task to a person.</td></tr>
 <tr><td><strong>Evals</strong></td><td>Tests of how an AI behaves (not just whether code runs).</td></tr>
-<tr><td><strong>Evidence ledger</strong></td><td>Planned (CP2). An insert-only store of evidence records: what was decided, at which stage, on what evidence, against which policy commit. Nothing in it is edited or deleted; a correction is a new record. No secrets or full issue bodies.</td></tr>
+<tr><td><strong>Evidence ledger</strong></td><td>Built against fakes (CP2). An insert-only store of <code>evidence/v1</code> records: what was decided, at which stage, on what evidence, against which policy. There are a local JSONL file (the default) and a BigQuery adapter (<code>australia-southeast2</code>, not applied). Nothing in it is edited or deleted; a correction is a new record. No secrets or full issue bodies.</td></tr>
 <tr><td><strong>Exit requirement</strong></td><td>What must be true before work leaves a lane. Each one is enforced by an existing control, or marked Not built with its roadmap ID.</td></tr>
 <tr><td><strong>Generated agent / agent repo</strong></td><td>A new repo this repo creates from <code>agent-template/</code> for one agent.</td></tr>
 <tr><td><strong>Global endpoint</strong></td><td>A cloud address with no fixed location. Never allowed.</td></tr>

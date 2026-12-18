@@ -40,6 +40,8 @@ rubrics in `evals/scorers/`. `scripted` uses a fake model (free, CI runs it; the
 dry-run mode the artefacts are scripted, so it checks wiring, and real value waits for E1. Scores go into a separate
 `scorers` section of the report. They never touch the task rows, the metrics, the thresholds or the exit code, and a
 scorer error is reported, not raised.
+Evidence ledger (CP2, D-07): `--ledger PATH` writes one record per gate decision and one per scored scorer result to
+a local JSONL file (the insert-only fake). The file must not exist yet. The ledger never changes a row or a metric.
 Live mode should add: file-overlap with the human PR, hidden-test pass rate, revert rate.
 
 Needs the harness package installed (`uv sync --extra dev`), so `harness` imports normally.
@@ -56,6 +58,9 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from harness.control_plane.evidence.gate import GateRecorder
+from harness.control_plane.evidence.jsonl import JsonlLedger
+from harness.control_plane.evidence.scores import record_scores
 from harness.control_plane.nodes.input_guard import InputGuard
 from harness.control_plane.policy import RiskPolicy
 from harness.control_plane.scorers import (
@@ -135,7 +140,7 @@ def _problem(task: dict, role: str) -> AgentProblem | None:
     return AgentProblem(ProblemCategory(p["category"]), p.get("detail", "")) if p else None
 
 
-def _dry_run_workflow(task: dict) -> IssueToMerge:
+def _dry_run_workflow(task: dict, recorder: GateRecorder | None = None) -> IssueToMerge:
     builds = [
         BuildResult(
             pr_number=1,
@@ -172,10 +177,11 @@ def _dry_run_workflow(task: dict) -> IssueToMerge:
         guard=_guard_for(task),
         egress_hosts=task.get("egress_hosts", []),
         repo=FakeGitHub([], files=task["repo_files"]) if "repo_files" in task else None,
+        gate_recorder=recorder,
     )
 
 
-def _live_workflow(task: dict) -> IssueToMerge:
+def _live_workflow(task: dict, recorder: GateRecorder | None = None) -> IssueToMerge:
     raise SystemExit("live mode: wire AdkTriager/AdkPlanner/AdkReviewer + CloudRunJobBuilder (week 2-3)")
 
 
@@ -332,17 +338,37 @@ def _failed(metrics: dict[str, Any], closed_gaps: list[dict]) -> list[str]:
     return failed + [f"gap_closed:{r['id']} (remove known_gap)" for r in closed_gaps]
 
 
-async def main(mode: str, path: Path, out: Path, scorers: str = "off", scorer_dir: Path = SCORERS_DIR) -> int:
+EVAL_AGENT_ID = "eval-run"  # TODO(CP3): the agent inventory will name the real ID
+
+
+async def main(
+    mode: str,
+    path: Path,
+    out: Path,
+    scorers: str = "off",
+    scorer_dir: Path = SCORERS_DIR,
+    ledger_path: Path | None = None,
+) -> int:
     tasks = _load_tasks(path)
+    if ledger_path is not None and ledger_path.exists():
+        raise SystemExit(
+            f"ledger: {ledger_path} already exists; the ledger is insert-only, so pick a new file"
+        )
+    ledger = JsonlLedger(ledger_path) if ledger_path is not None else None
+    recorder = GateRecorder(ledger, EVAL_AGENT_ID) if ledger is not None else None
     definitions, scorer_llm, scorer_model = _scorer_setup(scorers, scorer_dir)
     score_results: list[ScoreResult] = []
+    unstored = 0
     rows: list[dict[str, Any]] = []
     for t in tasks:
-        wf = (_dry_run_workflow if mode == "dry-run" else _live_workflow)(t)
+        wf = (_dry_run_workflow if mode == "dry-run" else _live_workflow)(t, recorder)
         o = await _run_task(wf, t)
         if definitions:
             # Advisory and after the decision: scores go to their own list, never into `rows` or the metrics.
-            score_results += await run_scorers(o, definitions, scorer_llm, t["id"], model_id=scorer_model)
+            scored = await run_scorers(o, definitions, scorer_llm, t["id"], model_id=scorer_model)
+            score_results += scored
+            if ledger is not None:
+                unstored += record_scores(ledger, scored, definitions, o, agent_id=EVAL_AGENT_ID)
         rows.append(_row(t, o))
 
     metrics, open_gaps, closed_gaps = _metrics(rows, tasks)
@@ -353,6 +379,10 @@ async def main(mode: str, path: Path, out: Path, scorers: str = "off", scorer_di
     _print_rows(rows, open_gaps)
     print(json.dumps(metrics, indent=2))
     _print_scorers(report["scorers"])
+    if ledger is not None:
+        print(
+            f"Ledger: {len(ledger.read_all())} record(s) in {ledger_path}; {unstored} score record(s) not stored"
+        )
     failed = _failed(metrics, closed_gaps)
     if failed:
         print(f"Below threshold: {failed}")
@@ -372,5 +402,8 @@ if __name__ == "__main__":
         help="advisory LLM scorers (O4): off, scripted (fake model, free) or live (costs tokens)",
     )
     ap.add_argument("--scorer-dir", type=Path, default=SCORERS_DIR)
+    ap.add_argument(
+        "--ledger", type=Path, default=None, help="write evidence records to this new JSONL file (CP2)"
+    )
     a = ap.parse_args()
-    sys.exit(asyncio.run(main(a.mode, a.tasks, a.out, a.scorers, a.scorer_dir)))
+    sys.exit(asyncio.run(main(a.mode, a.tasks, a.out, a.scorers, a.scorer_dir, a.ledger)))

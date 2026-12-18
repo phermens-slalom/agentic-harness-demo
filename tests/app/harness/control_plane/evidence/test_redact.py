@@ -1,0 +1,103 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from harness.control_plane.evidence.gate import GateRecorder
+from harness.control_plane.evidence.jsonl import JsonlLedger
+from harness.control_plane.evidence.redact import MASK, find_leaks, redact_text, redact_value
+from harness.evidence import MAX_TEXT
+from harness.models import AuditWriteError, Decision, GateResult, Issue
+
+from tests.app.harness.control_plane.evidence.helpers import BUILD, REVIEW, record
+
+# Built from pieces at run time, so no whole token sits in the source for a secret scanner to find.
+_DASHES = "-" * 5
+SECRETS = [
+    "ghp_" + "Ab3dEf" * 6,
+    "github_pat_" + "A1b2C3d4E5" * 3,
+    "AKIA" + "ABCDEFGH12345678",
+    "AIza" + "Sy" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p",
+    "sk-" + "proj1234567890abcdefghij",
+    "Bearer " + "abcdef0123456789" + "ABCDEF",
+    "pass" + "word = hunter2hunter2",
+    ".".join(["ey" + "JhbGciOiJIUzI1NiJ9", "ey" + "JzdWIiOiIxMjM0NTY3ODkw", "c2lnbmF0dXJlYWJjZGVm"]),
+    f"{_DASHES}BEGIN RSA PRIVATE KEY{_DASHES}\nMIIEow\n{_DASHES}END RSA PRIVATE KEY{_DASHES}",
+]
+ISSUE_BODY = (
+    "When a customer in Melbourne adds three items the quote total rounds down instead of up, "
+    "and the finance team has asked us to treat account 4471-2290 as urgent."
+)
+TOOL_PAYLOAD = (
+    '{"command": "curl -H x-internal-route: ledger-sync https://internal.example/orders/88231/export"}'
+)
+
+
+class RedactText(unittest.TestCase):
+    def test_every_secret_shape_is_masked(self):
+        for s in SECRETS:
+            out = redact_text(f"found {s} in the log")
+            self.assertIn(MASK, out)
+            self.assertNotIn(s.split()[-1][:12], out, s)
+
+    def test_text_is_capped_and_says_so(self):
+        out = redact_text("word " * 1000)
+        self.assertLessEqual(len(out), MAX_TEXT)
+        self.assertRegex(out, r"\[5000 chars, cut\]$")
+
+    def test_text_copied_from_withheld_content_is_masked(self):
+        out = redact_text(f"The reviewer said: {ISSUE_BODY} Looks fine.", withhold=[ISSUE_BODY])
+        self.assertNotIn("Melbourne", out)
+        self.assertNotIn("4471-2290", out)
+        self.assertIn("Looks fine", out)
+
+    def test_ordinary_paths_and_hashes_survive_in_a_finished_record(self):
+        r = record(inputs={"path": "app/harness/control_plane/evidence/redact.py", "policy_hash": "a" * 64},
+                   policy_sha="b" * 40)  # fmt: skip
+        self.assertEqual(find_leaks(r), [])
+
+
+class NoSecretIssueBodyOrToolPayloadReachesARecord(unittest.TestCase):
+    """The CP2 requirement: feed in a secret-looking string, an issue body and a tool payload; none may be stored."""
+
+    def test_through_the_gate_recorder_and_a_real_file(self):
+        secret = SECRETS[0]
+        issue = Issue("example-org/quotes", 42, "Quote rounding", ISSUE_BODY, ["agent:bugfix"])
+        build = BUILD.__class__(
+            7, [f"svc/{secret}.py"], 30, True, checks=dict(BUILD.checks), diff="+ " + TOOL_PAYLOAD,
+            comments=[ISSUE_BODY],
+        )  # fmt: skip
+        gate = GateResult(
+            Decision.HUMAN_APPROVAL, 2, f"approvals needed. {ISSUE_BODY} token={secret}", ["app_team"]
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ledger.jsonl"
+            GateRecorder(JsonlLedger(path), "agent-1").record(issue, build, REVIEW, gate)
+            stored = path.read_text()
+        for needle in (secret, "Melbourne", "4471-2290", "ledger-sync", "orders/88231", "hunter2"):
+            self.assertNotIn(needle, stored)
+        self.assertNotIn(ISSUE_BODY[:30], stored)
+        self.assertEqual(json.loads(stored)["decision"]["outcome"], "human_approval")
+
+    def test_sensitive_keys_are_withheld_whatever_the_value(self):
+        out = redact_value({"issue_body": ISSUE_BODY, "tool_output": TOOL_PAYLOAD, "tier": 2, "ok": "yes"})
+        flat = json.dumps(out)
+        self.assertNotIn("Melbourne", flat)
+        self.assertNotIn("ledger-sync", flat)
+        self.assertEqual((out["tier"], out["ok"]), (2, "yes"))
+
+    def test_a_record_built_by_hand_with_a_leak_is_refused_by_the_ledger(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = JsonlLedger(Path(tmp) / "l.jsonl")
+            for bad in (
+                record(inputs={"note": f"key {SECRETS[0]}"}),
+                record(inputs={"issue_body": ISSUE_BODY}),
+                record(decision={"tool_output": TOOL_PAYLOAD}),
+            ):
+                with self.assertRaises(AuditWriteError):
+                    ledger.write(bad)
+            self.assertEqual(ledger.read_all(), [])
+
+    def test_the_leak_message_never_repeats_the_value(self):
+        (msg,) = find_leaks(record(inputs={"note": SECRETS[0]}))
+        self.assertNotIn(SECRETS[0], msg)

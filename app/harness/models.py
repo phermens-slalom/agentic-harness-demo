@@ -52,6 +52,10 @@ class AgentProblem:
     detail: str = ""
 
 
+class AuditWriteError(AdapterError):
+    """The ledger did not store a record. The message never contains record content."""
+
+
 class AgentOutputError(AdapterError):
     """An LLM agent could not produce output matching its schema (after the one allowed retry).
     The workflow escalates; it never guesses at a partial result."""

@@ -95,7 +95,7 @@ Other team words you will see:
 | **Egress host** | A website or service that an agent is allowed to call out to. The spec lists exact host names only. |
 | **Escalate** | Stop and hand the task to a person. |
 | **Evals** | Tests of how an AI behaves (not just whether code runs). |
-| **Evidence ledger** | Planned (CP2). An insert-only store of evidence records: what was decided, at which stage, on what evidence, against which policy commit. Nothing in it is edited or deleted; a correction is a new record. No secrets or full issue bodies. |
+| **Evidence ledger** | Built against fakes (CP2). An insert-only store of `evidence/v1` records: what was decided, at which stage, on what evidence, against which policy. There are a local JSONL file (the default) and a BigQuery adapter (`australia-southeast2`, not applied). Nothing in it is edited or deleted; a correction is a new record. No secrets or full issue bodies. |
 | **Exit requirement** | What must be true before work leaves a lane. Each one is enforced by an existing control, or marked Not built with its roadmap ID. |
 | **Generated agent / agent repo** | A new repo this repo creates from `agent-template/` for one agent. |
 | **Global endpoint** | A cloud address with no fixed location. Never allowed. |

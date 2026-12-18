@@ -1,0 +1,53 @@
+import unittest
+
+from harness.control_plane.evidence.scores import record_scores, rubric_revision, score_record
+from harness.control_plane.scorers import ScoreResult
+from harness.models import AuditWriteError
+
+from tests.app.harness.control_plane.evidence.helpers import MemoryLedger
+from tests.app.harness.control_plane.scorers.helpers import BASE, finished_outcome, parse
+
+BODY = "The customer in Melbourne reports that quotes round down for accounts opened before 2019."
+
+
+def scored(rationale="fine", **kw):
+    return ScoreResult("demo", "task-1", "planner", "scored", "good", 1.0, True, rationale, **kw)
+
+
+class ScoreRecord(unittest.TestCase):
+    def setUp(self):
+        self.defn = parse(BASE)
+        self.out = finished_outcome(body=BODY)
+
+    def test_the_record_is_stage_verify_verb_record_with_the_listed_fields(self):
+        rec = score_record(scored(), self.defn, self.out, agent_id="a")
+        self.assertEqual((rec.stage.value, rec.verb.value), ("verify", "record"))
+        self.assertEqual(
+            {k: rec.inputs[k] for k in ("scorer", "rubric_revision", "label", "score")},
+            {"scorer": "demo", "rubric_revision": rubric_revision(self.defn), "label": "good", "score": 1.0},
+        )
+
+    def test_the_rubric_revision_changes_with_the_rubric(self):
+        other = parse(BASE.replace("Grade the plan.", "Grade the plan harder."))
+        self.assertNotEqual(rubric_revision(self.defn), rubric_revision(other))
+
+    def test_the_rationale_is_capped_and_redacted_and_holds_no_artefact_text(self):
+        assignment = "tok" + "en=abcd1234efgh5678"  # built here so no scanner sees a whole assignment
+        rationale = f"Looks wrong because {BODY} Also {assignment} " + "pad " * 300
+        rec = score_record(scored(rationale), self.defn, self.out, agent_id="a")
+        text = rec.model_dump_json()
+        self.assertLessEqual(len(rec.inputs["rationale"]), 500)
+        for needle in ("Melbourne", "2019", "abcd1234efgh5678", "ISSUE-BODY-MARKER"):
+            self.assertNotIn(needle, text)
+
+    def test_only_scored_results_are_recorded_and_a_failed_write_is_counted_not_raised(self):
+        results = [
+            scored(),
+            ScoreResult("demo", "t", "planner", "error", error="X"),
+            ScoreResult("demo", "t", "planner", "not_sampled"),
+        ]
+        led = MemoryLedger()
+        self.assertEqual(record_scores(led, results, {"demo": self.defn}, self.out, agent_id="a"), 0)
+        self.assertEqual(len(led.records), 1)
+        down = MemoryLedger(fail=AuditWriteError("down"))
+        self.assertEqual(record_scores(down, results, {"demo": self.defn}, self.out, agent_id="a"), 1)

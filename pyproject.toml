@@ -20,6 +20,9 @@ guard = ["sunglasses==0.6.20"]
 # Model Armor: the primary scanner (D-09) and the ADK ModelArmorPlugin, which ships inside google-adk.
 # Exact pin on the client: a new client version can change how verdicts are returned.
 armor = ["google-adk>=2.12,<3", "google-cloud-modelarmor==0.7.5"]
+# Evidence ledger on BigQuery (CP2). The adapter takes an injected client; CI never calls Google.
+# Range, not an exact pin: TODO(AI governance team) pin it once a real insert has been verified.
+ledger = ["google-cloud-bigquery>=3,<4"]
 lint = ["ruff>=0.6", "codespell>=2.3", "ty>=0.0.1"]          # `agents-cli lint` syncs this extra
 dev = ["sunglasses==0.6.20", "pytest>=8", "hypothesis>=6.120", "ruff>=0.6", "codespell>=2.3", "ty>=0.0.1"]
 

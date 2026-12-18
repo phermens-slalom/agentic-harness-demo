@@ -25,7 +25,7 @@ roles and responsibilities.
 
 **Status.** The split into three layers and the platform-first approach are **proposed** (D-20 to D-23), and the code
 split (CP1) is built. Built: the policy files and their validation, and the bootstrap CLI. The merge gate is against fakes
-(logic built and tested; enforced once R1 lands), as are the input guard and the issue-to-merge workflow. Proposed: the evidence ledger, the agent inventory, the stage-gate engine, the
+(logic built and tested; enforced once R1 lands), as are the input guard and the issue-to-merge workflow. The evidence ledger is built against fakes (CP2; the BigQuery store is not applied). Proposed: the agent inventory, the stage-gate engine, the
 reconciler, platform evidence ingestion and generated platform policy (the CP items in
 [`docs/ROADMAP.md`](docs/ROADMAP.md)). See [`docs/CHANGELOG.md`](docs/CHANGELOG.md) for what changed and
 [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md) for what is still open.
@@ -53,7 +53,7 @@ A visual overview lives in [`site/`](site) and deploys to GitHub Pages; see [Pro
 
 Layer is where the path sits in the proposed split into three layers ([Control plane](docs/tech/CONTROL_PLANE.md#where-todays-code-sits)).
 The code is split into `app/harness/control_plane/` and `app/harness/factory/` (the reference implementation), with
-`app/harness/models.py` and `app/harness/ports.py` as the contract. `app/harness/factory/workflow.py` and the other
+`app/harness/models.py`, `app/harness/ports.py` and `app/harness/evidence.py` as the contract. `app/harness/factory/workflow.py` and the other
 implementation files call the control plane through those ports. Import-boundary tests enforce that the control plane
 never depends on the reference implementation ([Boundaries](docs/ARCHITECTURE.md#boundaries)).
 
@@ -131,7 +131,7 @@ and CP3 are P0, with CP0 (the demo environment) beside CP1. Everything in it is 
 1. **CP1:** split the code into a control plane package and a reference implementation package, with the shared types
    and ports as the contract and import-boundary tests. The merge gate's decisions must not change. See
    [`docs/tech/CONTROL_PLANE.md`](docs/tech/CONTROL_PLANE.md).
-2. **CP2:** define the evidence schema and an insert-only ledger (a JSONL fake first, BigQuery later).
+2. **CP2 (built against fakes):** the `evidence/v1` schema and an insert-only ledger: a JSONL fake, and a BigQuery adapter that has not been applied. One record per gate decision and per advisory score.
 3. **CP3:** the agent inventory, with an accountable owner for every agent. Who owns the inventory is open (Q38).
 4. Walk `policy/` with the security and platform teams; resolve the `TODO`s (privileged YAML paths, role-to-team mappings).
 5. Resolve the R2 auth blocker with security team: GitHub's Copilot issue-assignment API requires a user token (a personal access token or a GitHub App user-to-server token), and its agent-tasks API refuses installation tokens, which this harness requires. Then implement the `GitHubPort`; see [`docs/ROADMAP.md`](docs/ROADMAP.md#r2--real-githubport-on-the-github-app-copilot-aware).

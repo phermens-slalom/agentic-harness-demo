@@ -158,7 +158,7 @@ rubric file is a configuration error (the run exits with a message), not a score
 
 | Hook | Where | Owner |
 |---|---|---|
-| Attach each score to the audit row for the run | `scorers.py`, `TODO(O1)` | O1 |
+| Attach each score to the audit row for the run | Done in CP2: `evidence/scores.py` writes one record per scored result, used by the eval runner (`--ledger`) | CP2 |
 | Turn low-scoring runs into draft golden tasks for review | `scorers.py`, `TODO(O3)` | O3 |
 | A calibration step comparing scores with human outcomes before any threshold is set (planned as [O5](../ROADMAP.md#o5--scorer-calibration-from-disagreements)) | `scorers.py`, `TODO(ai_governance)` (Q30) | AI governance team |
 | Add the diff to the scorer's input | `scorers.py`, `TODO(R7)` | R7 |

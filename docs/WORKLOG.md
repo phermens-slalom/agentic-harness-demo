@@ -5,6 +5,31 @@ anything learned that should change this plan. Never rewrite old entries; correc
 
 The backlog, decisions and acceptance criteria are in the [Roadmap](ROADMAP.md).
 
+### 2026-12-18 · CP2 · Evidence schema v1 and insert-only ledger (item stays `doing`)
+- **Changed:** New contract module `app/harness/evidence.py` (the strict `evidence/v1` Pydantic model, `extra="forbid"`, frozen,
+  free text capped at 500 characters) and `AuditPort` in `ports.py`, with `AuditWriteError` in `models.py`. New package
+  `control_plane/evidence/`: `jsonl.py` (the default fake; refuses a repeated `record_id`, has no update or delete),
+  `bigquery.py` (an adapter over an injected client, behind the new `ledger` extra, location checked against
+  `policy/residency.yaml`; it imports no Google package), `redact.py` (secret patterns, masking of text copied from
+  withheld content, size cap, sensitive keys, and `find_leaks`, which every ledger runs before storing), `gate.py` and
+  `scores.py` (the two record builders). `IssueToMerge` takes an optional `gate_recorder` and writes the record after the
+  gate decides and before anything acts on it; a failed write escalates (D-01). `evals/run_evals.py --ledger PATH`
+  records every gate decision and scored scorer result to a new JSONL file. Tests cover the schema, insert-only
+  behaviour, the fake BigQuery client, redaction (a secret, an issue body and a tool payload fed in; none stored), the
+  gate and score records, and the gate decision being identical with the ledger on and off.
+- **Learned:** The first draft of the leak test failed: the gate's `reason` can carry text from the issue, so the recorder
+  now withholds the issue, diff, comments and review findings from every free-text field it writes. `AuditPort` sits in
+  `ports.py` (the contract, as CP1 did for `DecisionPort`), not inside `control_plane/`, so both planes can use it; the
+  adapters are in the control plane. The gate's reason is the one field that could echo untrusted text, and the
+  shingle-based masking is a mitigation, not a proof. A 40-character hex string in free text is masked, but a finished
+  record's own hashes and commit SHAs are not treated as leaks.
+- **Not changed:** The gate, tiers, thresholds, baselines, golden tasks and policy files. No tracing exporter (O1) and
+  no dependency on R3. No Terraform: the dataset and its insert-only IAM are described in `deployment/terraform/README.md`
+  and not written or applied (`TODO(platform_team)`). `policy_sha` is null: nothing pins `policy/` to a commit, so that
+  one "Done when" box stays open and CP2 stays `doing`. Retention, read access and confirming fail-closed are
+  `TODO(AI governance team)`. The BigQuery adapter has never touched a real table: whether `insert_rows_json` accepts
+  the JSON columns as written is unverified. The `ledger` extra is a version range, not an exact pin.
+
 ### 2026-12-17 · CP1, H6 · Package boundary: control plane and factory, ports, import-boundary tests
 - **Changed:** `app/harness/` is split into `control_plane/` (policy loading and validation, residency, skills, golden
   workflow, the merge gate and detectors in `nodes/`, the input guard, the advisory scorers) and `factory/` (the

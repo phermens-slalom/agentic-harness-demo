@@ -1,0 +1,147 @@
+"""One evidence record per gate decision (CP2, D-07).
+
+The record is built from what the gate decided and what it was shown. Building and writing it reads the decision
+and changes nothing: the gate has already decided, and nothing here is passed back to it. If the ledger cannot
+store the record, `record` raises `AuditWriteError` and the workflow escalates instead of acting (D-01, fail closed).
+"""
+
+from __future__ import annotations
+
+import hashlib
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+
+from ...evidence import EvidenceV1, Stage, Subject, Verb
+from ...models import BuildResult, GateResult, Issue, ReviewResult, TraceEvent
+from ...ports import AuditPort
+from ..nodes.tamper_check import find_tampering
+from ..policy import POLICY_DIR
+from .redact import redact_text
+
+# Tamper findings by category: the prefix of each deterministic message in `tamper_check`.
+_TAMPER_CATEGORIES = (
+    ("deleted test file", "deleted_test_file"),
+    ("deleted test function", "deleted_test_function"),
+    ("added test skip", "added_skip_marker"),
+    ("net removal of", "removed_asserts"),
+    ("edited eval baseline", "edited_baseline"),
+    ("edited test configuration", "edited_test_config"),
+    ("edited pytest configuration", "edited_pytest_config"),
+    ("lowered numeric eval threshold", "lowered_threshold"),
+)
+
+
+def policy_hash(directory: Path = POLICY_DIR) -> str:
+    """SHA-256 over the names and bytes of every file under `policy/`, in sorted order."""
+    h = hashlib.sha256()
+    for path in sorted(p for p in directory.rglob("*") if p.is_file()):
+        h.update(path.relative_to(directory).as_posix().encode())
+        h.update(b"\0")
+        h.update(path.read_bytes().replace(b"\r\n", b"\n"))
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def tamper_categories(diff: str) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for message in find_tampering(diff):
+        category = next((c for prefix, c in _TAMPER_CATEGORIES if message.startswith(prefix)), "other")
+        counts[category] = counts.get(category, 0) + 1
+    return counts
+
+
+def guard_findings(trace: Sequence[TraceEvent]) -> dict[str, object]:
+    """Input guard hits so far in the run: counts and rule ids (identifiers). Never the matched text."""
+    hits = [e.detail for e in trace if e.node == "input_guard"]
+    rules = sorted({str(r) for d in hits for r in d.get("rules", [])})
+    return {
+        "blocked": sum(1 for d in hits if d.get("blocked")),
+        "shadow_hits": sum(1 for d in hits if d.get("shadow")),
+        "rule_ids": rules[:50],
+    }
+
+
+class GateRecorder:
+    """Writes the record for one gate decision to an `AuditPort`.
+
+    `agent_id` is the agent's inventory ID. `TODO(CP3)`: the inventory does not exist yet, so the caller names it.
+    `policy_commit_sha` is None until policy is pinned to a commit (`PolicySource.commit_sha`).
+    """
+
+    def __init__(
+        self,
+        audit: AuditPort,
+        agent_id: str,
+        *,
+        policy_commit_sha: str | None = None,
+        policy_dir: Path = POLICY_DIR,
+    ) -> None:
+        self._audit, self._agent_id = audit, agent_id
+        self._sha, self._dir = policy_commit_sha, policy_dir
+
+    def build(
+        self,
+        issue: Issue,
+        build: BuildResult,
+        review: ReviewResult,
+        gate: GateResult,
+        *,
+        trace: Sequence[TraceEvent] = (),
+        role_models: Mapping[str, str] | None = None,
+        builder_id: str = "builder-agent",
+    ) -> EvidenceV1:
+        # Nothing the gate was shown may come back out through free text, even by accident.
+        held = [issue.title, issue.body, build.diff, *build.comments, *review.blocking_findings]
+        return EvidenceV1(
+            stage=Stage.VERIFY,
+            verb=Verb.DECIDE,
+            agent_id=self._agent_id,
+            subject=Subject(repository=issue.repo, issue_number=issue.number, pr_number=build.pr_number),
+            policy_sha=self._sha,
+            inputs={
+                "policy_hash": policy_hash(self._dir),
+                "tier": gate.tier,
+                "changed_paths": [redact_text(p, cap=200) for p in build.changed_files[:200]],
+                "changed_path_count": len(build.changed_files),
+                "lines_changed": build.lines_changed,
+                "ci_green": build.ci_green,
+                "checks": {
+                    redact_text(k, cap=64): ("pass" if ok else "fail") for k, ok in build.checks.items()
+                },
+                "reviewer_approved": review.approved,
+                "guard_findings": guard_findings(trace),
+                "tamper_findings": tamper_categories(build.diff),
+                "model_ids": {
+                    str(r)[:64]: redact_text(m, cap=128) for r, m in sorted((role_models or {}).items())
+                },
+            },
+            decision={
+                "outcome": gate.decision.value,
+                "reason": redact_text(gate.reason, withhold=held),
+                "required_approvers": [
+                    redact_text(a, withhold=held, cap=128) for a in gate.required_approvers
+                ],
+                "new_capabilities": [
+                    redact_text(c, withhold=held, cap=200) for c in gate.new_capabilities[:50]
+                ],
+            },
+            actors=sorted({review.reviewer_id, builder_id}),
+        )
+
+    def record(
+        self,
+        issue: Issue,
+        build: BuildResult,
+        review: ReviewResult,
+        gate: GateResult,
+        *,
+        trace: Sequence[TraceEvent] = (),
+        role_models: Mapping[str, str] | None = None,
+        builder_id: str = "builder-agent",
+    ) -> EvidenceV1:
+        """Build and store the record. Raises `AuditWriteError` if it was not stored."""
+        rec = self.build(
+            issue, build, review, gate, trace=trace, role_models=role_models, builder_id=builder_id
+        )
+        self._audit.write(rec)
+        return rec

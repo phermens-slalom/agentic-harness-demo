@@ -13,7 +13,7 @@
 
 ## Layout
 
-- `app/harness/`: `control_plane/` (policy loading and validation, the merge gate and detectors in `nodes/`, residency, skills, the advisory scorers, and the answers to `DecisionPort` and `PolicyPort`), `factory/` (the reference implementation: workflow, adapters, bootstrap CLI, automations), and the contract in `models.py` and `ports.py`. The control plane never imports `factory/`; tests enforce it (see `docs/ARCHITECTURE.md`, Boundaries).
+- `app/harness/`: `control_plane/` (policy loading and validation, the merge gate and detectors in `nodes/`, residency, skills, the advisory scorers, the evidence ledger in `evidence/`, and the answers to `DecisionPort` and `PolicyPort`), `factory/` (the reference implementation: workflow, adapters, bootstrap CLI, automations), and the contract in `models.py`, `ports.py` and `evidence.py`. The control plane never imports `factory/`; tests enforce it (see `docs/ARCHITECTURE.md`, Boundaries).
 - `policy/`: risk tiers, routing, RACI, residency, input-guard configuration, and automations (`automations.yaml` plus `automations/<name>.md`; an automation only opens an issue).
 - `evals/`: golden/adversarial tasks and the offline runner.
 - `tests/`: mirrors the repository: the tests for `app/harness/control_plane/nodes/tamper_check.py` are in `tests/app/harness/control_plane/nodes/test_tamper_check.py`. A module with many tests gets a folder named after it (`tests/app/harness/control_plane/scorers/`). `tests/docs/`, `tests/site/` and `tests/agent_template/` check those trees.
